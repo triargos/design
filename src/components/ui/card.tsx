@@ -289,12 +289,13 @@ function CardFooter({ className, show = true, children, ...props }: ComponentPro
         <div
           className={cn(
             'flex items-center justify-end gap-related',
-            // A shell's band as the header's, mirrored: `card-inset` + `card-band` from the content above, inside the
+            // A shell's band as the header's, mirrored: a 24px line the buttons overhang, centred, so the band is as
+            // tall as the header's whatever their size; `card-inset` + `card-band` from the content above, inside the
             // fold. In a collapsible card the inset below sits in it too: the header takes it once closed, and outside
             // the card would hold it until unmount and then jump.
             variant === 'shell'
               ? [
-                  'mx-[calc(var(--spacing-card)+1px)] mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]',
+                  'h-6 mx-[calc(var(--spacing-card)+1px)] mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]',
                   collapse ? 'mb-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]' : 'mb-card-band',
                 ]
               : 'mx-card my-card-band',
