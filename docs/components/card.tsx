@@ -1,3 +1,4 @@
+import { CardCollapsible } from '../examples/card/collapsible';
 import { CardDefault } from '../examples/card/default';
 import { CardDestructive } from '../examples/card/destructive';
 import { CardEmphasis } from '../examples/card/emphasis';
@@ -34,6 +35,18 @@ export default defineDocs({
         description='Header actions are raised sm / icon-sm buttons; an action and its overflow menu join in a ButtonGroup. Row actions inside the list stay ghost. Both end on one column. A list goes straight in CardContent, no class.'
         bare>
         <CardWithActions />
+      </ExampleSection>
+      <ExampleSection
+        title='Collapsible'
+        description={
+          <>
+            <Code>collapsible</Code> (a shell only): a toggle before the title folds the content and footer away, and
+            closed they unmount. <Code>open</Code> and <Code>onOpenChange</Code> control it. The <Code>CardTitle</Code>{' '}
+            names the toggle; a header without one (a name field) gives <Code>toggleLabel</Code>.
+          </>
+        }
+        bare>
+        <CardCollapsible />
       </ExampleSection>
       <ExampleSection title='No header' description='Content alone: without a header a shell draws no tint.' bare>
         <CardNoHeader />

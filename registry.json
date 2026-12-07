@@ -414,9 +414,11 @@
       "name": "card",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.8.0",
+        "@tabler/icons-react@3.49.0"
       ],
       "registryDependencies": [
+        "@pavo/button",
         "@pavo/intent-variants",
         "@pavo/theme",
         "@pavo/use-presence",

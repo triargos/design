@@ -1,7 +1,9 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
-import { type ComponentProps, type ReactNode, createContext, use } from 'react';
+import { IconChevronRight } from '@tabler/icons-react';
+import { type ComponentProps, type ReactNode, createContext, use, useId, useState } from 'react';
 
+import { Button } from '~/components/ui/button';
 import type { Emphasis, Intent } from '~/components/ui/intent-variants';
 import { usePresence } from '~/hooks/use-presence';
 import { cn } from '~/lib/utils';
@@ -41,57 +43,141 @@ const subtleShell: Record<CardIntent, string> = {
 /** The variant of the card around a part; `null` outside a card. */
 const CardVariantContext = createContext<CardVariant | null>(null);
 
+/** A `collapsible` card's state, for its parts; `null` in any other card. */
+type CardCollapse = {
+  readonly open: boolean;
+  readonly toggle: () => void;
+  readonly contentId: string;
+  readonly titleId: string;
+  readonly toggleLabel: string | undefined;
+};
+
+const CardCollapseContext = createContext<CardCollapse | null>(null);
+
+type CardCollapseProps =
+  | {
+      readonly collapsible?: false;
+      readonly open?: never;
+      readonly defaultOpen?: never;
+      readonly onOpenChange?: never;
+      readonly toggleLabel?: never;
+    }
+  | {
+      /** A toggle before the title folds the content and footer away; closed, they unmount. A `shell` only. */
+      readonly collapsible: true;
+      readonly open?: boolean;
+      readonly defaultOpen?: boolean;
+      readonly onOpenChange?: (open: boolean) => void;
+      /** The toggle's name when the header holds no `CardTitle` (a name field); otherwise the title names it. */
+      readonly toggleLabel?: string;
+    };
+
+type CardProps = ComponentProps<'section'> & { intent?: CardIntent; emphasis?: CardEmphasis } & (
+    | ({ variant: 'plain' } & Extract<CardCollapseProps, { collapsible?: false }>)
+    | ({ variant?: 'shell' } & CardCollapseProps)
+  );
+
 /**
  * A content block. `shell` (the default): a tinted shell around the content, the header a title band inside it, or
  * above it over a table. Without a header (and not around a table) a shell draws no tint: the content is a plain
  * surface. `plain`: the header is the block's title, above the card; the card holds content and footer.
  * `intent` colors the title; `emphasis='subtle'` also tints the shell in it (`plain` has no shell to tint).
  * Stretched by its parent (a `CardGrid` row), the card gives the extra height to the content row only.
+ * `collapsible` (a shell only): a toggle before the title folds the content and footer away; closed, they unmount.
  */
 function Card({
   className,
   variant = 'shell',
   intent = 'neutral',
   emphasis = 'ghost',
+  collapsible = false,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  toggleLabel,
   ...props
-}: ComponentProps<'section'> & { variant?: CardVariant; intent?: CardIntent; emphasis?: CardEmphasis }) {
+}: CardProps) {
+  const [openState, setOpenState] = useState(defaultOpen);
+  const open = openProp ?? openState;
+  const contentId = useId();
+  const titleId = useId();
+  const collapse: CardCollapse | null = collapsible
+    ? {
+        open,
+        toggle: () => {
+          setOpenState(!open);
+          onOpenChange?.(!open);
+        },
+        contentId,
+        titleId,
+        toggleLabel,
+      }
+    : null;
   return (
     <CardVariantContext value={variant}>
-      <section
-        data-slot='card'
-        data-variant={variant}
-        data-intent={intent}
-        className={cn(
-          'group/card rounded-card [--outer-radius:var(--radius-card)]',
-          variant === 'plain'
-            ? [
-                // Every part in the one column: auto-placement would set a part beside the surface, never on it.
-                'grid grid-cols-1 grid-rows-[auto_1fr_auto] *:col-start-1 [--outer-inset:1px]',
-                // The surface: an `--edge` border inside the box, `bg-clip-padding` keeps the fill off it.
-                "before:col-start-1 before:row-start-2 before:row-end-4 before:rounded-card before:border before:border-(--edge) before:bg-card before:bg-clip-padding before:shadow-card before:content-['']",
-              ]
-            : [
-                // Header, panel (`CardContent` or a table), footer: rows 1, 2, 3, each part placed, as the tint
-                // fills every cell and would push an auto-placed part below it.
-                'grid grid-cols-1 grid-rows-[auto_1fr_auto] *:col-start-1 *:row-start-2 *:data-[slot=card-header]:row-start-1 *:data-[slot=card-footer]:row-start-3',
-                emphasis === 'subtle' ? subtleShell[intent] : subtleShell.neutral,
-                '[--outer-inset:var(--spacing-card-inset)]',
-                "before:col-start-1 before:row-start-1 before:row-end-4 before:rounded-card before:bg-(--card-shell) before:content-['']",
-                'has-[>[data-slot=table-container]]:before:row-start-2',
-                'not-has-[>[data-slot=card-header]]:not-has-[>[data-slot=table-container]]:before:hidden',
-              ],
-          className,
-        )}
-        {...props}
-      />
+      <CardCollapseContext value={collapse}>
+        <section
+          data-slot='card'
+          data-variant={variant}
+          data-intent={intent}
+          data-closed={collapse && !collapse.open ? '' : undefined}
+          className={cn(
+            'group/card rounded-card [--outer-radius:var(--radius-card)]',
+            variant === 'plain'
+              ? [
+                  // Every part in the one column: auto-placement would set a part beside the surface, never on it.
+                  'grid grid-cols-1 grid-rows-[auto_1fr_auto] *:col-start-1 [--outer-inset:1px]',
+                  // The surface: an `--edge` border inside the box, `bg-clip-padding` keeps the fill off it.
+                  "before:col-start-1 before:row-start-2 before:row-end-4 before:rounded-card before:border before:border-(--edge) before:bg-card before:bg-clip-padding before:shadow-card before:content-['']",
+                ]
+              : [
+                  // Header, panel (`CardContent` or a table), footer: rows 1, 2, 3, each part placed, as the tint
+                  // fills every cell and would push an auto-placed part below it.
+                  'grid grid-cols-1 grid-rows-[auto_1fr_auto] *:col-start-1 *:row-start-2 *:data-[slot=card-header]:row-start-1 *:data-[slot=card-footer]:row-start-3',
+                  emphasis === 'subtle' ? subtleShell[intent] : subtleShell.neutral,
+                  '[--outer-inset:var(--spacing-card-inset)]',
+                  "before:col-start-1 before:row-start-1 before:row-end-4 before:rounded-card before:bg-(--card-shell) before:content-['']",
+                  'has-[>[data-slot=table-container]]:before:row-start-2',
+                  'not-has-[>[data-slot=card-header]]:not-has-[>[data-slot=table-container]]:before:hidden',
+                ],
+            className,
+          )}
+          {...props}
+        />
+      </CardCollapseContext>
     </CardVariantContext>
   );
 }
 
 /**
+ * A name field in place of the `CardTitle` (`Input emphasis='ghost'`): it overhangs the title's 24px line as the actions
+ * do, so the band keeps its height, and it takes the title's type.
+ */
+const fieldAsTitle =
+  '*:data-[slot=input]:-my-[calc((var(--spacing-control)-1.5rem)/2)] *:data-[slot=input]:text-subheading';
+
+/** A collapsible card's toggle, before the title: `control-sm`, overhanging the title's line as the actions do. */
+function CardToggle({ collapse }: { collapse: CardCollapse }) {
+  return (
+    <Button
+      intent='neutral'
+      emphasis='ghost'
+      size='icon-sm'
+      aria-expanded={collapse.open}
+      aria-controls={collapse.open ? collapse.contentId : undefined}
+      aria-label={collapse.toggleLabel}
+      aria-labelledby={collapse.toggleLabel === undefined ? collapse.titleId : undefined}
+      onClick={collapse.toggle}
+      className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] shrink-0'>
+      <IconChevronRight className='transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none' />
+    </Button>
+  );
+}
+
+/**
  * Title and description, `actions` at the end. `plain`, and outside a card: the block's title on the page, `group` above the card,
- * actions centred on the text and wrapping below it on a narrow screen. `shell`: a title band on the tint, `card-band`
- * above and below, the description `tight` under the title; keep it to one sentence. Both start `card` inside the
+ * actions centred on the text and wrapping below it on a narrow screen. `shell`: a title band on the tint, the text
+ * `card-inset` + `card-band` from the shell's edge above and from the content below (or the shell's edge, alone), the description `tight` under the title; keep it to one sentence. Both start `card` inside the
  * card's 1px edge, so the title starts on the content's text edge and the actions end where row actions do.
  */
 function CardHeader({ className, actions, children, ...props }: ComponentProps<'div'> & { actions?: ReactNode }) {
@@ -110,6 +196,28 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
       </div>
     );
   }
+  const collapse = use(CardCollapseContext);
+  if (collapse) {
+    return (
+      <div
+        data-slot='card-header'
+        className={cn(
+          'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
+          className,
+        )}
+        {...props}>
+        <div className='flex min-w-0 flex-auto items-center gap-related'>
+          <CardToggle collapse={collapse} />
+          <div className={cn('flex min-w-0 flex-auto flex-col gap-tight', fieldAsTitle)}>{children}</div>
+        </div>
+        {actions !== undefined && (
+          <div className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] flex shrink-0 items-center gap-related'>
+            {actions}
+          </div>
+        )}
+      </div>
+    );
+  }
   // Over a table: above the shell, as `plain` (the `group-has` classes).
   const overTable = [
     'group-has-[>[data-slot=table-container]]/card:m-0 group-has-[>[data-slot=table-container]]/card:px-[calc(var(--spacing-card)+var(--spacing-card-inset)+1px)]',
@@ -120,7 +228,8 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
       <div
         data-slot='card-header'
         className={cn(
-          'mx-card-inset mt-card-inset flex flex-col gap-tight px-[calc(var(--spacing-card)+1px)] py-card-band',
+          'mx-card-inset my-card-inset flex flex-col gap-tight px-[calc(var(--spacing-card)+1px)] py-card-band',
+          fieldAsTitle,
           overTable,
           className,
         )}
@@ -133,13 +242,13 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
     <div
       data-slot='card-header'
       className={cn(
-        'mx-card-inset mt-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
+        'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
         overTable,
         className,
       )}
       {...props}>
       {/* Its own width, not a fixed basis: a short title keeps its actions beside it, a long one wraps them below. */}
-      <div className='flex min-w-0 flex-auto flex-col gap-tight'>{children}</div>
+      <div className={cn('flex min-w-0 flex-auto flex-col gap-tight', fieldAsTitle)}>{children}</div>
       {/* Negative margin: `control-sm` actions overhang the title's 24px line instead of growing the band, so a
           header is as tall with actions as without. Above a table the title is a heading, tall enough for them. */}
       <div className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] flex shrink-0 items-center gap-related group-has-[>[data-slot=table-container]]/card:my-0'>
@@ -155,7 +264,8 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
  */
 function CardFooter({ className, show = true, children, ...props }: ComponentProps<'div'> & { show?: boolean }) {
   const variant = use(CardVariantContext);
-  const presence = usePresence<HTMLDivElement>(show);
+  const collapse = use(CardCollapseContext);
+  const presence = usePresence<HTMLDivElement>(show && (collapse?.open ?? true));
   if (!presence.mounted) return null;
   return (
     // grid-template-rows (0fr ↔ 1fr), not height: a fold to `auto` without measuring.
@@ -170,7 +280,7 @@ function CardFooter({ className, show = true, children, ...props }: ComponentPro
         'motion-reduce:duration-fold-sm motion-reduce:ease-enter',
         presence.entering && 'starting:opacity-0 motion-safe:starting:grid-rows-[0fr]',
         variant === 'plain' && 'row-start-3 mx-px mb-px rounded-b-inner border-t bg-muted',
-        variant === 'shell' && 'mx-card-inset mb-card-inset',
+        variant === 'shell' && (collapse ? 'mx-card-inset' : 'mx-card-inset mb-card-inset'),
       )}>
       {/* min-h-0: grid items default to min-height:auto and would refuse to collapse to 0fr. */}
       <div className='min-h-0 overflow-hidden'>
@@ -179,7 +289,16 @@ function CardFooter({ className, show = true, children, ...props }: ComponentPro
         <div
           className={cn(
             'flex items-center justify-end gap-related',
-            variant === 'shell' ? 'mx-[calc(var(--spacing-card)+1px)] my-card-band' : 'mx-card my-card-band',
+            // A shell's band as the header's, mirrored: a 24px line the buttons overhang, centred, so the band is as
+            // tall as the header's whatever their size; `card-inset` + `card-band` from the content above, inside the
+            // fold. In a collapsible card the inset below sits in it too: the header takes it once closed, and outside
+            // the card would hold it until unmount and then jump.
+            variant === 'shell'
+              ? [
+                  'h-6 mx-[calc(var(--spacing-card)+1px)] mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]',
+                  collapse ? 'mb-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]' : 'mb-card-band',
+                ]
+              : 'mx-card my-card-band',
             className,
           )}
           {...props}>
@@ -190,11 +309,14 @@ function CardFooter({ className, show = true, children, ...props }: ComponentPro
   );
 }
 
+/** In a `collapsible` card it names the toggle: its `id` is the card's. */
 function CardTitle({ className, ...props }: ComponentProps<'h2'>) {
   const variant = use(CardVariantContext) ?? 'plain';
+  const collapse = use(CardCollapseContext);
   return (
     <h2
       data-slot='card-title'
+      id={collapse?.titleId}
       className={cn(
         // `plain`, and a shell's over a table: a section title, the heading role. `shell`: the subheading, a step
         // below a section title and above the 14px row titles.
@@ -232,7 +354,9 @@ function CardDescription({ className, ...props }: ComponentProps<'p'>) {
  */
 function CardContent({ className, render, ...props }: useRender.ComponentProps<'div'>) {
   const variant = use(CardVariantContext);
-  return useRender({
+  const collapse = use(CardCollapseContext);
+  const presence = usePresence<HTMLDivElement>(collapse?.open ?? true);
+  const content = useRender({
     defaultTagName: 'div',
     render,
     state: { slot: 'card-content', surface: 'card' },
@@ -253,12 +377,32 @@ function CardContent({ className, render, ...props }: useRender.ComponentProps<'
                   '[[data-slot=card]:not(:has(>[data-slot=card-header]))>&]:m-0 [[data-slot=card]:not(:has(>[data-slot=card-header]))>&]:rounded-card',
                 ]
               : 'rounded-card border border-(--edge) bg-card bg-clip-padding shadow-card',
+          collapse && ['mt-0', 'group-has-[>[data-slot=card-footer]]/card:mb-0'],
           className,
         ),
+        id: collapse?.contentId,
       },
       props,
     ),
   });
+  if (!collapse) return content;
+  if (!presence.mounted) return null;
+  // The fold of `CardFooter`: grid-template-rows (0fr ↔ 1fr); the surface's margins sit inside it, so they fold too.
+  return (
+    <div
+      ref={presence.ref}
+      data-slot='card-content-fold'
+      data-leaving={presence.leaving || undefined}
+      className={cn(
+        'grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-fold ease-spring-bounce',
+        'data-leaving:opacity-0 data-leaving:duration-fold-sm data-leaving:ease-spring motion-safe:data-leaving:grid-rows-[0fr]',
+        'motion-reduce:duration-fold-sm motion-reduce:ease-enter',
+        presence.entering && 'starting:opacity-0 motion-safe:starting:grid-rows-[0fr]',
+      )}>
+      {/* min-h-0: a grid item defaults to min-height:auto and would refuse to fold to 0fr. */}
+      <div className='flex min-h-0 flex-col overflow-hidden'>{content}</div>
+    </div>
+  );
 }
 
 export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
