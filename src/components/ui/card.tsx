@@ -83,6 +83,7 @@ type CardProps = ComponentProps<'section'> & { intent?: CardIntent; emphasis?: C
  * surface. `plain`: the header is the block's title, above the card; the card holds content and footer.
  * `intent` colors the title; `emphasis='subtle'` also tints the shell in it (`plain` has no shell to tint).
  * Stretched by its parent (a `CardGrid` row), the card gives the extra height to the content row only.
+ * `collapsible` (a shell only): a toggle before the title folds the content and footer away; closed, they unmount.
  */
 function Card({
   className,
