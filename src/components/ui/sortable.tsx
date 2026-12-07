@@ -66,11 +66,7 @@ function SortableItemList<T>({ items, itemKey, onReorder, children, ...props }: 
       <SortableContext items={keys} strategy={verticalListSortingStrategy}>
         <ItemListFrame {...props}>
           {items.map((item, index) => (
-            <SortableItemListRow
-              key={itemKey(item)}
-              id={itemKey(item)}
-              first={index === 0}
-              last={index === items.length - 1}>
+            <SortableItemListRow key={itemKey(item)} id={itemKey(item)} last={index === items.length - 1}>
               {children(item, index)}
             </SortableItemListRow>
           ))}

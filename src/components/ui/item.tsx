@@ -13,33 +13,24 @@ import { cn } from '~/lib/utils';
 /**
  * A row of an `ItemList`: a list item around one `Item`. It sets the row's padding as `--list-row-pad-*`, which its `Item`
  * and a `flush` `Accordion` in it read (`-y`: each side of a rule between rows; `-top`, `-bottom`: the row's own edges).
- * Outside a card every row pads `row-pad-x` (12) on every side, so whatever sits at an edge (an icon tile, an avatar, a
- * button, a chevron) is as far from the row's top and bottom as from its side.
+ * Every row pads one token on all four sides, first and last too: whatever sits at an edge (an icon tile, an avatar, a
+ * button, a chevron) is as far from the row's top and bottom as from its side, also in the card's corner. Outside a
+ * card that is `row-pad-x` (12), rows 24 apart.
  *
- * In a card one token sets them all, so the list sits in the card as content padded `p-card` does: the row runs to the
- * card's edge (its hover fills to it) and pads `card` at the sides, so its text starts on the header's; the first row
- * pads `card` above, the last `card` below; between rows each side of the hairline pads half of it, so rows sit `card`
- * apart too. The hairline stops at the row's inline padding, on the text edge, clear of the card's rounded edge. The
+ * In a card it is `card` (16), rows 32 apart: the row runs to the card's edge (its hover fills to it) and its text
+ * starts on the header's. The hairline stops at the row's inline padding, on the text edge, clear of the card's rounded edge. The
  * card clips a hover or selected fill to its corners.
  */
-function ItemListRow({
-  first,
-  last,
-  className,
-  ...props
-}: React.ComponentProps<'div'> & { first: boolean; last: boolean }) {
+function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> & { last: boolean }) {
   return (
     <div
       role='listitem'
       data-slot='item-list-row'
       className={cn(
-        '[--list-row-pad-bottom:var(--spacing-row-pad-x)] [--list-row-pad-top:var(--spacing-row-pad-x)] [--list-row-pad-x:var(--spacing-row-pad-x)] [--list-row-pad-y:var(--spacing-row-pad-x)]',
-        'in-data-[slot=card-content]:[--list-row-pad-bottom:calc(var(--spacing-card)/2)] in-data-[slot=card-content]:[--list-row-pad-top:calc(var(--spacing-card)/2)] in-data-[slot=card-content]:[--list-row-pad-x:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-y:calc(var(--spacing-card)/2)]',
-        first && 'in-data-[slot=card-content]:[--list-row-pad-top:var(--spacing-card)]',
-        last && 'in-data-[slot=card-content]:[--list-row-pad-bottom:var(--spacing-card)]',
-        // In an accordion's content the item is already inset: rows sit half a card apart and run to its edges.
-        '[[data-slot=accordion-content]_&]:[--list-row-pad-x:0px] [[data-slot=accordion-content]_&]:[--list-row-pad-y:calc(var(--spacing-card)/2)]',
-        '[[data-slot=accordion-content]_&]:[--list-row-pad-top:calc(var(--spacing-card)/2)] [[data-slot=accordion-content]_&]:[--list-row-pad-bottom:calc(var(--spacing-card)/2)]',
+        '[--list-row-pad-bottom:var(--spacing-row-pad-y)] [--list-row-pad-top:var(--spacing-row-pad-y)] [--list-row-pad-x:var(--spacing-row-pad-x)] [--list-row-pad-y:var(--spacing-row-pad-y)]',
+        'in-data-[slot=card-content]:[--list-row-pad-bottom:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-top:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-x:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-y:var(--spacing-card)]',
+        // In an accordion's content the item is already inset: rows run to its edges.
+        '[[data-slot=accordion-content]_&]:[--list-row-pad-x:0px]',
         '*:data-[slot=item]:px-(--list-row-pad-x) *:data-[slot=item]:pt-(--list-row-pad-top) *:data-[slot=item]:pb-(--list-row-pad-bottom)',
         // The last row keeps its hairline, hidden: when a row comes or goes, a line fades in step with the list's
         // spring instead of popping in one frame.
@@ -105,10 +96,7 @@ function StaticItemList({ children, ...props }: ItemListElementProps & { childre
   return (
     <ItemListFrame {...props}>
       {rows.map((row, index) => (
-        <ItemListRow
-          key={React.isValidElement(row) ? row.key : index}
-          first={index === 0}
-          last={index === rows.length - 1}>
+        <ItemListRow key={React.isValidElement(row) ? row.key : index} last={index === rows.length - 1}>
           {row}
         </ItemListRow>
       ))}
@@ -249,7 +237,6 @@ function VirtualizedItemList<T>({
               data-index={row.index}
               aria-setsize={items.length}
               aria-posinset={row.index + 1}
-              first={row.index === 0}
               last={row.index === items.length - 1}>
               {children(items[row.index]!, row.index)}
             </ItemListRow>
@@ -282,7 +269,7 @@ function ItemListSkeleton({ rows = 3, media, description = true, className, ...p
   return (
     <div data-slot='item-list' data-edge='' aria-hidden className={className} {...props}>
       {Array.from({ length: rows }, (_, index) => (
-        <ItemListRow key={index} role={undefined} first={index === 0} last={index === rows - 1}>
+        <ItemListRow key={index} role={undefined} last={index === rows - 1}>
           <Item>
             {media === 'icon' && (
               <ItemMedia variant='icon' className='bg-transparent'>
