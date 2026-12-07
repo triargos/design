@@ -168,8 +168,7 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
       aria-label={collapse.toggleLabel}
       aria-labelledby={collapse.toggleLabel === undefined ? collapse.titleId : undefined}
       onClick={collapse.toggle}
-      // Open is not pressed: the chevron's turn shows it. No `aria-expanded` fill and color (a menu trigger's), hover stays.
-      className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] shrink-0 aria-expanded:not-hover:bg-transparent aria-expanded:not-hover:text-current'>
+      className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] shrink-0'>
       <IconChevronRight className='transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none' />
     </Button>
   );
