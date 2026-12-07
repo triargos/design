@@ -175,8 +175,8 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
 
 /**
  * Title and description, `actions` at the end. `plain`, and outside a card: the block's title on the page, `group` above the card,
- * actions centred on the text and wrapping below it on a narrow screen. `shell`: a title band on the tint, `card-band`
- * above and below, the description `tight` under the title; keep it to one sentence. Both start `card` inside the
+ * actions centred on the text and wrapping below it on a narrow screen. `shell`: a title band on the tint, the text
+ * `card-inset` + `card-band` from the shell's edge above and from the content below (or the shell's edge, alone), the description `tight` under the title; keep it to one sentence. Both start `card` inside the
  * card's 1px edge, so the title starts on the content's text edge and the actions end where row actions do.
  */
 function CardHeader({ className, actions, children, ...props }: ComponentProps<'div'> & { actions?: ReactNode }) {
@@ -196,18 +196,12 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
     );
   }
   const collapse = use(CardCollapseContext);
-  // Closed, the band ends the card: it takes the inset below that the content had. Short and without a bounce: 4px
-  // that sprang after the fold settled would read as a lag.
-  const closing =
-    collapse &&
-    'transition-[margin] duration-fold-sm ease-spring group-data-closed/card:mb-card-inset motion-reduce:transition-none';
   if (collapse) {
     return (
       <div
         data-slot='card-header'
         className={cn(
-          'mx-card-inset mt-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
-          closing,
+          'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
           className,
         )}
         {...props}>
@@ -233,7 +227,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
       <div
         data-slot='card-header'
         className={cn(
-          'mx-card-inset mt-card-inset flex flex-col gap-tight px-[calc(var(--spacing-card)+1px)] py-card-band',
+          'mx-card-inset my-card-inset flex flex-col gap-tight px-[calc(var(--spacing-card)+1px)] py-card-band',
           fieldAsTitle,
           overTable,
           className,
@@ -247,7 +241,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
     <div
       data-slot='card-header'
       className={cn(
-        'mx-card-inset mt-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
+        'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
         overTable,
         className,
       )}
@@ -294,10 +288,15 @@ function CardFooter({ className, show = true, children, ...props }: ComponentPro
         <div
           className={cn(
             'flex items-center justify-end gap-related',
-            variant === 'shell' ? 'mx-[calc(var(--spacing-card)+1px)] my-card-band' : 'mx-card my-card-band',
-            // In a collapsible card the header takes the inset below once closed: the footer's folds with it, or the
-            // card would hold it until unmount and then jump.
-            collapse && 'mb-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]',
+            // A shell's band as the header's, mirrored: `card-inset` + `card-band` from the content above, inside the
+            // fold. In a collapsible card the inset below sits in it too: the header takes it once closed, and outside
+            // the card would hold it until unmount and then jump.
+            variant === 'shell'
+              ? [
+                  'mx-[calc(var(--spacing-card)+1px)] mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]',
+                  collapse ? 'mb-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]' : 'mb-card-band',
+                ]
+              : 'mx-card my-card-band',
             className,
           )}
           {...props}>
