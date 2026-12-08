@@ -9,6 +9,12 @@ const paletteColor = new RegExp(`^(?:${COLOR_UTILITIES})-(?:${PALETTE})-\\d{2,3}
 const arbitraryColor = new RegExp(`^(?:${COLOR_UTILITIES})-\\[(?:#|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|color\\()`);
 const arbitrarySpacing = new RegExp(`^${SPACING_UTILITIES}-\\[\\d[\\w.%]*\\]$`);
 const arbitraryRadius = /^rounded(?:-[a-z]{1,2})?-\[\d[\w.%]*\]$/;
+const PADDING_UTILITIES = '-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y)';
+const rawSpacing = new RegExp(
+  `^${PADDING_UTILITIES}-(?:(?!0$)\\d[\\d.]*|\\[(?![^\\]]*var\\()[^\\]]*\\d[^\\]]*\\]|\\[[^\\]]*--space-[^\\]]*\\]|\\(--space-[\\w-]+\\))$`,
+);
+const contextVariant = /(?:^|:)(?:in-data-\[|in-\[|\[\[data-slot=)/;
+const spacingTarget = new RegExp(`^(?:${PADDING_UTILITIES}-.+|\\[--(?:spacing|list-row|outer-inset)[\\w-]*:.+\\])$`);
 
 const CLASS_FUNCTIONS = new Set(['cn', 'clsx', 'cva', 'cx', 'twMerge']);
 const CLASS_ATTRIBUTES = new Set(['className', 'class']);
@@ -43,9 +49,18 @@ function isClassContext(node) {
   return false;
 }
 
-function classStrings(context, test, message) {
+function isRecipe(node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.type === 'CallExpression' && parent.callee.type === 'Identifier' && parent.callee.name === 'cva')
+      return true;
+    if (parent.type === 'Program') return false;
+  }
+  return false;
+}
+
+function classStrings(context, test, message, { skip = () => false } = {}) {
   const check = (node, text) => {
-    if (!isClassContext(node)) return;
+    if (!isClassContext(node) || skip(node)) return;
     for (const className of text.split(/\s+/)) {
       if (className === '') continue;
       if (test(className)) context.report({ node, message: message(className) });
@@ -101,6 +116,42 @@ const noArbitrarySize = {
       (className) =>
         `\`${className}\` is an off-scale length. Use a role: \`gap-related\`, \`p-card\`, \`rounded-control\` (DESIGN.md, Spacing and Shape).`,
     ),
+};
+
+const noRawSpacing = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Outside a `cva` recipe, spacing is a role, never a number of the scale.' },
+  },
+  create: (context) =>
+    classStrings(
+      context,
+      (className) => rawSpacing.test(utilityOf(className)),
+      (className) =>
+        `\`${className}\` is a number. Use a role: \`gap-related\`, \`p-item\`, \`p-container\`; a family of parts keeps its inner steps in its \`cva\` recipe (DESIGN.md, Spacing).`,
+      { skip: isRecipe },
+    ),
+};
+
+const noContextSpacing = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'A part pads itself the same in whatever component it sits; its own slots may lay it out.' },
+  },
+  create: (context) => {
+    const component = (context.filename ?? context.getFilename()).replace(/^.*\//, '').replace(/\.tsx?$/, '');
+    const isForeignSlot = (slot) => slot !== component && !slot.startsWith(`${component}-`);
+    return classStrings(
+      context,
+      (className) => {
+        const variants = variantsOf(className);
+        if (!contextVariant.test(variants) || !spacingTarget.test(utilityOf(className))) return false;
+        return [...variants.matchAll(/slot=([\w-]+)/g)].some(([, slot]) => isForeignSlot(slot));
+      },
+      (className) =>
+        `\`${className}\` re-pads a part by the component it sits in. Pad it the same everywhere; the parent adjusts itself (DESIGN.md, Spacing).`,
+    );
+  },
 };
 
 /** Every string and template piece under a node: a className is a literal, a template or `cn(…)` arguments. */
@@ -218,6 +269,8 @@ export default {
     'no-raw-color': noRawColor,
     'no-dark-variant': noDarkVariant,
     'no-arbitrary-size': noArbitrarySize,
+    'no-raw-spacing': noRawSpacing,
+    'no-context-spacing': noContextSpacing,
     'no-compensating-classes': noCompensatingClasses,
     'no-reading-consumer-classes': noReadingConsumerClasses,
   },

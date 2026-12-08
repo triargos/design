@@ -16,23 +16,29 @@ import { SPACING_STEPS, type SpacingStepName, spacingValue } from '../kit/tokens
 const usage: Record<SpacingStepName, { relation: string; owners: string }> = {
   tight: {
     relation: 'A title and its description: one unit',
-    owners: 'Page header and section titles (title → description), ItemContent, FieldContent, DialogHeader, Empty',
+    owners: 'Page header and section titles, ItemContent, FieldContent, DialogHeader, Empty',
+  },
+  'icon-gap': {
+    relation: 'An icon and its label inside one control',
+    owners: 'Button, Badge, Kbd, Tabs, Breadcrumb, table header buttons',
   },
   related: {
-    relation: 'Items that touch: label → control, a media or indicator → its text, text → its action',
-    owners: 'Field (label → control), page header actions, ItemActions, Stepper, Progress, ChoiceCard',
+    relation: 'Things that touch: label → control, media → its text, text → its action',
+    owners: 'Field (label → control), page header actions, ItemActions, Stepper, Progress, ChoiceCard, menu rows',
   },
-  group: {
-    relation: 'Peer blocks; a heading → its content; a label beside its control; twice related',
-    owners:
-      'Page header (back link → title), sections, FieldGroup, FieldSet, horizontal Field, CardHeader → card, Empty media, chart legend, stacked toasts',
+  section: {
+    relation: 'Blocks inside a container: twice related, so a block reads apart from its neighbours',
+    owners: 'FieldGroup, FieldSet, horizontal Field, card parts, Empty media, chart legend, stacked toasts',
   },
-  card: {
-    relation: 'Padding inside a card; its header, footer and flush rows on the same edge',
-    owners: 'CardContent, CardHeader, CardFooter, ItemList rows, Table card and flush edges',
+  page: { relation: 'Page header → content, section ↔ section', owners: 'Page pattern' },
+  item: {
+    relation: 'Padding inside a row, field or control, on every side',
+    owners: 'Item, ItemList rows, Input, Select, Combobox, Textarea, table cells, flush Accordion',
   },
-  page: { relation: 'Page title → content', owners: 'Page pattern' },
-  section: { relation: 'Section ↔ section', owners: 'Page pattern (between sections)' },
+  container: {
+    relation: 'Padding inside a container; its header, footer and rows share its edge',
+    owners: 'CardContent, CardHeader, CardFooter, Popover, Dialog, Sheet, Calendar, ColorPicker',
+  },
 };
 
 const Row = ({ name, detail }: { name: string; detail: string }) => (
@@ -105,7 +111,7 @@ const SamplePage = () => (
 
 export default defineDocs({
   title: 'Spacing',
-  description: 'Seven steps, named by relationship.',
+  description: 'Seven roles on one scale.',
   group: 'Foundations',
   Page: () => {
     const gaps = true;
@@ -113,7 +119,7 @@ export default defineDocs({
     return (
       <FoundationPage
         title='Spacing'
-        description='Six steps, named by relationship, each about twice the one before: 4 · 8 · 16 · 24 · 48 · 64. What touches sits related (8), peer blocks a group apart (16), so a group always reads apart from its neighbours. Padding inside rows and controls follows the sizing tokens (Sizing), on the same 4px grid.'>
+        description='Seven roles on one 4px scale (4 · 6 · 8 · 12 · 16 · 24 · 32 · 48 · 64). Gaps name a relationship: what touches sits related (8), blocks a section apart (16). Paddings name what they pad: item (12) inside a row, field or control; container (12) inside a card, popover or dialog. A component uses only roles; a family keeps its inner steps in its recipe.'>
         <FoundationSection
           title='Scale'
           description='Each gap is drawn at its real size. Tune the steps in Customize; every page follows.'>

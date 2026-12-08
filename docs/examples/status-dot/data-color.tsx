@@ -23,7 +23,7 @@ export function StatusDotDataColor() {
                 <ItemTitle>{project.name}</ItemTitle>
                 <ItemDescription>{project.owner}</ItemDescription>
               </ItemContent>
-              <span className='flex items-center gap-control-gap text-caption text-muted-foreground'>
+              <span className='flex items-center gap-icon-gap text-caption text-muted-foreground'>
                 <StatusDot color={project.color} />
                 {project.type}
               </span>

@@ -122,7 +122,7 @@ export function Playground({
           className='min-h-32 justify-center'
           footer={
             <>
-              <div className='grid gap-group px-[calc(var(--spacing-group)+1px)] pt-group pb-related sm:grid-cols-2 lg:grid-cols-3'>
+              <div className='grid gap-section px-[calc(var(--spacing-section)+1px)] pt-section pb-related sm:grid-cols-2 lg:grid-cols-3'>
                 {controls.map((control) => (
                   <ControlField
                     key={control.name}

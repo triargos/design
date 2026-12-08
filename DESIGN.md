@@ -9,7 +9,7 @@ How big is it?                → size        default · sm · xs · lg (per com
 How big, how round?           → sizing      one design: the tokens in tailwind.css (Sizing)
 Where does it sit?            → surface     page · shell · card · popup        ([data-surface])
 What is the text for?         → type role   title · heading · subheading · body · control · label · caption
-How far from its neighbour?   → spacing     tight · related · group · card · page · section
+How far from its neighbour?   → spacing     tight · icon-gap · related · section · page · item · container
 What shape is it?             → radius role control-xs · control-sm · control · control-lg · popup · card · dialog · panel
                                             checkbox · tooltip · area · block · track
 How high does it sit?         → elevation   flat · border · field · raised · popup · modal
@@ -61,7 +61,7 @@ A part composes inside another part out of the box. A consumer places and sizes 
 
 Content of its own lays out in an element of its own inside the part (`<CardContent><div className='flex …'>`).
 
-- **The container pads and clips; its parts don't.** `CardContent` pads `card` and clips its content to its corners (`overflow-clip`: no scroll container, so focus can't shift it and `sticky` still works). A part that runs to the edge or pads itself marks its root `data-edge` (`ItemList`, `ItemListSkeleton`, `Accordion variant='flush'`, `Command`, `Empty`); around one, the container drops its padding. The container never lists its children's slots. No edge part rounds itself to the card's corners. An `Accordion` in a card is always `flush`.
+- **The container pads and clips; its parts don't.** `CardContent` pads `container` and clips its content to its corners (`overflow-clip`: no scroll container, so focus can't shift it and `sticky` still works). A part that runs to the edge or pads itself marks its root `data-edge` (`ItemList`, `ItemListSkeleton`, `Accordion variant='flush'`, `Command`, `Empty`); around one, the container drops its padding. The container never lists its children's slots. No edge part rounds itself to the card's corners. An `Accordion` in a card is always `flush`.
 - **A part clips only for an animation of its own**: `ItemList` clips its rows while it springs (`data-folding`), not at rest.
 - **A stretched card grows its content.** `Card` rows are `auto 1fr auto`: in a grid row the content takes the extra height, the header and footer keep theirs.
 - **Lint and report**: `pavo/no-compensating-classes` (error, `docs/**/*.tsx`) flags the right column on `CardContent`, `Item`, `ItemList`, `Accordion` and `Table` when imported from `~/components/ui/*`; the parts and classes are one table at the top of the rule. `pavo/no-reading-consumer-classes` (error, `src/components/ui/**`) flags a part that reads the classes of its own element or a sibling (`[.border-b]:pb-…`, `[&.foo]`, `[class~=…]`); `[class*='size-']` stays allowed (an icon's default size unless the caller sized it). `pnpm class:repeats` lists each (part, class) pair that 3 or more call sites repeat: a candidate for a default or a variant. It reports and never fails.
@@ -117,21 +117,30 @@ Family: `Inter Variable`. The roles are the only sizes; `text-sm` and the other 
 
 ## Spacing
 
-Six steps, named by relationship, each about twice the one before. What touches sits `related` (8); peer blocks sit a `group` (16) apart, twice that, so a group always reads apart from its neighbours. A gap between the two (12) blurs that line, so the scale has none. Components own the gaps inside them; the page layout (the Page pattern) owns the gaps between them. Use the step name (`gap-group`, `p-group`), never its number.
+One scale, `--space-*` in `:root`: 4 · 6 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Components never read it: they use seven roles, each a step of the scale. A role names a relationship (a gap) or what it pads (a padding), so a reviewer, or `pavo/no-raw-spacing`, can tell a right choice from a wrong one.
 
-| Step      | px  | Relationship                                                                            | Owner                                                                                                                 |
-| --------- | --- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `tight`   | 4   | A title and its description                                                             | Page header and section titles, `ItemContent`, `FieldContent`, `DialogHeader`, `Empty`                                |
-| `related` | 8   | Items that touch: label → control, media → text, text → action                          | `Field` (label → control; a checkbox or radio → its label), page header actions, `ItemActions`, `Stepper`, `Progress` |
-| `group`   | 16  | Peer blocks; a heading → its content; a label beside a control                          | Page header stack, sections, `FieldGroup`, horizontal `Field`, `Empty` media, toasts                                  |
-| `card`    | 16  | Padding inside a card, list rows on every side; its header, footer and rows on one edge | `CardContent` (its default), `CardHeader`, `CardFooter`, `ItemList` rows, `Table` edges                               |
-| `page`    | 48  | Page header → content                                                                   | Page pattern                                                                                                          |
-| `section` | 64  | Section ↔ section                                                                       | Page pattern                                                                                                          |
+| Role        | px  | Kind    | Use                                                       | Owner                                                                      |
+| ----------- | --- | ------- | --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `tight`     | 4   | gap     | A title and its description; an icon and its label, small | Titles, `ItemContent`, `FieldContent`, `DialogHeader`, `Badge`, `Kbd`      |
+| `icon-gap`  | 6   | gap     | An icon and its label inside one control                  | `Button`, `Tabs`, `Breadcrumb`, `Stat`, `ActionBar`                        |
+| `related`   | 8   | gap     | Things that touch: label → control, media → text          | `Field`, `ItemActions`, `ItemMedia`, page header actions, `Stepper`        |
+| `section`   | 16  | gap     | Blocks inside a container                                 | `FieldGroup`, horizontal `Field`, card and dialog parts, `Empty`, toasts   |
+| `page`      | 48  | gap     | Page header → content, section ↔ section                  | Page pattern                                                               |
+| `item`      | 12  | padding | Inside a row, field or control, on every side             | `Item`, `ItemList` rows, flush `Accordion`, fields, table cells, `Sidebar` |
+| `container` | 12  | padding | Inside a card, popover or dialog                          | `CardContent`, `CardHeader`, `CardFooter`, `Popover`, `Dialog`, `Sheet`    |
 
-- A gap derived from two steps is a `calc` of their variables.
+Who owns the space:
+
+1. **The parent owns the gap** (`gap-*`). A part puts no margin on its outside.
+2. **A part pads itself, the same wherever it sits.** It never re-pads itself by the component around it (`in-data-[slot=card-content]:p-…`): `pavo/no-context-spacing`. Its own slots may lay it out (`[[data-slot=card-header]+&]` in `card.tsx`).
+3. **A container around a part that runs to its edge drops its own padding** (`data-edge`: `ItemList`, flush `Accordion`, `Command`, `Empty`), and the part pads itself.
+4. **A separator sits in the middle of the gap.** List rows pad `item` on every side, so the hairline is `item` from both rows and the card's edge is `item` from the first: symmetric.
+
+- A surface re-declares a role on itself: `DialogContent`, `SheetContent` and `AlertDialogContent` set `--spacing-container` to 24, so a modal breathes more than a card.
+- A family of parts keeps its own size steps in its `cva` recipe (`buttonVariants`: 16 · 12 · 8 by size). Inside a `cva` call, scale numbers are allowed; elsewhere `pavo/no-raw-spacing` flags them.
+- A gap derived from two roles is a `calc` of their variables.
 - A card is a shell by default: its 16px title band sits inside the tint, one level under a section heading. `variant='plain'` is the exception, for a block whose title is itself a section heading (20px, above the surface); never under another heading, as two 20px headings in a row read as one level.
-- A `plain` card's `CardHeader`, and a shell's over a table, sits above the card, on its text edge: edge 1px + `card`. Other text outside a card that shares the edge pads the same: `px-[calc(var(--spacing-card)+1px)]`; over a shell it also adds `--spacing-card-inset`, as the shell's own title sits that far in (a section title above its card, the Page pattern).
-- Padding inside rows and controls (`Item`, `Alert`) follows the sizing tokens (`control-pad`, `row-pad-*`, `*-inset`; Sizing), not this scale, on the same 4px grid: 4, 8, 12, 16, 24.
+- A `plain` card's `CardHeader`, and a shell's over a table, sits above the card, on its text edge: edge 1px + `container`. Other text outside a card that shares the edge pads the same: `px-[calc(var(--spacing-container)+1px)]`; over a shell it also adds `--spacing-card-inset`, as the shell's own title sits that far in (a section title above its card, the Page pattern).
 
 ## Shape
 
@@ -172,22 +181,22 @@ Fixed steps run from `rounded-xs` (2px) to `rounded-5xl` (24px). Write the role,
 
 ## Sizing
 
-Every length a component draws comes from a token, tuned once in `tailwind.css`. Tokens are literals, never a `var()` to another token: a token re-declared on a subtree changes exactly itself.
+Every length a component draws comes from a token, tuned once in `tailwind.css`. Sizing tokens are literals; the spacing roles point at the scale (Spacing). A token re-declared on a subtree changes exactly itself.
 
-Tokens are grouped by family, in `tailwind.css` and in `SIZING_TOKENS` (`lib/theme/sizing.ts`, each with what it tunes). A name reads thing first, then what about it: `control-pad` is a control's inline padding.
+Tokens are grouped by family, in `tailwind.css` and in `SIZING_TOKENS` (`lib/theme/sizing.ts`, each with what it tunes). A name reads thing first, then what about it: `popup-inset` is a popup's edge to its rows.
 
-| Family   | Tokens (`@theme`, px)                                                                                                                                                                                 | Utility                                          |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Spacing  | the roles, `tight` … `section` (Spacing)                                                                                                                                                              | `gap-group`, `p-card`                            |
-| Controls | `control-2xs` … `control-lg` 20 · 24 · 32 · 36 · 40; `control-pad-xs` · `control-pad-sm` · `control-pad` 8 · 12 · 16; `control-gap-sm` · `control-gap` 4 · 6; `icon-xs` … `icon-lg` 12 · 14 · 16 · 20 | `h-control`, `px-control-pad`, `size-icon`       |
-| Fields   | `field-pad` 12 (less the border), `field-pad-y` 8 (multi-line), `field-inset` 4 (edge to a seated button or chip; `field-seat` = `control` − 2 × 4)                                                   | `px-[calc(var(--spacing-field-pad)-1px)]`        |
-| Rows     | `menu-item` · `menu-item-pad` 32 · 8 (menus, select, combobox; 36 on a phone); `row-pad-x` · `row-pad-y` 12 · 12 (`Item`, table cells); `row-gap` 8 (icon → label)                                    | `min-h-menu-item`, `px-row-pad-x`, `gap-row-gap` |
-| Surfaces | `modal` 24, `popup` 16 (popover), `picker` 12 (calendar, color picker); `popup-inset` · `card-inset` 4 · 4, `list-inset` 8 (sidebar, command), each also the `--outer-inset`; `card-band` 12          | `p-modal`, `p-popup-inset`                       |
-| Marks    | `track` 4 (slider, progress)                                                                                                                                                                          | `h-track`                                        |
+| Family   | Tokens (`@theme`, px)                                                                                             | Utility                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Spacing  | the roles, `tight` … `container` (Spacing)                                                                        | `gap-section`, `p-container`                                 |
+| Controls | `control-2xs` … `control-lg` 20 · 24 · 32 · 36 · 40; `icon-xs` … `icon-lg` 12 · 14 · 16 · 20                      | `h-control`, `size-icon`                                     |
+| Fields   | `field-pad-y` 8 (multi-line), `field-inset` 4 (edge to a seated button or chip; `field-seat` = `control` − 2 × 4) | `py-field-pad-y`, `p-[calc(var(--spacing-field-inset)-1px)]` |
+| Rows     | `menu-item` · `menu-item-pad` 32 · 8 (menus, select, combobox; 36 on a phone)                                     | `min-h-menu-item`, `px-menu-item-pad`                        |
+| Surfaces | `popup-inset` · `card-inset` 4 · 4, `list-inset` 8 (sidebar, command), each also the `--outer-inset`              | `p-popup-inset`                                              |
+| Marks    | `track` 4 (slider, progress)                                                                                      | `h-track`                                                    |
 
 - A length one component owns is a component token in the Component sizing block of `tailwind.css` (`--switch-thumb`, `--tooltip-pad-x`), read as `w-(--switch-thumb)`. Prefer the shared scale.
 - A relationship is a `calc()` of tokens: a menu row's padding from `--spacing-menu-item` and the line height, a button in a field from the two heights.
-- Not tokens: the 44px `hit-area`, 16px field text below `md` (iOS zoom), hairlines (`border`, `h-px`, `ring-3`), the −1px for a border, layout widths (`w-64` sidebar, `max-w-*`, dialog and sheet widths), `page` and `section` spacing.
+- Not tokens: the 44px `hit-area`, 16px field text below `md` (iOS zoom), hairlines (`border`, `h-px`, `ring-3`), the −1px for a border, layout widths (`w-64` sidebar, `max-w-*`, dialog and sheet widths).
 
 One design, no sizing themes: the values are tuned in `tailwind.css`, not picked from presets.
 
@@ -303,7 +312,7 @@ emphasis      solid · subtle · outline · ghost · raised      (intentVariants
 button        (none) neutral/raised · intent='primary' · emphasis='ghost' · intent='destructive' · destructive + subtle
 text          foreground · muted-foreground · faint-foreground · disabled-foreground
 type          title 28 · heading 20 · subheading 16 · body 14 · control 14 · label 14 · caption 12   (titles 600)
-spacing       tight 4 · related 8 · group 16 · card 16 · card-band 12 · page 48 · section 64
+spacing       tight 4 · icon-gap 6 · related 8 · section 16 · page 48 · item 12 · container 12   (scale --space-*)
 radius        control-xs 4 · control-sm 8 · control 10 · control-lg 12 · popup 12 · card 20 · dialog 20 · panel 20 · rounded-inner
               checkbox 4 · tooltip 8 · area 10 · block 12 · track full
 sizing        h-control-2xs 20 · xs 24 · sm 32 · control 36 · lg 40 · menu-item 32 · size-icon 16

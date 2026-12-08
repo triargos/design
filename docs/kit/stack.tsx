@@ -8,9 +8,8 @@ import { cn } from '~/lib/utils';
 const gapVariants = {
   tight: 'gap-tight',
   related: 'gap-related',
-  group: 'gap-group',
-  page: 'gap-page',
   section: 'gap-section',
+  page: 'gap-page',
 } as const;
 
 const stackVariants = cva('flex min-w-0 flex-col', {
@@ -21,10 +20,10 @@ const stackVariants = cva('flex min-w-0 flex-col', {
       start: 'items-start',
     },
   },
-  defaultVariants: { gap: 'group', align: 'stretch' },
+  defaultVariants: { gap: 'section', align: 'stretch' },
 });
 
-/** Children top to bottom, one step apart. Default `group`: peer blocks, or a heading and its content. */
+/** Children top to bottom, one step apart. Default `section`: blocks, or a heading and its content. */
 function Stack({
   className,
   gap,
@@ -75,10 +74,10 @@ const columnsVariants = cva('grid min-w-0 grid-cols-1', {
       4: 'sm:grid-cols-2 lg:grid-cols-4',
     },
   },
-  defaultVariants: { gap: 'group', columns: 2 },
+  defaultVariants: { gap: 'section', columns: 2 },
 });
 
-/** Equal columns that fall back to one column on small screens. Default `group` between cells, both axes. */
+/** Equal columns that fall back to one column on small screens. Default `section` between cells, both axes. */
 function Columns({
   className,
   gap,

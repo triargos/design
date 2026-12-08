@@ -4,7 +4,7 @@ import { ItemListSkeleton } from '~/components/ui/item';
 /** Match the real rows: a title alone, an icon tile, an avatar. */
 export function ItemSkeletonShapes() {
   return (
-    <div className='grid w-full max-w-3xl items-start gap-group md:grid-cols-3'>
+    <div className='grid w-full max-w-3xl items-start gap-section md:grid-cols-3'>
       <Card>
         <CardHeader>
           <CardTitle>Projects</CardTitle>

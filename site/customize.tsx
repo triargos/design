@@ -369,13 +369,13 @@ export function CustomizeMenu() {
         align={horizontal === 'left' ? 'start' : 'end'}
         sideOffset={10}
         className='max-h-[min(var(--available-height),40rem)] w-[min(20rem,calc(100vw-2.5rem))] gap-0 p-0'>
-        <PopoverHeader className='px-group pt-group pb-related'>
+        <PopoverHeader className='px-section pt-section pb-related'>
           <PopoverTitle>Customize</PopoverTitle>
           <PopoverDescription>
             Surface, font, brand colors and token scales for every page. Saved in this browser.
           </PopoverDescription>
         </PopoverHeader>
-        <div className='flex min-h-0 flex-1 flex-col gap-group overflow-y-auto px-group py-related'>
+        <div className='flex min-h-0 flex-1 flex-col gap-section overflow-y-auto px-section py-related'>
           <div role='group' aria-labelledby='examples-on' className='flex flex-col gap-related'>
             <span id='examples-on' className='text-body font-medium'>
               Examples on
@@ -439,7 +439,7 @@ export function CustomizeMenu() {
             {TOKEN_GROUPS.map((group) => (
               <AccordionItem key={group.title} value={group.title}>
                 <AccordionTrigger>{group.title}</AccordionTrigger>
-                <AccordionContent className='flex flex-col gap-group'>
+                <AccordionContent className='flex flex-col gap-section'>
                   {group.tokens.map((token) => (
                     <TokenSlider
                       key={token.global}

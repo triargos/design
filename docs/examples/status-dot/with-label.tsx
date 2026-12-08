@@ -16,7 +16,7 @@ export function StatusDotWithLabel() {
               <ItemTitle>Lena Park</ItemTitle>
               <ItemDescription>Design</ItemDescription>
             </ItemContent>
-            <span className='flex items-center gap-control-gap text-caption text-muted-foreground'>
+            <span className='flex items-center gap-icon-gap text-caption text-muted-foreground'>
               <StatusDot intent='success' />
               Online
             </span>

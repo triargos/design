@@ -65,7 +65,7 @@ export function DangerZoneDefault() {
                   <AlertDialogHeader>
                     <AlertDialogTitle>Delete project?</AlertDialogTitle>
                     <AlertDialogDescription>“{NAME}” and all its tasks are deleted for good.</AlertDialogDescription>
-                    <Field className='mt-group'>
+                    <Field className='mt-section'>
                       <FieldLabel htmlFor={inputId}>Type the name to confirm</FieldLabel>
                       <div className='flex items-center gap-2'>
                         <span className='text-caption font-medium text-muted-foreground'>{NAME}</span>

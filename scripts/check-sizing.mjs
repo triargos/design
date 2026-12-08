@@ -20,13 +20,15 @@ const section = (from, to) => {
 
 const all = new Map([...css.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value.trim()]));
 const themed = new Map([
-  ...section('/* Sizing (DESIGN.md', '/* Motion (DESIGN.md'),
+  ...section('/* Spacing (DESIGN.md', '/* Motion (DESIGN.md'),
   ...section('/* Component sizing', '\n}\n'),
 ]);
 
-/** A CSS length in px; `calc(infinity * 1px)` is a full round (9999px). */
+/** A CSS length in px; `calc(infinity * 1px)` is a full round (9999px); a role reads its step of the scale. */
 const px = (value) => {
   if (value.startsWith('calc(infinity')) return 9999;
+  const scaleStep = /^var\((--space-[\w-]+)\)$/.exec(value);
+  if (scaleStep) return px(all.get(scaleStep[1]));
   const number = Number.parseFloat(value);
   return value.endsWith('rem') ? number * 16 : number;
 };

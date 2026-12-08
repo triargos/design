@@ -23,7 +23,7 @@ import { cn } from '~/lib/utils';
 //
 // `plain`, the exception: the header sits above the card, on the page, as a section title; the surface holds the
 // content and the footer. The same grid, its `::before` the surface over the content and footer rows. Content and
-// footer sit on one text edge, `card` in from the 1px edge; the header pads the same, so its title starts on that edge.
+// footer sit on one text edge, `container` in from the 1px edge; the header pads the same, so its title starts on that edge.
 // The title floats `group` above an untinted surface, so the block reads looser than a shell: keep it for a block whose
 // title is a page section heading.
 //
@@ -175,9 +175,9 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
 }
 
 /**
- * Title and description, `actions` at the end. `plain`, and outside a card: the block's title on the page, `group` above the card,
+ * Title and description, `actions` at the end. `plain`, and outside a card: the block's title on the page, `section` above the card,
  * actions centred on the text and wrapping below it on a narrow screen. `shell`: a title band on the tint, the text
- * `card-inset` + `card-band` from the shell's edge above and from the content below (or the shell's edge, alone), the description `tight` under the title; keep it to one sentence. Both start `card` inside the
+ * `card-inset` + `container` from the shell's edge above and from the content below (or the shell's edge, alone), the description `tight` under the title; keep it to one sentence. Both start `card` inside the
  * card's 1px edge, so the title starts on the content's text edge and the actions end where row actions do.
  */
 function CardHeader({ className, actions, children, ...props }: ComponentProps<'div'> & { actions?: ReactNode }) {
@@ -187,7 +187,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
       <div
         data-slot='card-header'
         className={cn(
-          'row-start-1 flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] pb-group',
+          'row-start-1 flex flex-wrap items-center justify-between gap-x-section gap-y-related px-[calc(var(--spacing-container)+1px)] pb-section',
           className,
         )}
         {...props}>
@@ -202,7 +202,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
       <div
         data-slot='card-header'
         className={cn(
-          'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
+          'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-section gap-y-related px-[calc(var(--spacing-container)+1px)] py-container',
           className,
         )}
         {...props}>
@@ -220,15 +220,15 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
   }
   // Over a table: above the shell, as `plain` (the `group-has` classes).
   const overTable = [
-    'group-has-[>[data-slot=table-container]]/card:m-0 group-has-[>[data-slot=table-container]]/card:px-[calc(var(--spacing-card)+var(--spacing-card-inset)+1px)]',
-    'group-has-[>[data-slot=table-container]]/card:pt-0 group-has-[>[data-slot=table-container]]/card:pb-group',
+    'group-has-[>[data-slot=table-container]]/card:m-0 group-has-[>[data-slot=table-container]]/card:px-[calc(var(--spacing-container)+var(--spacing-card-inset)+1px)]',
+    'group-has-[>[data-slot=table-container]]/card:pt-0 group-has-[>[data-slot=table-container]]/card:pb-section',
   ];
   if (actions === undefined) {
     return (
       <div
         data-slot='card-header'
         className={cn(
-          'mx-card-inset my-card-inset flex flex-col gap-tight px-[calc(var(--spacing-card)+1px)] py-card-band',
+          'mx-card-inset my-card-inset flex flex-col gap-tight px-[calc(var(--spacing-container)+1px)] py-container',
           fieldAsTitle,
           overTable,
           className,
@@ -242,7 +242,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
     <div
       data-slot='card-header'
       className={cn(
-        'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
+        'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-section gap-y-related px-[calc(var(--spacing-container)+1px)] py-container',
         overTable,
         className,
       )}
@@ -290,15 +290,15 @@ function CardFooter({ className, show = true, children, ...props }: ComponentPro
           className={cn(
             'flex items-center justify-end gap-related',
             // A shell's band as the header's, mirrored: a 24px line the buttons overhang, centred, so the band is as
-            // tall as the header's whatever their size; `card-inset` + `card-band` from the content above, inside the
+            // tall as the header's whatever their size; `card-inset` + `container` from the content above, inside the
             // fold. In a collapsible card the inset below sits in it too: the header takes it once closed, and outside
             // the card would hold it until unmount and then jump.
             variant === 'shell'
               ? [
-                  'h-6 mx-[calc(var(--spacing-card)+1px)] mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]',
-                  collapse ? 'mb-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]' : 'mb-card-band',
+                  'h-6 mx-[calc(var(--spacing-container)+1px)] mt-[calc(var(--spacing-container)+var(--spacing-card-inset))]',
+                  collapse ? 'mb-[calc(var(--spacing-container)+var(--spacing-card-inset))]' : 'mb-container',
                 ]
-              : 'mx-card my-card-band',
+              : 'mx-container my-container',
             className,
           )}
           {...props}>
@@ -344,7 +344,7 @@ function CardDescription({ className, ...props }: ComponentProps<'p'>) {
 }
 
 /**
- * The card's content: padded `card`, and it clips what it holds to its corners. A part that runs to the edge or pads
+ * The card's content: padded `container`, and it clips what it holds to its corners. A part that runs to the edge or pads
  * itself marks its root `data-edge` (`ItemList`, a `flush` `Accordion`, `Command`, `Empty`) and sits in it unpadded. In a `plain` card it is
  * a region of the surface, 1px in from the surface's edge. In a `shell` card it is that surface `card-inset` inside the
  * tint, `rounded-inner` (see the top of this file). Alone, or in a shell without a header, it is a surface of its own at
@@ -363,7 +363,7 @@ function CardContent({ className, render, ...props }: useRender.ComponentProps<'
     props: mergeProps<'div'>(
       {
         className: cn(
-          'overflow-clip p-card',
+          'overflow-clip p-container',
           'has-[>[data-edge]]:p-0',
           variant === 'plain'
             ? [

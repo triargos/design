@@ -32,7 +32,7 @@ function Stage({ label, height = 'h-80', children }: { label: ReactNode; height?
   return (
     <div className='flex flex-col gap-related'>
       <div className='text-caption text-muted-foreground'>{label}</div>
-      <div className={`${height} rounded-card p-group shadow-border`}>{children}</div>
+      <div className={`${height} rounded-card p-section shadow-border`}>{children}</div>
     </div>
   );
 }
@@ -54,7 +54,7 @@ export default defineDocs({
       <FoundationSection
         title='Menu, select or popover'
         description='A menu lists actions: an icon, a label, a shortcut; a destructive item takes intent="destructive" and sits last. A select is a field that opens a list. A popover holds anything else: a title, a sentence, one action.'>
-        <div className='grid gap-group md:grid-cols-3'>
+        <div className='grid gap-section md:grid-cols-3'>
           <Stage label={<Code>DropdownMenu</Code>}>
             <DropdownMenu defaultOpen modal={false}>
               <DropdownMenuTrigger render={<Button size='icon' aria-label='Actions' />}>

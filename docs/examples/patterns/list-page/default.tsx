@@ -19,7 +19,7 @@ const matches = (query: string) => (member: (typeof MEMBERS)[number]) =>
   `${member.name} ${member.email} ${member.role}`.toLowerCase().includes(query.trim().toLowerCase());
 
 /**
- * A page of one list: the title, then a toolbar `group` above the card with the search on the left and the add action
+ * A page of one list: the title, then a toolbar `section` above the card with the search on the left and the add action
  * on the right. Field and button line up with the card's edge. In
  * light mode the field takes the card fill (`bg-card`); dark mode keeps the field's own fill. A query with no match
  * shows an `Empty` that clears it; so does Escape.
@@ -35,7 +35,7 @@ export function ListPageDefault() {
           Everyone with access to this workspace.
         </p>
       </hgroup>
-      <div className='flex flex-col gap-group'>
+      <div className='flex flex-col gap-section'>
         <div className='flex flex-wrap items-center justify-between gap-related'>
           <div data-surface='card' className='w-full sm:max-w-xs'>
             <InputGroup>

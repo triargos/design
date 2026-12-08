@@ -188,7 +188,7 @@ function SelectTrigger({ className, children, ...props }: SelectPrimitive.Trigge
       aria-invalid={(custom ? custom.invalid && !custom.chosen : undefined) || undefined}
       className={cn(
         inputSurfaceVariants({ scope: 'self' }),
-        "flex h-control w-full items-center justify-between gap-related px-[calc(var(--spacing-field-pad)-1px)] py-1 text-control whitespace-nowrap max-md:text-[1rem] data-placeholder:text-faint-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "flex h-control w-full items-center justify-between gap-related px-[calc(var(--spacing-item)-1px)] py-tight text-control whitespace-nowrap max-md:text-[1rem] data-placeholder:text-faint-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon [&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
       )}
       {...props}>
@@ -254,14 +254,14 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
       className={cn(
         // A menu row: the text's line box centered in `--spacing-menu-item`. The check leads in its own icon-wide
         // column, kept empty when unselected so labels line up, where a menu's checkbox item and `ComboboxItem` put it.
-        "grid w-full cursor-default grid-cols-[var(--spacing-icon)_minmax(0,1fr)] items-center gap-row-gap rounded-inner px-menu-item-pad py-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-disabled:pointer-events-none data-disabled:text-disabled-foreground data-highlighted:bg-highlight data-highlighted:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "grid w-full cursor-default grid-cols-[var(--spacing-icon)_minmax(0,1fr)] items-center gap-related rounded-inner px-menu-item-pad py-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-disabled:pointer-events-none data-disabled:text-disabled-foreground data-highlighted:bg-highlight data-highlighted:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon [&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
       )}
       {...props}>
       <SelectPrimitive.ItemIndicator className='col-start-1 flex'>
         <IconCheck className='text-foreground' />
       </SelectPrimitive.ItemIndicator>
-      <SelectPrimitive.ItemText className='col-start-2 flex min-w-0 items-center gap-row-gap whitespace-nowrap'>
+      <SelectPrimitive.ItemText className='col-start-2 flex min-w-0 items-center gap-related whitespace-nowrap'>
         {children}
       </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
@@ -290,7 +290,7 @@ function SelectCustomItem({ className, children }: { className?: string; childre
 
 /**
  * The text field of a `Select allowCustom`: folds open below the trigger while the custom row is chosen, the `related`
- * gap with it. A line hangs it off the trigger: from under the trigger's text (`--spacing-field-pad` in) to the middle
+ * gap with it. A line hangs it off the trigger: from under the trigger's text (`--spacing-item` in) to the middle
  * of the field, which is indented to make room. Put the trigger and it in one element. Reduced motion: no fold, the
  * field fades in and out in place.
  */
@@ -306,18 +306,18 @@ function SelectCustomInput({
       ref={presence.ref}
       data-slot='select-custom-reveal'
       data-leaving={presence.leaving || undefined}
-      // -mx-1/-mb-1 + px-1/pb-1: room for the focus ring inside the clip.
+      // Pulled out and padded back `tight`: room for the focus ring inside the clip.
       className={cn(
-        '-mx-1 -mb-1 grid grid-rows-[1fr] overflow-hidden transition-[grid-template-rows,opacity] duration-fold-sm ease-spring',
+        '-mx-tight -mb-tight grid grid-rows-[1fr] overflow-hidden transition-[grid-template-rows,opacity] duration-fold-sm ease-spring',
         'data-leaving:opacity-0 motion-safe:data-leaving:grid-rows-[0fr] motion-reduce:ease-enter',
         presence.entering && 'starting:opacity-0 motion-safe:starting:grid-rows-[0fr]',
       )}>
       {/* min-h-0: a grid item refuses to shrink below its content as the row folds to 0fr. */}
-      <div className='min-h-0 overflow-hidden px-1 pb-1'>
-        <div className={cn('relative pt-related pl-[calc(var(--spacing-field-pad)+1rem)]', className)}>
+      <div className='min-h-0 overflow-hidden px-tight pb-tight'>
+        <div className={cn('relative pt-related pl-[calc(var(--spacing-item)+1rem)]', className)}>
           <span
             aria-hidden
-            className='absolute top-0 left-[calc(var(--spacing-field-pad)+3px)] h-[calc(var(--spacing-related)+var(--spacing-control)/2+2px)] w-2.5 rounded-bl-[min(var(--radius-lg),var(--radius-control-sm))] border-b border-l border-border'
+            className='absolute top-0 left-[calc(var(--spacing-item)+3px)] h-[calc(var(--spacing-related)+var(--spacing-control)/2+2px)] w-2.5 rounded-bl-[min(var(--radius-lg),var(--radius-control-sm))] border-b border-l border-border'
           />
           <Input
             data-slot='select-custom-input'

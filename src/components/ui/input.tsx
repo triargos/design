@@ -99,7 +99,7 @@ function Input({
       style={style}
       className={cn(
         inputSurfaceVariants({ scope: 'within' }),
-        'flex h-control w-full min-w-0 cursor-text items-center px-[calc(var(--spacing-field-pad)-1px)] text-control max-md:text-[1rem]',
+        'flex h-control w-full min-w-0 cursor-text items-center px-[calc(var(--spacing-item)-1px)] text-control max-md:text-[1rem]',
         // The chip's inset less the border and the input's 1px padding.
         'has-[[type=file]]:cursor-pointer has-[[type=file]]:pl-[calc(var(--spacing-field-inset)-2px)]',
         emphasis === 'ghost' &&

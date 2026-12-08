@@ -4,7 +4,7 @@ import { Card, CardContent } from '~/components/ui/card';
 /** `sm` for a section inside a card. */
 export function EmptySizes() {
   return (
-    <div className='grid w-full max-w-2xl gap-group sm:grid-cols-2'>
+    <div className='grid w-full max-w-2xl gap-section sm:grid-cols-2'>
       <Card>
         <CardContent>
           <Empty>

@@ -84,7 +84,7 @@ export function FoundationPage({
         </p>
       </header>
       <Hairline />
-      <div className='flex flex-col gap-section'>
+      <div className='flex flex-col gap-page'>
         {use(DocsModeContext)?.afterHeader}
         {children}
       </div>
@@ -116,7 +116,7 @@ export function Section({
   const docs = use(DocsModeContext)?.hideSpecs === true;
   const shown = description !== undefined && !(docs && isCodeOnly(description));
   return (
-    <section data-slot='foundation-section' data-title={title} className='flex flex-col gap-group'>
+    <section data-slot='foundation-section' data-title={title} className='flex flex-col gap-section'>
       <div className='flex flex-col gap-tight'>
         <h2 className='text-body font-medium'>{title}</h2>
         {shown && <p className='max-w-prose text-body text-pretty text-muted-foreground'>{description}</p>}
@@ -164,7 +164,7 @@ export function Preview({
         className='min-w-0 overflow-hidden rounded-card border border-border [--outer-inset:calc(--spacing(1)+1px)] [--outer-radius:var(--radius-card)]'>
         <div
           data-surface={surface === 'page' ? undefined : surface}
-          className={cn('flex flex-wrap items-center gap-related p-group', STAGE_SURFACE[surface], className)}>
+          className={cn('flex flex-wrap items-center gap-related p-section', STAGE_SURFACE[surface], className)}>
           {children}
         </div>
         {footer !== undefined && <div className='border-t border-border bg-shell px-1 pb-1'>{footer}</div>}
@@ -223,7 +223,7 @@ export function ExampleCode({ section }: { section: string }) {
           id={codeId}
           tabIndex={0}
           aria-label={`${section} code`}
-          className='max-h-120 min-w-0 flex-1 overflow-auto rounded-inner border border-(--edge) bg-card p-group font-mono text-caption text-foreground'>
+          className='max-h-120 min-w-0 flex-1 overflow-auto rounded-inner border border-(--edge) bg-card p-section font-mono text-caption text-foreground'>
           <code>{source}</code>
         </pre>
       </CardFooter>
@@ -262,7 +262,7 @@ export function ExampleSection({
         <Preview
           className={cn(
             className,
-            docs && 'min-h-36 p-card md:p-page',
+            docs && 'min-h-36 p-container md:p-page',
             // A bare example is block content (a page stage, a capped card): block layout lets a stage fill the width
             // and centers a capped card on its auto margins. The rest is a row of controls, centered.
             docs && (bare ? 'block *:mx-auto' : 'justify-center'),
@@ -348,7 +348,7 @@ export function GapRuler({ show, children }: { show: boolean; children: ReactNod
 /** One labelled row of a `SpecimenList`: what it is and who owns it on the left, the rendered result on the right. */
 export function SpecimenRow({ name, meta, children }: { name: string; meta?: ReactNode; children: ReactNode }) {
   return (
-    <div className='grid gap-related border-t border-border py-group first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[11rem_1fr] md:items-center md:gap-group'>
+    <div className='grid gap-related border-t border-border py-section first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[11rem_1fr] md:items-center md:gap-section'>
       <div className='flex flex-col'>
         <span className='text-body font-medium'>{name}</span>
         {meta !== undefined && <span className='text-caption text-muted-foreground'>{meta}</span>}
@@ -378,13 +378,13 @@ export function Matrix({
       <div className='grid min-w-fit items-center gap-x-related' style={grid}>
         <span />
         {columns.map((column) => (
-          <span key={column} className={cn('px-1 pt-group pb-related text-caption text-muted-foreground', labelFont)}>
+          <span key={column} className={cn('px-1 pt-section pb-related text-caption text-muted-foreground', labelFont)}>
             {column}
           </span>
         ))}
         {rows.map((row) => (
           <div key={row.name} className='contents'>
-            <div className='flex flex-col border-t border-border-subtle py-related pl-group'>
+            <div className='flex flex-col border-t border-border-subtle py-related pl-section'>
               <span className='text-body font-medium'>{row.name}</span>
               {row.meta !== undefined && <span className='text-caption text-muted-foreground'>{row.meta}</span>}
             </div>
@@ -392,7 +392,7 @@ export function Matrix({
               // oxlint-disable-next-line react/no-array-index-key -- cells are positional, one per column.
               <div
                 key={index}
-                className='flex min-w-0 items-center border-t border-border-subtle px-1 py-related last:pr-group'>
+                className='flex min-w-0 items-center border-t border-border-subtle px-1 py-related last:pr-section'>
                 {cell}
               </div>
             ))}
@@ -405,7 +405,7 @@ export function Matrix({
 
 /** A grid of `Tile`s: one visual each, named underneath (radius, shadow, surface). */
 export function TileGrid({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('grid grid-cols-2 gap-x-group gap-y-page md:grid-cols-3', className)}>{children}</div>;
+  return <div className={cn('grid grid-cols-2 gap-x-section gap-y-page md:grid-cols-3', className)}>{children}</div>;
 }
 
 export function Tile({ name, meta, children }: { name: string; meta?: ReactNode; children: ReactNode }) {
@@ -499,7 +499,7 @@ export function Swatch({ token, role, kind = 'fill', on, css }: SwatchToken) {
 
 export function SwatchGrid({ tokens }: { tokens: ReadonlyArray<SwatchToken> }) {
   return (
-    <div className='grid grid-cols-2 gap-x-group gap-y-page md:grid-cols-4'>
+    <div className='grid grid-cols-2 gap-x-section gap-y-page md:grid-cols-4'>
       {tokens.map((token) => (
         <Swatch key={token.token} {...token} />
       ))}

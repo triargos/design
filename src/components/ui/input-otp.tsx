@@ -200,7 +200,7 @@ function InputOTPSeparator({ className, ...props }: InputOTPSeparatorProps) {
   return (
     <OTPFieldPrimitive.Separator
       data-slot='input-otp-separator'
-      className={cn('mx-1 h-0.5 w-3 shrink-0 rounded-full bg-border', className)}
+      className={cn('mx-tight h-0.5 w-3 shrink-0 rounded-full bg-border', className)}
       {...props}
     />
   );

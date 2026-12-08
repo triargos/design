@@ -33,34 +33,35 @@ const tabsListVariants = cva('relative isolate flex w-fit max-w-full items-cente
     variant: {
       segmented: cn(segmentedTrack, 'bg-shell'),
       // The hairline runs the container's width, so in a card it spans the content and the tabs sit on it.
-      underline: 'w-full gap-group border-b border-border',
-      pill: 'flex-wrap gap-control-gap',
+      underline: 'w-full gap-section border-b border-border',
+      pill: 'flex-wrap gap-icon-gap',
       // The tab's own fill reads one step from the row it sits on, so the track tints with the text color.
       inline: cn(segmentedTrack, 'bg-foreground/6 [--tabs-inset:2px] [--tabs-radius:var(--radius-track)]'),
     },
   },
 });
 
-// An icon alone: as wide as the icon and `control-pad-xs` either side.
-const segmentedTab =
-  'rounded-(--tabs-radius) px-control-pad-sm has-[>svg:only-child]:px-control-pad-xs aria-[current=page]:text-foreground data-active:text-foreground aria-checked:text-foreground';
+// An icon alone: as wide as the icon and 8px either side.
+const segmentedTabVariants = cva(
+  'rounded-(--tabs-radius) px-3 has-[>svg:only-child]:px-2 aria-[current=page]:text-foreground data-active:text-foreground aria-checked:text-foreground',
+);
 
 const tabsTriggerVariants = cva(
   [
-    'hit-area relative inline-flex h-control-sm shrink-0 items-center justify-center gap-control-gap text-control font-medium whitespace-nowrap text-muted-foreground select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-icon',
+    'hit-area relative inline-flex h-control-sm shrink-0 items-center justify-center gap-icon-gap text-control font-medium whitespace-nowrap text-muted-foreground select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-icon',
     'transition-[color,background-color,scale] duration-feedback outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/24',
     'disabled:pointer-events-none disabled:text-disabled-foreground data-disabled:pointer-events-none data-disabled:text-disabled-foreground',
   ],
   {
     variants: {
       variant: {
-        segmented: segmentedTab,
-        inline: segmentedTab,
+        segmented: segmentedTabVariants(),
+        inline: segmentedTabVariants(),
         // 2px in from the ends, room for the focus ring.
         underline: 'h-control rounded-control-xs px-0.5 data-active:text-foreground',
         // A resting fill, so each pill reads as a target; the indicator covers it when checked. 2px more padding than a
         // segmented tab: the round ends eat into it.
-        pill: 'rounded-full bg-neutral-subtle px-[calc(var(--spacing-control-pad-sm)+2px)] font-normal hover:bg-foreground/8 active:scale-[0.96] motion-reduce:active:scale-100 aria-checked:bg-transparent aria-checked:text-primary-solid-foreground aria-checked:hover:bg-transparent aria-checked:hover:text-primary-solid-foreground data-active:bg-transparent data-active:text-primary-solid-foreground data-active:hover:bg-transparent',
+        pill: 'rounded-full bg-neutral-subtle px-[calc(var(--space-3)+2px)] font-normal hover:bg-foreground/8 active:scale-[0.96] motion-reduce:active:scale-100 aria-checked:bg-transparent aria-checked:text-primary-solid-foreground aria-checked:hover:bg-transparent aria-checked:hover:text-primary-solid-foreground data-active:bg-transparent data-active:text-primary-solid-foreground data-active:hover:bg-transparent',
       },
     },
   },
@@ -124,7 +125,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
     <TabsPrimitive.Panel
       data-slot='tabs-content'
       className={cn(
-        'mt-group rounded-control-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
+        'mt-section rounded-control-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
         className,
       )}
       {...props}

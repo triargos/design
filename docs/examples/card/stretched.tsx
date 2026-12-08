@@ -21,7 +21,7 @@ const List = ({ rows }: { rows: ReadonlyArray<string> }) => (
 /** Cards in a grid row take the row's height; the content grows, the header keeps its own. No class on the card. */
 export function CardStretched() {
   return (
-    <div className='grid w-full max-w-3xl gap-group md:grid-cols-2'>
+    <div className='grid w-full max-w-3xl gap-section md:grid-cols-2'>
       <Card>
         <CardHeader>
           <CardTitle>Applications</CardTitle>

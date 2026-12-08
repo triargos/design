@@ -19,7 +19,7 @@ const LISTS = [
 export function CardCollapsible() {
   const [open, setOpen] = useState(true);
   return (
-    <div className='flex w-full max-w-xl flex-col gap-group'>
+    <div className='flex w-full max-w-xl flex-col gap-section'>
       <Card collapsible open={open} onOpenChange={setOpen}>
         <CardHeader actions={<ListActions name={LISTS[0].name} />}>
           <CardTitle>{LISTS[0].name}</CardTitle>

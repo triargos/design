@@ -31,7 +31,7 @@ function Tile({ slug, className, children }: { slug: string; className?: string;
   const page = pageBySlug(slug);
   return (
     <div className={cn('flex min-w-0 flex-col overflow-hidden rounded-card border border-border', className)}>
-      <div className='flex min-h-40 flex-1 items-center justify-center bg-background p-group'>{children}</div>
+      <div className='flex min-h-40 flex-1 items-center justify-center bg-background p-section'>{children}</div>
       <Item
         render={<Link href={pathOf(page)} prefetch={prefetchPage(page)} />}
         className='rounded-none border-0 border-t border-border bg-shell py-1.5'>
@@ -49,8 +49,8 @@ function Tile({ slug, className, children }: { slug: string; className?: string;
 /** The home page: the components, live. */
 export function Home() {
   return (
-    <div className='mx-auto flex w-full max-w-5xl flex-col gap-section'>
-      <header className='flex flex-col gap-group'>
+    <div className='mx-auto flex w-full max-w-5xl flex-col gap-page'>
+      <header className='flex flex-col gap-section'>
         <ProschuleLogo className='h-10 self-start' />
         <div className='flex flex-col gap-tight'>
           <h1 className='text-title text-balance'>Pavo</h1>

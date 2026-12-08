@@ -335,15 +335,15 @@ function TableRow({ className, selected = false, ref, ...props }: ComponentProps
   );
 }
 
-// Card: the first and last cell line up with `CardHeader` text (`card` + the card's 1px edge in): head and foot cells
+// Card: the first and last cell line up with `CardHeader` text (`container` + the card's 1px edge in): head and foot cells
 // sit on the shell, so they add the 1px. A checkbox column shrinks to the box.
 const tableCellEdges = cva(
   'has-[[role=checkbox]]:w-px first:has-[[role=checkbox]]:pe-0 last:has-[[role=checkbox]]:ps-0',
   {
     variants: {
       variant: {
-        default: 'px-row-pad-x',
-        card: 'px-row-pad-x first:ps-[calc(var(--spacing-card)+1px)] last:pe-[calc(var(--spacing-card)+1px)]',
+        default: 'px-item',
+        card: 'px-item first:ps-[calc(var(--spacing-container)+1px)] last:pe-[calc(var(--spacing-container)+1px)]',
       },
     },
   },
@@ -392,7 +392,7 @@ function TableHead({
           type='button'
           onClick={onSort}
           className={cn(
-            'group/sort relative -mx-(--table-sort-pad-x) inline-flex items-center gap-control-gap-sm rounded-control-sm in-[.text-right,.text-end]:flex-row-reverse px-(--table-sort-pad-x) py-(--table-sort-pad-y) font-medium transition-colors duration-feedback outline-none hit-area hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/24',
+            'group/sort relative -mx-(--table-sort-pad-x) inline-flex items-center gap-tight rounded-control-sm in-[.text-right,.text-end]:flex-row-reverse px-(--table-sort-pad-x) py-(--table-sort-pad-y) font-medium transition-colors duration-feedback outline-none hit-area hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/24',
             sort !== undefined && sort !== 'none' && 'text-foreground',
           )}>
           {children}
@@ -420,11 +420,11 @@ function TableHead({
 // Card body: the cells are the panel, not the `tbody` (a `tbody` is no containing block in Safari, so a surface hung
 // on it lands on the table). Each cell fills with `bg-card`; the outer cells carry the `--edge` as a border, and
 // `bg-clip-padding` keeps the fill inside it, so the edge sits on the tint, as `CardContent`'s does. Separators are
-// `border-subtle` (opaque, so the tint behind them does not show). The first and last cell pad `card` inside the edge, on the head and foot cells'
-// `card` + 1px. WebKit antialiases each cell's fill at fractional column
+// `border-subtle` (opaque, so the tint behind them does not show). The first and last cell pad `container` inside the edge, on the head and foot cells'
+// `container` + 1px. WebKit antialiases each cell's fill at fractional column
 // edges and the shell shows through as a seam; a 1px shadow in the fill color reaches under the next cell and closes it.
 // The fill is one variable, so hover and selection move fill and patch together.
-const tableCellVariants = cva('py-row-pad-y align-middle', {
+const tableCellVariants = cva('py-item align-middle', {
   variants: {
     variant: { default: '', card: '' },
     section: { head: '', body: '', foot: '' },
@@ -440,7 +440,7 @@ const tableCellVariants = cva('py-row-pad-y align-middle', {
         'in-[tr[data-selected]]:[--table-cell-fill:var(--muted)]',
         'border-b border-b-border-subtle in-[tr:last-child]:border-b-(--edge)',
         'in-[tr:first-child]:border-t in-[tr:first-child]:border-t-(--edge)',
-        'first:border-s first:border-s-(--edge) first:ps-card last:border-e last:border-e-(--edge) last:pe-card',
+        'first:border-s first:border-s-(--edge) first:ps-container last:border-e last:border-e-(--edge) last:pe-container',
         'in-[tr:first-child]:first:rounded-ss-inner in-[tr:first-child]:last:rounded-se-inner',
         'in-[tr:last-child]:first:rounded-es-inner in-[tr:last-child]:last:rounded-ee-inner',
       ],

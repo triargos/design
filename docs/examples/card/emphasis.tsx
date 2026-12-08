@@ -9,7 +9,7 @@ const ISSUES = [
 /** `intent` colors the title; `emphasis='subtle'` tints the shell in it too. */
 export function CardEmphasis() {
   return (
-    <div className='grid w-full max-w-3xl gap-group md:grid-cols-2'>
+    <div className='grid w-full max-w-3xl gap-section md:grid-cols-2'>
       <Card intent='destructive' emphasis='subtle'>
         <CardHeader>
           <CardTitle>2 issues</CardTitle>
@@ -32,7 +32,7 @@ export function CardEmphasis() {
           <CardTitle>Mapping incomplete</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className='p-card text-body text-muted-foreground'>Two fields have no target yet.</p>
+          <p className='p-container text-body text-muted-foreground'>Two fields have no target yet.</p>
         </CardContent>
       </Card>
     </div>

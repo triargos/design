@@ -61,8 +61,8 @@ export function DocsSidebar() {
   const { pathname } = useRouter();
   return (
     <Sidebar>
-      <SidebarHeader className='px-3 pt-group'>
-        <header className='flex flex-col gap-group'>
+      <SidebarHeader className='px-3 pt-section'>
+        <header className='flex flex-col gap-section'>
           <div className='px-2'>
             <Wordmark />
           </div>
@@ -102,7 +102,7 @@ export function DocsSidebar() {
           ))}
         </nav>
       </SidebarContent>
-      <SidebarFooter className='px-3 pb-group'>
+      <SidebarFooter className='px-3 pb-section'>
         <footer className='flex flex-col gap-related'>
           <ThemePicker />
         </footer>

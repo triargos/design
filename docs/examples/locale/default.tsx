@@ -13,7 +13,7 @@ export function LocaleDefault() {
   const [seats, setSeats] = useState(4);
   return (
     <LocaleProvider locale='de-DE' timeZone='Europe/Berlin' labels={de}>
-      <div className='flex flex-col gap-group'>
+      <div className='flex flex-col gap-section'>
         <DateInput aria-label='Fällig am' value={date} onValueChange={setDate} />
         <IntegerInput aria-label='Plätze' value={seats} onValueChange={setSeats} />
         <div className='flex items-center gap-related text-body'>

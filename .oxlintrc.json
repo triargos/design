@@ -24,7 +24,9 @@
     {
       "files": ["src/components/ui/**"],
       "rules": {
-        "pavo/no-reading-consumer-classes": "error"
+        "pavo/no-reading-consumer-classes": "error",
+        "pavo/no-raw-spacing": "error",
+        "pavo/no-context-spacing": "error"
       }
     }
   ]

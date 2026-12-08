@@ -30,7 +30,7 @@ function InputGroup({ className, onPointerDown, onClick, ...props }: React.Compo
         // A textarea or a block addon makes it multi-line: the area radius.
         'has-[>textarea]:[--field-radius:var(--radius-area)] has-[>[data-align=block-end]]:[--field-radius:var(--radius-area)] has-[>[data-align=block-start]]:[--field-radius:var(--radius-area)]',
         'in-data-[slot=combobox-content]:focus-within:bg-transparent in-data-[slot=combobox-content]:focus-within:ring-1 in-data-[slot=combobox-content]:focus-within:ring-border/50',
-        'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:*:data-[slot=input-group-input]:pt-field-pad has-[>[data-align=block-start]]:*:data-[slot=input-group-input]:pb-field-pad has-[>[data-align=inline-end]]:*:data-[slot=input-group-input]:pr-control-gap has-[>[data-align=inline-start]]:*:data-[slot=input-group-input]:pl-control-gap',
+        'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:*:data-[slot=input-group-input]:pt-item has-[>[data-align=block-start]]:*:data-[slot=input-group-input]:pb-item has-[>[data-align=inline-end]]:*:data-[slot=input-group-input]:pr-icon-gap has-[>[data-align=inline-start]]:*:data-[slot=input-group-input]:pl-icon-gap',
         'group/input-group relative flex w-full min-w-0 items-center has-[>textarea]:h-auto',
         className,
       )}
@@ -44,15 +44,15 @@ const inputGroupAddonVariants = cva(
   {
     variants: {
       align: {
-        // Text and icons sit on the field's padding line (`--spacing-field-pad`). Buttons and keys sit as far from the
+        // Text and icons sit on the field's padding line (`--spacing-item`). Buttons and keys sit as far from the
         // side as from the top and bottom (padding + the 1px border), inside the field's corner: buttons `field-inset`
         // in, `rounded-inner`; a `control-2xs` `Kbd` centered, `rounded-control-xs`.
         'inline-start':
-          'order-first pl-[calc(var(--spacing-field-pad)-1px)] has-[>button]:pl-[calc(var(--spacing-field-inset)-1px)] has-[>kbd]:pl-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
+          'order-first pl-[calc(var(--spacing-item)-1px)] has-[>button]:pl-[calc(var(--spacing-field-inset)-1px)] has-[>kbd]:pl-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
         'inline-end':
-          'order-last pr-[calc(var(--spacing-field-pad)-1px)] has-[>button]:pr-[calc(var(--spacing-field-inset)-1px)] has-[>kbd]:pr-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
-        'block-start': 'order-first w-full justify-start px-[calc(var(--spacing-field-pad)-1px)] pt-field-pad-y',
-        'block-end': 'order-last w-full justify-start px-[calc(var(--spacing-field-pad)-1px)] pb-field-pad-y',
+          'order-last pr-[calc(var(--spacing-item)-1px)] has-[>button]:pr-[calc(var(--spacing-field-inset)-1px)] has-[>kbd]:pr-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
+        'block-start': 'order-first w-full justify-start px-[calc(var(--spacing-item)-1px)] pt-field-pad-y',
+        'block-end': 'order-last w-full justify-start px-[calc(var(--spacing-item)-1px)] pb-field-pad-y',
       },
       divided: { true: '', false: '' },
     },
@@ -97,7 +97,7 @@ function InputGroupAddon({
 // `action` is the field's own submit (test email, invite) and defaults to `type='submit'`. Icons are ghost and muted,
 // the field's own toggles (show password, clear, the calendar); an open popup leaves one unfilled, since the group
 // shows the open state.
-const SEATED_TEXT = 'h-field-seat gap-control-gap-sm px-(--field-chip-pad-x)';
+const SEATED_TEXT = 'h-field-seat gap-tight px-(--field-chip-pad-x)';
 const inputGroupButtonVariants = cva(
   'flex items-center rounded-inner text-control shadow-none [--outer-inset:var(--spacing-field-inset)]',
   {
@@ -157,7 +157,7 @@ function InputGroupInput({ className, style, ...props }: React.ComponentProps<'i
       data-slot='input-group-input'
       style={style}
       className={cn(
-        'flex h-full min-w-0 flex-1 cursor-text items-center px-[calc(var(--spacing-field-pad)-1px)] text-control max-md:text-[1rem]',
+        'flex h-full min-w-0 flex-1 cursor-text items-center px-[calc(var(--spacing-item)-1px)] text-control max-md:text-[1rem]',
         className,
       )}>
       <InputPrimitive
@@ -178,7 +178,7 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<'texta
     <textarea
       data-slot='input-group-control'
       className={cn(
-        'flex min-h-(--textarea-min-height) w-full resize-none bg-transparent px-[calc(var(--spacing-field-pad)-1px)] py-field-pad-y text-control outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed max-md:text-[1rem]',
+        'flex min-h-(--textarea-min-height) w-full resize-none bg-transparent px-[calc(var(--spacing-item)-1px)] py-field-pad-y text-control outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed max-md:text-[1rem]',
         className,
       )}
       {...props}

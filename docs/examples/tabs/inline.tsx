@@ -8,8 +8,8 @@ export function TabsInline() {
   const [theme, setTheme] = useState('system');
   const [view, setView] = useState('forYou');
   return (
-    <div className='flex w-full max-w-sm flex-col gap-group'>
-      <div className='flex items-center justify-between gap-group'>
+    <div className='flex w-full max-w-sm flex-col gap-section'>
+      <div className='flex items-center justify-between gap-section'>
         <span id='tabs-inline-theme' className='text-control'>
           Appearance
         </span>

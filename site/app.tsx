@@ -41,7 +41,7 @@ function PageNav({ page }: { page: DocsPageEntry }) {
   const previous = pages[index - 1];
   const next = pages[index + 1];
   return (
-    <nav aria-label='Previous and next page' className='mx-auto mt-section flex w-full max-w-3xl gap-related'>
+    <nav aria-label='Previous and next page' className='mx-auto mt-page flex w-full max-w-3xl gap-related'>
       {previous ? <PageLink page={previous} rel='prev' /> : <span className='flex-1' />}
       {next ? <PageLink page={next} rel='next' /> : <span className='flex-1' />}
     </nav>

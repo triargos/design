@@ -38,7 +38,7 @@ export function InputOTPVerify() {
   };
 
   return (
-    <form onSubmit={verify} className='flex w-fit min-w-0 flex-col gap-group'>
+    <form onSubmit={verify} className='flex w-fit min-w-0 flex-col gap-section'>
       <Field invalid={error !== null}>
         <FieldLabel htmlFor={id}>Authentication code</FieldLabel>
         <InputOTP

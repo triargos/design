@@ -92,14 +92,14 @@ export function Install({ name, title }: { name: string; title: string }) {
             value={packageManager}
             onValueChange={setPackageManager}
             aria-label='Package manager'
-            className='border-border-subtle px-group'>
+            className='border-border-subtle px-section'>
             {PACKAGE_MANAGERS.map((name) => (
               <TabsRadio key={name} value={name}>
                 {name}
               </TabsRadio>
             ))}
           </TabsRadioGroup>
-          <div className='flex items-center gap-related py-related pr-related pl-group'>
+          <div className='flex items-center gap-related py-related pr-related pl-section'>
             <Command command={add} label={`Add ${title}`} />
             <CopyButton value={add} label='Copy command' size='icon' />
           </div>
@@ -124,7 +124,7 @@ export function Install({ name, title }: { name: string; title: string }) {
           <CardFooter show={setupOpen} className='px-0 pt-1'>
             <div
               id={setupId}
-              className='flex flex-col gap-related rounded-inner border border-(--edge) bg-card py-related pr-related pl-group'>
+              className='flex flex-col gap-related rounded-inner border border-(--edge) bg-card py-related pr-related pl-section'>
               <p className='text-caption text-muted-foreground'>
                 Once per project: puts <span className='font-mono'>@pavo</span> in components.json.
               </p>

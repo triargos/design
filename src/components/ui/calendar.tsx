@@ -82,7 +82,7 @@ const calendarDayVariants = cva(
 function CalendarMonth({ mode }: { mode: 'single' | 'range' }) {
   return (
     <>
-      <header className='mb-related flex h-(--cell-size) items-center justify-between gap-control-gap-sm'>
+      <header className='mb-related flex h-(--cell-size) items-center justify-between gap-tight'>
         <AriaCalendarButton
           slot='previous'
           className={cn(
@@ -134,7 +134,7 @@ function Calendar({ min, max, autoFocus, locale: localeProp, className, ...props
     minValue: toDate(min),
     maxValue: toDate(max),
     autoFocus: autoFocus ?? false,
-    className: cn('w-fit p-picker [--cell-size:var(--spacing-control)]', className),
+    className: cn('w-fit p-container [--cell-size:var(--spacing-control)]', className),
   };
   return (
     <I18nProvider locale={locale}>

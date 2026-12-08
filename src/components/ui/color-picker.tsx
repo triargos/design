@@ -185,7 +185,7 @@ function ColorPicker({
       aria-labelledby={labelledBy}
       aria-label={labelledBy ? undefined : label}
       className={cn(
-        'flex flex-wrap gap-related pointer-coarse:gap-3',
+        'flex flex-wrap gap-related pointer-coarse:gap-[calc(var(--spacing-related)+var(--spacing-tight))]',
         custom === 'inline' && 'grid grid-cols-6 justify-between gap-y-(--color-picker-row-gap)',
       )}>
       {presets.map((swatch) => (
@@ -194,7 +194,10 @@ function ColorPicker({
       {custom === 'popover' && (
         <Popover>
           <CustomSwatch value={value} isCustom={preset === null} label={customLabel} />
-          <PopoverContent align='start' className='w-60 p-picker [--outer-inset:var(--spacing-picker)]' sideOffset={8}>
+          <PopoverContent
+            align='start'
+            className='w-60 p-container [--outer-inset:var(--spacing-container)]'
+            sideOffset={8}>
             <CustomColor value={value} onValueChange={onValueChange} hexLabel={hexLabel} />
           </PopoverContent>
         </Popover>
@@ -205,7 +208,7 @@ function ColorPicker({
   if (custom !== 'inline') return swatches;
 
   return (
-    <div className='flex flex-col gap-picker'>
+    <div className='flex flex-col gap-container'>
       {swatches}
       <CustomColor value={value} onValueChange={onValueChange} hexLabel={hexLabel} />
     </div>
@@ -224,7 +227,7 @@ function CustomColor({
       <HexColorPicker
         color={value}
         onChange={onValueChange}
-        className='[&>*:first-child]:rounded-inner! [&>*:first-child]:border-b-0! [&>*:last-child]:mt-picker [&>*:last-child]:h-(--color-picker-hue)! [&>*:last-child]:rounded-track!'
+        className='[&>*:first-child]:rounded-inner! [&>*:first-child]:border-b-0! [&>*:last-child]:mt-container [&>*:last-child]:h-(--color-picker-hue)! [&>*:last-child]:rounded-track!'
         style={{ width: '100%', height: 160 }}
       />
       <InputGroup>
@@ -237,7 +240,7 @@ function CustomColor({
         </InputGroupAddon>
         <span
           data-slot='input-group-input'
-          className='flex h-full min-w-0 flex-1 items-center px-[calc(var(--spacing-field-pad)-1px)] text-control max-md:text-[1rem]'>
+          className='flex h-full min-w-0 flex-1 items-center px-[calc(var(--spacing-item)-1px)] text-control max-md:text-[1rem]'>
           <HexColorInput
             data-slot='input-group-control'
             aria-label={hexLabel}

@@ -84,12 +84,12 @@ function ChartTooltipContent({
             const series = seriesConfig(config, item, `${item.name ?? item.dataKey ?? 'value'}`);
             const color: unknown = item.payload?.fill ?? item.color;
             return (
-              <div key={index} className='flex w-full items-center gap-row-gap'>
+              <div key={index} className='flex w-full items-center gap-related'>
                 <div
                   className='size-2 shrink-0 rounded-full bg-(--color-bg)'
                   style={{ '--color-bg': color } as React.CSSProperties}
                 />
-                <div className='flex flex-1 items-center justify-between gap-group leading-none'>
+                <div className='flex flex-1 items-center justify-between gap-section leading-none'>
                   <span className='text-muted-foreground'>{series?.label ?? item.name}</span>
                   {item.value != null && (
                     <span className='font-mono font-medium text-foreground tabular-nums'>
@@ -126,14 +126,14 @@ function ChartLegendContent({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-center gap-x-group gap-y-related',
-        verticalAlign === 'top' ? 'pb-group' : 'pt-group',
+        'flex flex-wrap items-center justify-center gap-x-section gap-y-related',
+        verticalAlign === 'top' ? 'pb-section' : 'pt-section',
         className,
       )}>
       {payload
         .filter((item) => item.type !== 'none')
         .map((item, index) => (
-          <div key={index} className='flex items-center gap-control-gap'>
+          <div key={index} className='flex items-center gap-icon-gap'>
             <div className='size-2 shrink-0 rounded-full' style={{ backgroundColor: item.color }} />
             {
               seriesConfig(config, item, `${typeof item.dataKey === 'function' ? 'value' : (item.dataKey ?? 'value')}`)

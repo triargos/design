@@ -117,7 +117,7 @@ export function BottomNavStackedBars() {
       <PhoneFrame style={pill ? ({ '--bottom-nav-radius': '9999px' } as React.CSSProperties) : undefined}>
         <div className='flex h-full flex-col gap-page overflow-y-auto px-5 pt-10 pb-24'>
           <h1 className='text-title text-balance'>Project</h1>
-          <div className='flex flex-col gap-group'>
+          <div className='flex flex-col gap-section'>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor='stacked-bars-name'>Name</FieldLabel>

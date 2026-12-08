@@ -10,7 +10,7 @@ function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
   return (
     <fieldset
       data-slot='field-set'
-      className={cn('flex flex-col gap-group has-[>[data-slot=radio-group]]:gap-related', className)}
+      className={cn('flex flex-col gap-section has-[>[data-slot=radio-group]]:gap-related', className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ function FieldLegend({
       data-slot='field-legend'
       data-variant={variant}
       className={cn(
-        'data-[variant=label]:mb-related data-[variant=label]:text-label data-[variant=legend]:mb-group data-[variant=legend]:text-heading',
+        'data-[variant=label]:mb-related data-[variant=label]:text-label data-[variant=legend]:mb-section data-[variant=legend]:text-heading',
         className,
       )}
       {...props}
@@ -41,7 +41,7 @@ function FieldLegend({
 const fieldGroupVariants = cva('group/field-group flex w-full flex-col', {
   variants: {
     gap: {
-      group: 'gap-group',
+      group: 'gap-section',
       related: 'gap-related',
     },
     columns: {
@@ -62,17 +62,17 @@ function FieldGroup({
   return <div data-slot='field-group' className={cn(fieldGroupVariants({ gap, columns }), className)} {...props} />;
 }
 
-const fieldVariants = cva('group/field flex w-full gap-group data-[invalid=true]:text-destructive', {
+const fieldVariants = cva('group/field flex w-full gap-section data-[invalid=true]:text-destructive', {
   variants: {
     orientation: {
-      // `related` above the control, `group` beside it: stacked, the label touches its control; side by side, the label
+      // `related` above the control, `section` beside it: stacked, the label touches its control; side by side, the label
       // and its description are a block of their own.
       vertical: ['flex-col gap-related [&>*]:w-full [&>.sr-only]:w-auto'],
       horizontal: [
         // Wraps when the label and description would squeeze below `10rem`: the control drops under them.
         'flex-row flex-wrap items-center',
         '[&>[data-slot=field-label]]:flex-auto [&>[data-slot=field-content]]:flex-[1_1_10rem]',
-        // A checkbox or radio touches its label (`related`); a label and a control of their own sit a `group` apart.
+        // A checkbox or radio touches its label (`related`); a label and a control of their own sit a `section` apart.
         '[&:has(>[role=checkbox],>[role=radio])]:gap-related',
         'has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-0.5',
         // A checkbox or radio sits on the label's first line; a switch centers on label + description. Beside any
@@ -185,7 +185,7 @@ function FieldSeparator({ children, className, ...props }: React.ComponentProps<
     <div
       data-slot='field-separator'
       data-content={!!children}
-      className={cn('relative -my-2 h-5 text-body', className)}
+      className={cn('relative -my-related h-5 text-body', className)}
       {...props}>
       <Separator className='absolute inset-0 top-1/2' />
       {children && (
@@ -226,7 +226,7 @@ function FieldError({
         (messages.length === 1 ? (
           messages[0]
         ) : (
-          <ul className='ml-4 flex list-disc flex-col gap-tight'>
+          <ul className='ml-section flex list-disc flex-col gap-tight'>
             {messages.map((message) => (
               <li key={message}>{message}</li>
             ))}

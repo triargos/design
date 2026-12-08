@@ -6,6 +6,16 @@
 /* Branded colors come from `brandingThemeCss` (`lib/theme/branding-theme.ts`), rendered into a `<style>` by the page.
    Only non-branded values live here. */
 :root {
+  --space-1: 0.25rem;
+  --space-1_5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
   /* Edges and elevation (DESIGN.md, Surfaces and elevation): a translucent ring outside the fill takes the color of
      whatever sits behind it, so no gray edge and no seam between edge and fill. In dark, drops vanish and a white ring
      carries the edge. */
@@ -264,66 +274,31 @@
   /* Tracks and thumbs: switch, slider, progress. */
   --radius-track: calc(infinity * 1px);
 
-  /* Sizing (DESIGN.md, Sizing): every length a component draws is a token. One design: an app that needs another
-     length re-declares that one variable on `:root` or a subtree. Literal values only, never a `var()` to another
-     token, so a re-declared token changes exactly itself. A name reads thing first, then what about it: `control-pad`
-     is a control's inline padding, `popup-inset` a popup's edge to its rows. Lengths one component owns are below, in
-     Component sizing. */
+  /* Spacing (DESIGN.md, Spacing): seven roles on the scale in `:root`. A role is re-declared on a subtree to tune it. */
+  --spacing-tight: var(--space-1);
+  --spacing-icon-gap: var(--space-1_5);
+  --spacing-related: var(--space-2);
+  --spacing-section: var(--space-4);
+  --spacing-page: var(--space-12);
+  --spacing-item: var(--space-3);
+  --spacing-container: var(--space-3);
 
-  /* Spacing roles (DESIGN.md, Spacing), by relationship: `gap-group`, `p-group`, `space-y-tight`. */
-  /* A title and its description; chips apart. */
-  --spacing-tight: 0.25rem;
-  /* Items that touch: label to control, a media or indicator and its text, text and its action, a field's addons,
-     OTP slots, swatches, week rows. */
-  --spacing-related: 0.5rem;
-  /* Peer blocks; a heading and its content; a label beside its control; a chart and its legend; stacked toasts. Twice
-     `related`, so what belongs together reads apart from its neighbours. */
-  --spacing-group: 1rem;
-  /* Inside a card: the content's padding, and the header, footer and flush rows on the same edge. */
-  --spacing-card: 1rem;
-  --spacing-page: 3rem;
-  --spacing-section: 4rem;
-
-  /* Controls: what is clicked or typed into on one line. Heights (`h-control`, `size-control-sm`), inline padding
-     (`px-control-pad`), icon to label (`gap-control-gap`), icons (`size-icon`). */
+  /* Sizing (DESIGN.md, Sizing): literal lengths. Lengths one component owns are below, in Component sizing. */
   --spacing-control-2xs: 1.25rem;
   --spacing-control-xs: 1.5rem;
   --spacing-control-sm: 2rem;
   --spacing-control: 2.25rem;
   --spacing-control-lg: 2.5rem;
-  --spacing-control-pad-xs: 0.5rem;
-  --spacing-control-pad-sm: 0.75rem;
-  --spacing-control-pad: 1rem;
-  --spacing-control-gap-sm: 0.25rem;
-  --spacing-control-gap: 0.375rem;
   --spacing-icon-xs: 0.75rem;
   --spacing-icon-sm: 0.875rem;
   --spacing-icon: 1rem;
   --spacing-icon-lg: 1.25rem;
-  /* Fields: the text inset (less the 1px border in use), a multi-line field's block padding, and the field's edge to a
-     button or chip seated in it (border included; `field-seat` is the height that leaves). */
-  --spacing-field-pad: 0.75rem;
   --spacing-field-pad-y: 0.5rem;
   --spacing-field-inset: 0.25rem;
-
-  /* Rows: a menu item's height and inline padding (dropdown, context menu, select, combobox); a list or table row's
-     padding (`Item`, table cells, flush accordion); icon to label in any row. */
   --spacing-menu-item: 2rem;
   --spacing-menu-item-pad: 0.5rem;
-  --spacing-row-pad-x: 0.75rem;
-  --spacing-row-pad-y: 0.75rem;
-  --spacing-row-gap: 0.5rem;
-
-  /* Surfaces: a surface's padding (`modal`: dialog, sheet; `popup`: popover; `picker`: calendar, color picker), and
-     its edge to the rows inside, also its `--outer-inset` (`popup-inset`: menus; `card-inset`: the card shell;
-     `list-inset`: sidebar, bottom nav panel, command list). */
-  --spacing-modal: 1.5rem;
-  --spacing-popup: 1rem;
-  --spacing-picker: 0.75rem;
   --spacing-popup-inset: 0.25rem;
   --spacing-card-inset: 0.25rem;
-  /* A card shell's header and footer bands, above and below their text. */
-  --spacing-card-band: 0.75rem;
   --spacing-list-inset: 0.5rem;
 
   /* Marks: a slider's or progress bar's track thickness. */

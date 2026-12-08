@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 /** Peer cards sit one group step apart, in a stack or in columns. */
 export function CardStacked() {
   return (
-    <div className='flex w-full max-w-xl flex-col gap-group'>
-      <div className='grid gap-group sm:grid-cols-2'>
+    <div className='flex w-full max-w-xl flex-col gap-section'>
+      <div className='grid gap-section sm:grid-cols-2'>
         {['Website redesign', 'Mobile app'].map((title) => (
           <Card key={title}>
             <CardHeader>
