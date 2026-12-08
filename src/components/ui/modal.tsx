@@ -117,7 +117,7 @@ function ModalFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'flex shrink-0 flex-col-reverse gap-related px-container pb-container sm:flex-row sm:justify-end',
+        'flex shrink-0 flex-col-reverse gap-related border-t bg-muted px-container py-section sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

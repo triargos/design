@@ -33,8 +33,8 @@ interface DialogContentProps extends DialogPrimitive.Popup.Props, Pick<DialogPri
 }
 
 /**
- * A modal: one popup surface, `DialogHeader` and `DialogBody` on it `container` in (24 on a modal), `DialogFooter` the
- * actions at the end, on the same surface. The body scrolls when the dialog meets the screen's height.
+ * A modal: one popup surface, `DialogHeader` and `DialogBody` on it `container` in (24 on a modal), `DialogFooter` a
+ * `muted` band under a rule. The body scrolls when the dialog meets the screen's height.
  * `AlertDialog` and `Sheet` share these parts (`modal.tsx`).
  * A form wraps `DialogBody` and `DialogFooter` (`className='contents'`). A confirmation is an `AlertDialog`.
  */
