@@ -19,7 +19,7 @@ export function ItemScrollElement() {
     <div
       ref={setPanel}
       className='h-[28rem] w-full max-w-md overflow-y-auto rounded-card border border-border bg-background'>
-      <div className='flex flex-col gap-group p-group'>
+      <div className='flex flex-col gap-section p-section'>
         <div className='flex flex-col gap-tight'>
           <h2 className='text-heading'>Activity</h2>
           <p className='text-body text-muted-foreground'>

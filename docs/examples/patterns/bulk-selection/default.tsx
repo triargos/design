@@ -70,7 +70,7 @@ export function BulkSelectionDefault() {
   const count = lastCount.current;
 
   return (
-    <div className='@container flex w-full max-w-2xl flex-col gap-group'>
+    <div className='@container flex w-full max-w-2xl flex-col gap-section'>
       <Card>
         <CardHeader>
           <CardTitle>Tasks</CardTitle>

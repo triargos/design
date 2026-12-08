@@ -145,7 +145,7 @@ function OpenMenu() {
 /** Buttons in every size, badges, kbd and tabs. */
 function Controls() {
   return (
-    <div className='flex flex-col gap-group'>
+    <div className='flex flex-col gap-section'>
       <div className='flex flex-wrap items-center gap-related'>
         <Button size='lg' intent='primary'>
           <IconPlus data-icon='inline-start' />
@@ -188,9 +188,9 @@ function Controls() {
 /** One screen: the settings card beside controls, a list, a table, an alert and an open menu. */
 function SampleUI({ id }: { id: string }) {
   return (
-    <div className='grid items-start gap-group md:grid-cols-2'>
+    <div className='grid items-start gap-section md:grid-cols-2'>
       <SettingsCard id={id} />
-      <div className='flex min-w-0 flex-col gap-group'>
+      <div className='flex min-w-0 flex-col gap-section'>
         <Controls />
         <Alert>
           <AlertContent>The trial ends on March 31.</AlertContent>
@@ -305,7 +305,7 @@ function TokenReference({ group }: { group: SizingGroup }) {
         {tokens.map((token) => (
           <div
             key={token}
-            className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-group gap-y-tight border-t border-border-subtle px-card py-related first:border-t-0 sm:grid-cols-[minmax(0,16rem)_2.5rem_minmax(0,1fr)]'>
+            className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-section gap-y-tight border-t border-border-subtle px-container py-related first:border-t-0 sm:grid-cols-[minmax(0,16rem)_2.5rem_minmax(0,1fr)]'>
             <span className='min-w-0 text-body font-medium'>{token}</span>
             <span className='text-right text-body text-muted-foreground tabular-nums'>{px(DEFAULT_SIZING[token])}</span>
             <div className='col-span-2 flex flex-col sm:col-span-1'>
@@ -367,7 +367,7 @@ function ButtonPaintMatrix() {
       {/* A saturated surface, as in a hero: an edge over the surface would take its color and vanish. */}
       <Card>
         <CardContent>
-          <div className='flex flex-wrap items-start gap-group'>
+          <div className='flex flex-wrap items-start gap-section'>
             {(['raised', 'outline'] as const).map((emphasis) =>
               PAINT_COLUMNS.slice(0, 2).map(({ name, state }) => (
                 <StateCell key={`${emphasis}-${name}`} state={state}>
@@ -398,7 +398,7 @@ export default defineDocs({
       <FoundationSection
         title='The design'
         description='One screen at the default tokens, in this page’s theme and mode. Customize tunes any token live.'>
-        <div className='rounded-card border border-border bg-background p-group'>
+        <div className='rounded-card border border-border bg-background p-section'>
           <SampleUI id='sizing-sample' />
         </div>
       </FoundationSection>

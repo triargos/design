@@ -65,9 +65,9 @@ const emptyMediaVariants = cva('flex shrink-0 items-center justify-center', {
   variants: {
     variant: {
       /** Three skeleton cards stacked front to back; they fan out on hover. */
-      skeleton: 'mb-group w-full',
+      skeleton: 'mb-section w-full',
       /** One icon on a quiet tile. */
-      icon: "mb-group size-control-lg rounded-control-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-icon-lg",
+      icon: "mb-section size-control-lg rounded-control-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-icon-lg",
     },
   },
   defaultVariants: { variant: 'skeleton' },
@@ -155,7 +155,7 @@ function EmptyContent({ className, ...props }: HTMLMotionProps<'div'>) {
       data-slot='empty-content'
       variants={itemMotion}
       className={cn(
-        'mt-[calc(var(--spacing-group)+var(--spacing-related))] flex min-w-0 flex-wrap items-center justify-center gap-related group-data-[size=sm]/empty:mt-group',
+        'mt-[calc(var(--spacing-section)+var(--spacing-related))] flex min-w-0 flex-wrap items-center justify-center gap-related group-data-[size=sm]/empty:mt-section',
         className,
       )}
       {...props}

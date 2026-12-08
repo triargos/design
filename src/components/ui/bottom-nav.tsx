@@ -851,7 +851,7 @@ function PanelPage({
  * finger's target. The icon is muted until its row is current.
  */
 const moreRowClassName = cn(
-  'flex min-h-11 w-full shrink-0 items-center gap-(--bottom-nav-gap) rounded-inner px-row-pad-x py-row-pad-y text-start text-control font-medium text-popover-foreground outline-hidden select-none',
+  'flex min-h-11 w-full shrink-0 items-center gap-(--bottom-nav-gap) rounded-inner px-item py-item text-start text-control font-medium text-popover-foreground outline-hidden select-none',
   'transition-[background-color,scale] duration-feedback hover:bg-highlight active:scale-[0.96] focus-visible:ring-3 focus-visible:ring-ring/24 motion-reduce:active:scale-100',
   '[&>svg]:pointer-events-none [&>svg]:size-icon-lg [&>svg]:shrink-0 [&>svg]:text-muted-foreground [&>span]:truncate',
   'aria-[current=page]:bg-foreground/10 aria-[current]:[&>svg]:text-foreground',

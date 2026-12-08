@@ -28,7 +28,7 @@ function Accordion({
         className={cn(
           'flex w-full flex-col',
           // In a sheet, run past the body's padding to the sheet's edge.
-          variant === 'flush' && 'in-data-[slot=sheet-body]:-mx-modal in-data-[slot=sheet-body]:w-auto',
+          variant === 'flush' && 'in-data-[slot=sheet-body]:-mx-container in-data-[slot=sheet-body]:w-auto',
           className,
         )}
         {...props}
@@ -43,8 +43,8 @@ const accordionItemVariants = cva('border-b border-border-subtle last:border-b-0
       default: '',
       // Directly in a card: the padding of a list row in one (`ItemListRow`). In an `ItemList` the row sets it.
       flush: [
-        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-x:var(--spacing-card)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-y:var(--spacing-card)]',
-        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-top:var(--spacing-card)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-bottom:var(--spacing-card)]',
+        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-x:var(--spacing-container)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-y:var(--spacing-container)]',
+        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-top:var(--spacing-container)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-bottom:var(--spacing-container)]',
       ],
     },
   },
@@ -88,7 +88,7 @@ function AccordionIndicator({ className }: { className?: string }) {
 }
 
 const accordionTriggerVariants = cva(
-  'hit-area relative flex w-full flex-1 items-start gap-row-gap text-left text-body font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/24 aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground',
+  'hit-area relative flex w-full flex-1 items-start gap-related text-left text-body font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/24 aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground',
   {
     variants: {
       variant: {
@@ -100,8 +100,8 @@ const accordionTriggerVariants = cva(
         // `ItemList` rows. Open, `--list-row-pad-y` below: the content follows, its padding ends the row; the
         // padding moves with the panel. The ring sits inside the row, clear of the card's edge.
         flush: [
-          'items-center rounded-none px-[var(--list-row-pad-x,var(--spacing-card))] pt-[var(--list-row-pad-top,var(--spacing-row-pad-y))] pb-[var(--list-row-pad-bottom,var(--spacing-row-pad-y))] data-panel-open:pb-[var(--list-row-pad-y,var(--spacing-row-pad-y))]',
-          '[transition:background-color_var(--transition-duration-feedback),padding-bottom_var(--transition-duration-move)_var(--ease-move)] hover:bg-row-hover focus-visible:ring-inset motion-reduce:transition-none in-data-[slot=sheet-body]:px-modal',
+          'items-center rounded-none px-[var(--list-row-pad-x,var(--spacing-container))] pt-[var(--list-row-pad-top,var(--spacing-item))] pb-[var(--list-row-pad-bottom,var(--spacing-item))] data-panel-open:pb-[var(--list-row-pad-y,var(--spacing-item))]',
+          '[transition:background-color_var(--transition-duration-feedback),padding-bottom_var(--transition-duration-move)_var(--ease-move)] hover:bg-row-hover focus-visible:ring-inset motion-reduce:transition-none in-data-[slot=sheet-body]:px-container',
         ],
       },
     },
@@ -129,15 +129,15 @@ function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.
 
 // Indented to the trigger's title: its padding + the icon box (`icon-lg`) + the gap.
 const accordionContentVariants = cva(
-  '[&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground [&_p:not(:last-child)]:mb-group',
+  '[&_a:not([data-slot=button])]:underline [&_a:not([data-slot=button])]:underline-offset-3 [&_a:not([data-slot=button])]:hover:text-foreground [&_p:not(:last-child)]:mb-section',
   {
     variants: {
       variant: {
         default:
-          'ps-[calc(var(--accordion-pad)+var(--spacing-icon-lg)+var(--spacing-row-gap))] pe-(--accordion-content-pad-end) pb-(--accordion-pad)',
+          'ps-[calc(var(--accordion-pad)+var(--spacing-icon-lg)+var(--spacing-related))] pe-(--accordion-content-pad-end) pb-(--accordion-pad)',
         // An `ItemList` in it starts on the row's edge, under the indicator: its rows need the width.
         flush:
-          'has-[[data-slot=item-list]]:ps-[var(--list-row-pad-x,var(--spacing-card))] ps-[calc(var(--list-row-pad-x,var(--spacing-card))+var(--spacing-icon-lg)+var(--spacing-row-gap))] pe-[var(--list-row-pad-x,var(--spacing-card))] pb-[var(--list-row-pad-bottom,var(--accordion-flush-content-pad-bottom))] in-data-[slot=sheet-body]:ps-[calc(var(--spacing-modal)+var(--spacing-icon-lg)+var(--spacing-row-gap))] in-data-[slot=sheet-body]:pe-modal',
+          'has-[[data-slot=item-list]]:ps-[var(--list-row-pad-x,var(--spacing-container))] ps-[calc(var(--list-row-pad-x,var(--spacing-container))+var(--spacing-icon-lg)+var(--spacing-related))] pe-[var(--list-row-pad-x,var(--spacing-container))] pb-[var(--list-row-pad-bottom,var(--accordion-flush-content-pad-bottom))] in-data-[slot=sheet-body]:ps-[calc(var(--spacing-container)+var(--spacing-icon-lg)+var(--spacing-related))] in-data-[slot=sheet-body]:pe-container',
       },
     },
   },

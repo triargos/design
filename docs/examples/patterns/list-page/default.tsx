@@ -35,7 +35,7 @@ export function ListPageDefault() {
           Everyone with access to this workspace.
         </p>
       </hgroup>
-      <div className='flex flex-col gap-group'>
+      <div className='flex flex-col gap-section'>
         <div className='flex flex-wrap items-center justify-between gap-related'>
           <div data-surface='card' className='w-full sm:max-w-xs'>
             <InputGroup>

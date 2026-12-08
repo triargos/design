@@ -8,9 +8,9 @@ import { cn } from '~/lib/utils';
 const gapVariants = {
   tight: 'gap-tight',
   related: 'gap-related',
-  group: 'gap-group',
+  group: 'gap-section',
   page: 'gap-page',
-  section: 'gap-section',
+  section: 'gap-page',
 } as const;
 
 const stackVariants = cva('flex min-w-0 flex-col', {

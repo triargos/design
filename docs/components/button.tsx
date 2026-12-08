@@ -90,7 +90,7 @@ function SurfaceSample({
   return (
     <Stack gap='related'>
       <Code>{label}</Code>
-      <div data-surface={surface} className={cn('rounded-card p-group', className)}>
+      <div data-surface={surface} className={cn('rounded-card p-section', className)}>
         {children}
       </div>
     </Stack>
@@ -270,7 +270,7 @@ export default defineDocs({
       </FoundationSection>
 
       <FoundationSection title='On surfaces' description='The pairs on the page, a card shell, a card and a popup.'>
-        <div className='grid gap-group md:grid-cols-2'>
+        <div className='grid gap-section md:grid-cols-2'>
           <SurfaceSample label='page' className='bg-background ring-1 ring-border'>
             <SurfaceColumn />
           </SurfaceSample>
@@ -290,7 +290,7 @@ export default defineDocs({
       </FoundationSection>
 
       <FoundationSection title='Usages' description='The pairs where they live.'>
-        <div className='grid gap-group md:grid-cols-2'>
+        <div className='grid gap-section md:grid-cols-2'>
           <Preview title='Form footer' className='justify-end'>
             <Button>Cancel</Button>
             <Button intent='primary'>Save</Button>

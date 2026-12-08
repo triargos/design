@@ -49,7 +49,7 @@ function Members() {
 export function FadeInFirstLoadOnly() {
   const [open, setOpen] = useState(false);
   return (
-    <div className='flex w-64 flex-col gap-group'>
+    <div className='flex w-64 flex-col gap-section'>
       <Button className='self-start' onClick={() => setOpen((value) => !value)}>
         {open ? 'Hide members' : 'Show members'}
       </Button>

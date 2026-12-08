@@ -223,7 +223,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
  */
 const sidebarMenuButtonVariants = cva(
   [
-    'flex items-center gap-row-gap overflow-hidden px-control-pad-sm text-body outline-hidden focus-visible:ring-3 focus-visible:ring-ring/24 [&>span:last-child]:truncate [&>svg]:size-icon [&>svg]:shrink-0',
+    'flex items-center gap-related overflow-hidden px-control-pad-sm text-body outline-hidden focus-visible:ring-3 focus-visible:ring-ring/24 [&>span:last-child]:truncate [&>svg]:size-icon [&>svg]:shrink-0',
     'hover:bg-highlight hover:text-sidebar-accent-foreground active:bg-foreground/10 active:text-sidebar-accent-foreground',
     'disabled:pointer-events-none disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground',
     // The current row is a raised chip, as `emphasis='raised'` paints one.

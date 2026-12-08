@@ -30,7 +30,7 @@ export function ActionBarDefault() {
       return next;
     });
   return (
-    <div className='flex w-full max-w-xl flex-col gap-group'>
+    <div className='flex w-full max-w-xl flex-col gap-section'>
       <Card>
         <CardHeader>
           <CardTitle>Files</CardTitle>

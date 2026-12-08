@@ -187,7 +187,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
       <div
         data-slot='card-header'
         className={cn(
-          'row-start-1 flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] pb-group',
+          'row-start-1 flex flex-wrap items-center justify-between gap-x-section gap-y-related px-[calc(var(--spacing-container)+1px)] pb-section',
           className,
         )}
         {...props}>
@@ -202,7 +202,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
       <div
         data-slot='card-header'
         className={cn(
-          'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
+          'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-section gap-y-related px-[calc(var(--spacing-container)+1px)] py-container',
           className,
         )}
         {...props}>
@@ -220,15 +220,15 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
   }
   // Over a table: above the shell, as `plain` (the `group-has` classes).
   const overTable = [
-    'group-has-[>[data-slot=table-container]]/card:m-0 group-has-[>[data-slot=table-container]]/card:px-[calc(var(--spacing-card)+var(--spacing-card-inset)+1px)]',
-    'group-has-[>[data-slot=table-container]]/card:pt-0 group-has-[>[data-slot=table-container]]/card:pb-group',
+    'group-has-[>[data-slot=table-container]]/card:m-0 group-has-[>[data-slot=table-container]]/card:px-[calc(var(--spacing-container)+var(--spacing-card-inset)+1px)]',
+    'group-has-[>[data-slot=table-container]]/card:pt-0 group-has-[>[data-slot=table-container]]/card:pb-section',
   ];
   if (actions === undefined) {
     return (
       <div
         data-slot='card-header'
         className={cn(
-          'mx-card-inset my-card-inset flex flex-col gap-tight px-[calc(var(--spacing-card)+1px)] py-card-band',
+          'mx-card-inset my-card-inset flex flex-col gap-tight px-[calc(var(--spacing-container)+1px)] py-container',
           fieldAsTitle,
           overTable,
           className,
@@ -242,7 +242,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
     <div
       data-slot='card-header'
       className={cn(
-        'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-group gap-y-related px-[calc(var(--spacing-card)+1px)] py-card-band',
+        'mx-card-inset my-card-inset flex flex-wrap items-center justify-between gap-x-section gap-y-related px-[calc(var(--spacing-container)+1px)] py-container',
         overTable,
         className,
       )}
@@ -295,10 +295,10 @@ function CardFooter({ className, show = true, children, ...props }: ComponentPro
             // the card would hold it until unmount and then jump.
             variant === 'shell'
               ? [
-                  'h-6 mx-[calc(var(--spacing-card)+1px)] mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]',
-                  collapse ? 'mb-[calc(var(--spacing-card-band)+var(--spacing-card-inset))]' : 'mb-card-band',
+                  'h-6 mx-[calc(var(--spacing-container)+1px)] mt-[calc(var(--spacing-container)+var(--spacing-card-inset))]',
+                  collapse ? 'mb-[calc(var(--spacing-container)+var(--spacing-card-inset))]' : 'mb-container',
                 ]
-              : 'mx-card my-card-band',
+              : 'mx-container my-container',
             className,
           )}
           {...props}>
@@ -363,7 +363,7 @@ function CardContent({ className, render, ...props }: useRender.ComponentProps<'
     props: mergeProps<'div'>(
       {
         className: cn(
-          'overflow-clip p-card',
+          'overflow-clip p-container',
           'has-[>[data-edge]]:p-0',
           variant === 'plain'
             ? [

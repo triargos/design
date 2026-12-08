@@ -97,7 +97,7 @@ export default defineDocs({
             </p>
           </SpecimenRow>
           <SpecimenRow name='Hit area' meta={<Code>hit-area</Code>}>
-            <div className='flex items-center gap-group'>
+            <div className='flex items-center gap-section'>
               <div className='relative flex size-11 shrink-0 items-center justify-center rounded-control-lg border border-dashed border-border-strong'>
                 <Button size='icon-sm' aria-label='More'>
                   <IconDots />

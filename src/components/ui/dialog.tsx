@@ -50,7 +50,7 @@ interface DialogContentProps extends DialogPrimitive.Popup.Props, Pick<DialogPri
 }
 
 /**
- * A modal: one popup surface, `DialogHeader` and `DialogBody` on it `modal` (`--spacing-modal`) in, `DialogFooter` a
+ * A modal: one popup surface, `DialogHeader` and `DialogBody` on it `modal` (`--spacing-container`) in, `DialogFooter` a
  * `muted` band under a rule. The body scrolls when the dialog meets the screen's height. The backdrop's exit holds its
  * last frame (`fill-mode-forwards`), so it doesn't flash back to full blur while a slower popup leaves.
  * `AlertDialog` and `Sheet` share these classes.
@@ -97,7 +97,7 @@ function DialogContent({
               <Button
                 emphasis='ghost'
                 size='icon'
-                className='absolute top-[calc(var(--spacing-modal)-(var(--spacing-control)-var(--text-heading--line-height))/2)] right-[calc(var(--spacing-modal)-(var(--spacing-control)-var(--text-heading--line-height))/2)]'
+                className='absolute top-[calc(var(--spacing-container)-(var(--spacing-control)-var(--text-heading--line-height))/2)] right-[calc(var(--spacing-container)-(var(--spacing-control)-var(--text-heading--line-height))/2)]'
               />
             }>
             <IconX />
@@ -114,8 +114,8 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='dialog-header'
       className={cn(
         // Without a body, the header ends the dialog.
-        'flex flex-col gap-tight px-modal pt-modal pb-[calc(var(--spacing-group)-var(--spacing-tight))]',
-        'in-[[data-slot=dialog-content]:not(:has([data-slot=dialog-body]))]:pb-modal',
+        'flex flex-col gap-tight px-container pt-container pb-[calc(var(--spacing-section)-var(--spacing-tight))]',
+        'in-[[data-slot=dialog-content]:not(:has([data-slot=dialog-body]))]:pb-container',
         className,
       )}
       {...props}
@@ -129,8 +129,8 @@ function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='dialog-body'
       className={cn(
         // `pt-tight` (with the header's `group − tight`) leaves room for a field's focus ring at the scroll edge.
-        'flex min-h-0 flex-col gap-group overflow-y-auto px-modal pt-tight pb-modal',
-        'in-[[data-slot=dialog-content]:not(:has([data-slot=dialog-header]))]:pt-modal',
+        'flex min-h-0 flex-col gap-section overflow-y-auto px-container pt-tight pb-container',
+        'in-[[data-slot=dialog-content]:not(:has([data-slot=dialog-header]))]:pt-container',
         className,
       )}
       {...props}
@@ -143,7 +143,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='dialog-footer'
       className={cn(
-        'flex shrink-0 flex-col-reverse gap-related border-t bg-muted px-modal py-group sm:flex-row sm:justify-end',
+        'flex shrink-0 flex-col-reverse gap-related border-t bg-muted px-container py-section sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

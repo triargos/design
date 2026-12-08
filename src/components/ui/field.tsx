@@ -10,7 +10,7 @@ function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
   return (
     <fieldset
       data-slot='field-set'
-      className={cn('flex flex-col gap-group has-[>[data-slot=radio-group]]:gap-related', className)}
+      className={cn('flex flex-col gap-section has-[>[data-slot=radio-group]]:gap-related', className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ function FieldLegend({
       data-slot='field-legend'
       data-variant={variant}
       className={cn(
-        'data-[variant=label]:mb-related data-[variant=label]:text-label data-[variant=legend]:mb-group data-[variant=legend]:text-heading',
+        'data-[variant=label]:mb-related data-[variant=label]:text-label data-[variant=legend]:mb-section data-[variant=legend]:text-heading',
         className,
       )}
       {...props}
@@ -41,7 +41,7 @@ function FieldLegend({
 const fieldGroupVariants = cva('group/field-group flex w-full flex-col', {
   variants: {
     gap: {
-      group: 'gap-group',
+      group: 'gap-section',
       related: 'gap-related',
     },
     columns: {
@@ -62,7 +62,7 @@ function FieldGroup({
   return <div data-slot='field-group' className={cn(fieldGroupVariants({ gap, columns }), className)} {...props} />;
 }
 
-const fieldVariants = cva('group/field flex w-full gap-group data-[invalid=true]:text-destructive', {
+const fieldVariants = cva('group/field flex w-full gap-section data-[invalid=true]:text-destructive', {
   variants: {
     orientation: {
       // `related` above the control, `group` beside it: stacked, the label touches its control; side by side, the label

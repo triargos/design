@@ -33,7 +33,7 @@ const tabsListVariants = cva('relative isolate flex w-fit max-w-full items-cente
     variant: {
       segmented: cn(segmentedTrack, 'bg-shell'),
       // The hairline runs the container's width, so in a card it spans the content and the tabs sit on it.
-      underline: 'w-full gap-group border-b border-border',
+      underline: 'w-full gap-section border-b border-border',
       pill: 'flex-wrap gap-control-gap',
       // The tab's own fill reads one step from the row it sits on, so the track tints with the text color.
       inline: cn(segmentedTrack, 'bg-foreground/6 [--tabs-inset:2px] [--tabs-radius:var(--radius-track)]'),
@@ -124,7 +124,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
     <TabsPrimitive.Panel
       data-slot='tabs-content'
       className={cn(
-        'mt-group rounded-control-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
+        'mt-section rounded-control-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
         className,
       )}
       {...props}

@@ -35,7 +35,7 @@ export function PavoProviderRouterLinks() {
   return (
     <NavigateContext value={setPath}>
       <LinkProvider component={RouterLink}>
-        <div className='flex flex-col gap-group'>
+        <div className='flex flex-col gap-section'>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>

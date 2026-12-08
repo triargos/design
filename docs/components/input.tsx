@@ -172,7 +172,7 @@ function SurfaceSample({
   return (
     <Stack gap='related'>
       <Code>{label}</Code>
-      <div data-surface={surface} className={cn('rounded-[24px] p-group', className)}>
+      <div data-surface={surface} className={cn('rounded-[24px] p-section', className)}>
         <Stack gap='related'>
           <Input placeholder='Maya Chen' aria-label='Name' />
           <TeamSelect state='filled' />
@@ -246,7 +246,7 @@ export default defineDocs({
       <FoundationSection
         title='On surfaces'
         description='The field fill is the surface’s own color; the edge carries it.'>
-        <div className='grid gap-group md:grid-cols-2 xl:grid-cols-4'>
+        <div className='grid gap-section md:grid-cols-2 xl:grid-cols-4'>
           <SurfaceSample label='page' className='bg-background ring-1 ring-border' />
           <SurfaceSample label='shell' className='bg-shell' />
           <SurfaceSample label='card' surface='card' className='border border-(--edge) bg-card bg-clip-padding' />

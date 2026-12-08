@@ -62,7 +62,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
     // A bare row over a rule, not a field: the search is the palette's header. The icon lines up with the rows' text.
     <div
       data-slot='command-input-wrapper'
-      className='flex h-(--command-input-height) shrink-0 items-center gap-(--command-input-gap) border-b px-[calc(var(--spacing-list-inset)+var(--spacing-row-pad-x))]'>
+      className='flex h-(--command-input-height) shrink-0 items-center gap-(--command-input-gap) border-b px-[calc(var(--spacing-list-inset)+var(--spacing-item))]'>
       <IconSearch aria-hidden className='size-icon shrink-0 text-muted-foreground' />
       <CommandPrimitive.Input
         data-slot='command-input'
@@ -105,7 +105,7 @@ function CommandGroup({ className, ...props }: React.ComponentProps<typeof Comma
       data-slot='command-group'
       className={cn(
         // Headings as menu labels: `caption`, medium, sentence case.
-        'overflow-hidden text-foreground [[cmdk-group]:not([hidden])~&:not([cmdk-separator]+&)]:pt-list-inset **:[[cmdk-group-heading]]:px-row-pad-x **:[[cmdk-group-heading]]:py-(--command-heading-pad-y) **:[[cmdk-group-heading]]:text-caption **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground',
+        'overflow-hidden text-foreground [[cmdk-group]:not([hidden])~&:not([cmdk-separator]+&)]:pt-list-inset **:[[cmdk-group-heading]]:px-item **:[[cmdk-group-heading]]:py-(--command-heading-pad-y) **:[[cmdk-group-heading]]:text-caption **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground',
         className,
       )}
       {...props}
@@ -128,7 +128,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot='command-item'
       className={cn(
-        "group/command-item relative flex cursor-default items-center gap-row-gap rounded-inner px-row-pad-x py-[calc((var(--spacing-control-lg)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:text-disabled-foreground data-[selected=true]:bg-highlight data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon data-[selected=true]:*:[svg]:text-foreground",
+        "group/command-item relative flex cursor-default items-center gap-related rounded-inner px-item py-[calc((var(--spacing-control-lg)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:text-disabled-foreground data-[selected=true]:bg-highlight data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon data-[selected=true]:*:[svg]:text-foreground",
         className,
       )}
       {...props}
@@ -158,7 +158,7 @@ function CommandFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='command-footer'
       className={cn(
-        'flex h-(--command-footer-height) shrink-0 items-center justify-between gap-group border-t bg-muted px-[calc(var(--spacing-list-inset)+var(--spacing-row-pad-x))] text-caption text-muted-foreground',
+        'flex h-(--command-footer-height) shrink-0 items-center justify-between gap-section border-t bg-muted px-[calc(var(--spacing-list-inset)+var(--spacing-item))] text-caption text-muted-foreground',
         '**:data-[slot=kbd]:bg-card **:data-[slot=kbd]:shadow-raised dark:**:data-[slot=kbd]:bg-foreground/6',
         className,
       )}

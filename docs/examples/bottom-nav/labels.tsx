@@ -55,7 +55,7 @@ export function BottomNavLabels() {
       <div className='h-full overflow-y-auto px-4 pt-6 pb-36'>
         <div className='flex flex-col gap-page'>
           <h1 className='px-tight text-title text-balance'>{page}</h1>
-          <div className='flex flex-col gap-group'>
+          <div className='flex flex-col gap-section'>
             {['Messages', 'Earlier'].map((title) => (
               <Card key={title}>
                 <CardHeader>

@@ -12,8 +12,8 @@ const SEGMENTS = [
 export function StatWithStatusDot() {
   const total = SEGMENTS.reduce((sum, segment) => sum + segment.value, 0);
   return (
-    <div className='flex w-full max-w-md flex-col gap-group'>
-      <div className='grid grid-cols-3 gap-group'>
+    <div className='flex w-full max-w-md flex-col gap-section'>
+      <div className='grid grid-cols-3 gap-section'>
         {SEGMENTS.map((segment) => (
           <Stat key={segment.label}>
             <StatLabel>

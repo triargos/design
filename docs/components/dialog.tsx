@@ -153,7 +153,7 @@ export default defineDocs({
       <FoundationSection
         title='Dialog'
         description='DialogHeader and DialogBody sit 24px in; DialogFooter is a muted band. Without a footer the body ends the dialog.'>
-        <div className='flex flex-col gap-group'>
+        <div className='flex flex-col gap-section'>
           <Stage label={<Code>DialogHeader · DialogBody · DialogFooter</Code>}>
             {(container) => (
               <Dialog defaultOpen modal={false}>
@@ -194,7 +194,7 @@ export default defineDocs({
       <FoundationSection
         title='Confirmation'
         description='Every confirmation is an AlertDialog (Components/Alert Dialog): the question in the header, the actions in the footer band; no close button.'>
-        <div className='flex flex-col gap-group'>
+        <div className='flex flex-col gap-section'>
           <Stage label={<Code>AlertDialog</Code>} className='h-[280px]'>
             {(container) => (
               <AlertDialog defaultOpen>

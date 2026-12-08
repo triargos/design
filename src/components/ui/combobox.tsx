@@ -560,7 +560,7 @@ function ComboboxItem({ className, children, indicator, style, ...props }: Combo
     <ComboboxPrimitive.Item
       data-slot='combobox-item'
       className={cn(
-        "grid w-full cursor-default grid-cols-[var(--spacing-icon)_minmax(0,1fr)] items-center gap-row-gap rounded-inner px-menu-item-pad py-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-disabled:pointer-events-none data-disabled:text-disabled-foreground data-highlighted:bg-highlight data-highlighted:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon",
+        "grid w-full cursor-default grid-cols-[var(--spacing-icon)_minmax(0,1fr)] items-center gap-related rounded-inner px-menu-item-pad py-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-disabled:pointer-events-none data-disabled:text-disabled-foreground data-highlighted:bg-highlight data-highlighted:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon",
         className,
       )}
       {...(virtual && {
@@ -592,7 +592,7 @@ function ComboboxItem({ className, children, indicator, style, ...props }: Combo
       ) : (
         <span className='col-start-1 flex'>{indicator}</span>
       )}
-      <div className={cn('col-start-2 flex min-w-0 items-center gap-row-gap', virtual ? 'truncate' : 'wrap-anywhere')}>
+      <div className={cn('col-start-2 flex min-w-0 items-center gap-related', virtual ? 'truncate' : 'wrap-anywhere')}>
         {children}
       </div>
     </ComboboxPrimitive.Item>
@@ -697,7 +697,7 @@ function ComboboxChipsInput({ className, ...props }: ComboboxPrimitive.Input.Pro
       data-slot='combobox-chip-input'
       // Text on the field's padding line when empty (`field-pad` less the chips' inset); a chip gap after a chip.
       className={cn(
-        'h-field-seat min-w-16 flex-1 pl-[calc(var(--spacing-field-pad)-var(--spacing-field-inset))] outline-none max-md:text-[1rem] placeholder:text-faint-foreground [[data-slot=combobox-chip]+&]:pl-tight',
+        'h-field-seat min-w-16 flex-1 pl-[calc(var(--spacing-item)-var(--spacing-field-inset))] outline-none max-md:text-[1rem] placeholder:text-faint-foreground [[data-slot=combobox-chip]+&]:pl-tight',
         className,
       )}
       {...props}

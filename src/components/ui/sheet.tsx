@@ -97,7 +97,7 @@ function SheetContent({
               <Button
                 emphasis='ghost'
                 size='icon'
-                className='absolute top-[calc(var(--spacing-modal)-(var(--spacing-control)-var(--text-heading--line-height))/2)] right-[calc(var(--spacing-modal)-(var(--spacing-control)-var(--text-heading--line-height))/2)]'
+                className='absolute top-[calc(var(--spacing-container)-(var(--spacing-control)-var(--text-heading--line-height))/2)] right-[calc(var(--spacing-container)-(var(--spacing-control)-var(--text-heading--line-height))/2)]'
               />
             }>
             <IconX />
@@ -114,8 +114,8 @@ function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='sheet-header'
       className={cn(
         // Without a body, the header ends the dialog.
-        'flex flex-col gap-tight px-modal pt-modal pb-[calc(var(--spacing-group)-var(--spacing-tight))]',
-        'in-[[data-slot=sheet-content]:not(:has([data-slot=sheet-body]))]:pb-modal',
+        'flex flex-col gap-tight px-container pt-container pb-[calc(var(--spacing-section)-var(--spacing-tight))]',
+        'in-[[data-slot=sheet-content]:not(:has([data-slot=sheet-body]))]:pb-container',
         className,
       )}
       {...props}
@@ -129,8 +129,8 @@ function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='sheet-body'
       className={cn(
         // `pt-tight` (with the header's `group − tight`) leaves room for a field's focus ring at the scroll edge.
-        'flex min-h-0 flex-1 flex-col gap-group overflow-y-auto px-modal pt-tight pb-modal',
-        'in-[[data-slot=sheet-content]:not(:has([data-slot=sheet-header]))]:pt-modal',
+        'flex min-h-0 flex-1 flex-col gap-section overflow-y-auto px-container pt-tight pb-container',
+        'in-[[data-slot=sheet-content]:not(:has([data-slot=sheet-header]))]:pt-container',
         className,
       )}
       {...props}
@@ -143,7 +143,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='sheet-footer'
       className={cn(
-        'mt-auto flex shrink-0 flex-col-reverse gap-related border-t bg-muted px-modal py-group sm:flex-row sm:justify-end',
+        'mt-auto flex shrink-0 flex-col-reverse gap-related border-t bg-muted px-container py-section sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

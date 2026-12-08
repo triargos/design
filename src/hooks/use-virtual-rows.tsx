@@ -102,7 +102,7 @@ export function LoadMore({
     <>
       {hasMore && <div ref={sentinelRef} className='h-px' />}
       {isLoadingMore && (
-        <div role='status' className='flex justify-center py-group'>
+        <div role='status' className='flex justify-center py-section'>
           <Spinner className='text-muted-foreground' size={20} />
           <span className='sr-only'>{label ?? labels.loadingMore}</span>
         </div>

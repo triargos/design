@@ -34,8 +34,8 @@ export function TableScrollElement() {
     <div
       ref={setPanel}
       className='h-[28rem] w-full max-w-2xl overflow-y-auto rounded-card border border-border bg-background'>
-      <div className='flex flex-col gap-group p-group pt-0'>
-        <div className='flex flex-col gap-tight pt-group'>
+      <div className='flex flex-col gap-section p-section pt-0'>
+        <div className='flex flex-col gap-tight pt-section'>
           <h2 className='text-heading'>Members</h2>
           <p className='text-body text-muted-foreground'>
             {MEMBERS.length} people in Acme. The list scrolls with the page.

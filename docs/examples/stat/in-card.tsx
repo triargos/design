@@ -15,7 +15,7 @@ export function StatInCard() {
         <CardTitle>Invoices this quarter</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className='grid grid-cols-3 gap-group'>
+        <div className='grid grid-cols-3 gap-section'>
           {STATS.map((stat) => (
             <Stat key={stat.label}>
               <StatValue>{stat.value}</StatValue>

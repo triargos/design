@@ -18,7 +18,7 @@ const MEMBERS = [
 export function ListPageWithoutSearch() {
   return (
     <div className='flex w-full max-w-3xl flex-col gap-page'>
-      <header className='flex flex-wrap items-center justify-between gap-group'>
+      <header className='flex flex-wrap items-center justify-between gap-section'>
         <hgroup className='flex flex-col gap-tight'>
           <h1 className='text-title text-balance'>Members</h1>
           <p className='max-w-prose text-body text-pretty text-muted-foreground'>

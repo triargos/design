@@ -105,7 +105,7 @@ function Curve({ curve }: { curve: readonly [number, number, number, number] }) 
 function Run({ className, label }: { className: string; label: string }) {
   const [end, setEnd] = useState(false);
   return (
-    <div className='flex items-center gap-group'>
+    <div className='flex items-center gap-section'>
       <div className='@container relative h-8 flex-1 rounded-full bg-muted'>
         <div
           className={cn(
@@ -152,7 +152,7 @@ export default defineDocs({
               key={easing.className}
               name={easing.className}
               meta={<Code>{`cubic-bezier(${easing.curve.join(', ')})`}</Code>}>
-              <div className='flex items-center gap-group'>
+              <div className='flex items-center gap-section'>
                 <Curve curve={easing.curve} />
                 <p className='text-body text-pretty text-muted-foreground'>{easing.use}</p>
               </div>

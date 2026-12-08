@@ -61,7 +61,7 @@ function StepperItem({ step, className, children, ...props }: StepperItemProps) 
       className={cn(
         'group/step relative flex',
         'group-data-[orientation=horizontal]/stepper:items-center group-data-[orientation=horizontal]/stepper:gap-related group-data-[orientation=horizontal]/stepper:not-last:flex-1',
-        'group-data-[orientation=vertical]/stepper:items-start group-data-[orientation=vertical]/stepper:gap-related group-data-[orientation=vertical]/stepper:not-last:pb-group',
+        'group-data-[orientation=vertical]/stepper:items-start group-data-[orientation=vertical]/stepper:gap-related group-data-[orientation=vertical]/stepper:not-last:pb-section',
         className,
       )}
       data-slot='stepper-item'
@@ -115,7 +115,7 @@ function StepperSeparator() {
       className={cn(
         'shrink-0 rounded-full bg-border transition-colors duration-feedback group-last/step:hidden group-data-[state=completed]/step:bg-primary-solid',
         'group-data-[orientation=horizontal]/stepper:mx-related group-data-[orientation=horizontal]/stepper:h-px group-data-[orientation=horizontal]/stepper:flex-1',
-        // From 4px below the indicator to 4px above the next one (the item's `pb-group` minus 4px), under its centre.
+        // From 4px below the indicator to 4px above the next one (the item's `pb-section` minus 4px), under its centre.
         'group-data-[orientation=vertical]/stepper:absolute group-data-[orientation=vertical]/stepper:top-[calc(var(--stepper-indicator-size)+4px)] group-data-[orientation=vertical]/stepper:bottom-1 group-data-[orientation=vertical]/stepper:left-[calc(var(--stepper-indicator-size)/2)] group-data-[orientation=vertical]/stepper:w-px group-data-[orientation=vertical]/stepper:-translate-x-1/2',
       )}
       data-slot='stepper-separator'

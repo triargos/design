@@ -24,7 +24,7 @@ function Slots() {
 export function InputOTPStates() {
   const id = useId();
   return (
-    <div className='grid gap-group'>
+    <div className='grid gap-section'>
       <Field invalid className='w-fit min-w-0'>
         <FieldLabel htmlFor={`${id}-incomplete`}>Incomplete</FieldLabel>
         <InputOTP id={`${id}-incomplete`} length={6} defaultValue='481' aria-invalid>

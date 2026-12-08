@@ -194,7 +194,7 @@ export default defineDocs({
             </div>
           </SpecimenRow>
           <SpecimenRow name='StatusDot' meta={<Code>color</Code>}>
-            <div className='flex flex-wrap gap-group text-body'>
+            <div className='flex flex-wrap gap-section text-body'>
               <span className='flex items-center gap-1.5'>
                 <StatusDot color='#8b5cf6' />
                 Design
