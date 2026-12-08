@@ -5,6 +5,8 @@ import * as React from 'react';
 import { Input, inputSurfaceVariants } from '~/components/ui/input';
 
 import { useLocale } from '~/components/ui/locale';
+import { menuItemVariants, menuLabelVariants } from '~/components/ui/menu-variants';
+import { popupVariants } from '~/components/ui/popup-variants';
 import { usePresence } from '~/hooks/use-presence';
 import { cn } from '~/lib/utils';
 
@@ -214,10 +216,8 @@ function SelectContent({
           data-slot='select-content'
           data-surface='popup'
           className={cn(
-            'relative isolate z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-popup bg-popover text-popover-foreground shadow-popup [--outer-inset:var(--spacing-popup-inset)] [--outer-radius:var(--radius-popup)]',
-            'duration-enter ease-enter data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
-            // Reduced motion: fade only, no zoom and no slide.
-            'motion-reduce:data-closed:zoom-out-100 motion-reduce:data-open:zoom-in-100 motion-reduce:data-open:slide-in-from-top-0 motion-reduce:data-open:slide-in-from-left-0',
+            popupVariants({ kind: 'listbox' }),
+            'relative isolate z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto',
             className,
           )}
           {...props}>
@@ -236,14 +236,7 @@ function SelectContent({
 
 function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) {
   return (
-    <SelectPrimitive.GroupLabel
-      data-slot='select-label'
-      className={cn(
-        'px-menu-item-pad pt-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/2)] pb-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/4)] text-caption font-medium text-muted-foreground',
-        className,
-      )}
-      {...props}
-    />
+    <SelectPrimitive.GroupLabel data-slot='select-label' className={cn(menuLabelVariants(), className)} {...props} />
   );
 }
 
@@ -251,12 +244,9 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   return (
     <SelectPrimitive.Item
       data-slot='select-item'
-      className={cn(
-        // A menu row: the text's line box centered in `--spacing-menu-item`. The check leads in its own icon-wide
-        // column, kept empty when unselected so labels line up, where a menu's checkbox item and `ComboboxItem` put it.
-        "grid w-full cursor-default grid-cols-[var(--spacing-icon)_minmax(0,1fr)] items-center gap-related rounded-inner px-menu-item-pad py-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-disabled:pointer-events-none data-disabled:text-disabled-foreground data-highlighted:bg-highlight data-highlighted:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon [&_svg:not([class*='text-'])]:text-muted-foreground",
-        className,
-      )}
+      // The check leads in its own icon-wide column, kept empty when unselected so labels line up, where a menu's
+      // checkbox item and `ComboboxItem` put it.
+      className={cn(menuItemVariants({ indicator: 'column' }), className)}
       {...props}>
       <SelectPrimitive.ItemIndicator className='col-start-1 flex'>
         <IconCheck className='text-foreground' />

@@ -504,6 +504,8 @@
         "@pavo/input",
         "@pavo/input-group",
         "@pavo/locale",
+        "@pavo/menu-variants",
+        "@pavo/popup-variants",
         "@pavo/select",
         "@pavo/theme",
         "@pavo/utils"
@@ -542,6 +544,7 @@
       ],
       "registryDependencies": [
         "@pavo/dropdown-menu",
+        "@pavo/popup-variants",
         "@pavo/theme",
         "@pavo/utils"
       ],
@@ -645,10 +648,11 @@
       "type": "registry:ui",
       "dependencies": [
         "@base-ui/react@1.8.0",
-        "@tabler/icons-react@3.49.0",
-        "class-variance-authority@^0.7.1"
+        "@tabler/icons-react@3.49.0"
       ],
       "registryDependencies": [
+        "@pavo/menu-variants",
+        "@pavo/popup-variants",
         "@pavo/theme",
         "@pavo/utils"
       ],
@@ -793,6 +797,7 @@
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
+        "@pavo/intent-variants",
         "@pavo/theme",
         "@pavo/use-accessible-name-check",
         "@pavo/utils"
@@ -927,6 +932,22 @@
       ]
     },
     {
+      "name": "menu-variants",
+      "type": "registry:ui",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@pavo/theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/menu-variants.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "pavo-provider",
       "type": "registry:ui",
       "registryDependencies": [
@@ -950,12 +971,29 @@
         "@base-ui/react@1.8.0"
       ],
       "registryDependencies": [
+        "@pavo/popup-variants",
         "@pavo/theme",
         "@pavo/utils"
       ],
       "files": [
         {
           "path": "src/components/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popup-variants",
+      "type": "registry:ui",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@pavo/theme"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/popup-variants.ts",
           "type": "registry:ui"
         }
       ]
@@ -1023,6 +1061,8 @@
       "registryDependencies": [
         "@pavo/input",
         "@pavo/locale",
+        "@pavo/menu-variants",
+        "@pavo/popup-variants",
         "@pavo/theme",
         "@pavo/use-presence",
         "@pavo/utils"
@@ -1373,6 +1413,7 @@
         "@base-ui/react@1.8.0"
       ],
       "registryDependencies": [
+        "@pavo/popup-variants",
         "@pavo/theme",
         "@pavo/utils"
       ],

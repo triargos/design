@@ -1,6 +1,7 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import * as React from 'react';
 
+import { popupVariants } from '~/components/ui/popup-variants';
 import { cn } from '~/lib/utils';
 
 function Popover(props: PopoverPrimitive.Root.Props) {
@@ -28,10 +29,8 @@ function PopoverContent({
           data-slot='popover-content'
           data-surface='popup'
           className={cn(
-            'flex w-72 origin-(--transform-origin) flex-col gap-container rounded-popup bg-popover p-container text-body text-popover-foreground shadow-popup outline-hidden [--outer-inset:var(--spacing-container)] [--outer-radius:var(--radius-popup)]',
-            'duration-enter ease-enter data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
-            // Reduced motion: fade only, no zoom and no slide.
-            'motion-reduce:data-closed:zoom-out-100 motion-reduce:data-open:zoom-in-100 motion-reduce:data-open:slide-in-from-top-0 motion-reduce:data-open:slide-in-from-left-0',
+            popupVariants({ kind: 'panel' }),
+            'flex w-72 flex-col gap-container text-body outline-hidden',
             className,
           )}
           {...props}
