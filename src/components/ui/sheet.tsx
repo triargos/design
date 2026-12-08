@@ -1,36 +1,19 @@
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
-import { IconX } from '@tabler/icons-react';
 import * as React from 'react';
 
-import { Button } from '~/components/ui/button';
-
-import { useLocale } from '~/components/ui/locale';
-import { OverlayOpenContext, useOverlayRoot, usePreservedContent } from '~/hooks/use-overlay';
+import {
+  ModalBackdrop,
+  ModalBody,
+  ModalCloseButton,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalRoot,
+  ModalTitle,
+  modalPopupVariants,
+} from '~/components/ui/modal';
+import { usePreservedContent } from '~/hooks/use-overlay';
 import { cn } from '~/lib/utils';
-
-/** `sensitive`: it holds input the user would lose, so `closeOverlays` leaves it open and `hasSensitiveOverlay` is true. */
-function Sheet({
-  open,
-  defaultOpen,
-  onOpenChange,
-  actionsRef,
-  sensitive = false,
-  ...props
-}: SheetPrimitive.Root.Props & { sensitive?: boolean }) {
-  const overlay = useOverlayRoot({ open, defaultOpen, onOpenChange, actionsRef, sensitive });
-  return (
-    <OverlayOpenContext value={overlay.open}>
-      <SheetPrimitive.Root
-        data-slot='sheet'
-        open={open}
-        defaultOpen={defaultOpen}
-        onOpenChange={overlay.onOpenChange}
-        actionsRef={overlay.actionsRef}
-        {...props}
-      />
-    </OverlayOpenContext>
-  );
-}
 
 function SheetTrigger(props: SheetPrimitive.Trigger.Props) {
   return <SheetPrimitive.Trigger data-slot='sheet-trigger' {...props} />;
@@ -64,21 +47,17 @@ function SheetContent({
     /** Width from `sm` up: `default` 24rem · `lg` 28rem. Below `sm`, three quarters of the screen. */
     size?: 'default' | 'lg';
   }) {
-  const { labels } = useLocale();
   const content = usePreservedContent(children);
   return (
     <SheetPrimitive.Portal data-slot='sheet-portal' container={container}>
-      <SheetPrimitive.Backdrop
-        data-slot='sheet-overlay'
-        className='fixed inset-0 isolate z-50 bg-black/32 duration-move ease-enter data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-open:animate-in data-open:fade-in-0 supports-backdrop-filter:backdrop-blur-sm'
-      />
+      <ModalBackdrop data-slot='sheet-overlay' />
       <SheetPrimitive.Popup
         data-slot='sheet-content'
         data-surface='popup'
         data-side={side}
         data-size={size}
         className={cn(
-          'flex flex-col overflow-hidden bg-popover text-body text-popover-foreground shadow-modal outline-none [--spacing-container:var(--space-6)] not-has-[[data-slot=sheet-header]]:pt-[calc(var(--spacing-container)-var(--spacing-tight))]',
+          modalPopupVariants({ closeButton: showCloseButton }),
           'fixed inset-y-0 z-50 h-full w-3/4 duration-move ease-enter data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0 sm:inset-y-2 sm:h-auto sm:rounded-dialog',
           { default: 'sm:max-w-sm', lg: 'sm:max-w-md' }[size],
           'data-[side=right]:right-0 data-[side=right]:rounded-l-dialog data-[side=right]:data-closed:slide-out-to-right-10 data-[side=right]:data-open:slide-in-from-right-10 sm:data-[side=right]:right-2',
@@ -89,95 +68,34 @@ function SheetContent({
         )}
         {...props}>
         {content}
-        {showCloseButton && (
-          <SheetClose
-            aria-label={closeLabel ?? labels.close}
-            render={
-              // Centered on the title's first line: `container` in, less half the button (`control`) over the title's line.
-              <Button
-                emphasis='ghost'
-                size='icon'
-                className='absolute top-[calc(var(--spacing-container)-(var(--spacing-control)-var(--text-heading--line-height))/2)] right-[calc(var(--spacing-container)-(var(--spacing-control)-var(--text-heading--line-height))/2)]'
-              />
-            }>
-            <IconX />
-          </SheetClose>
-        )}
+        {showCloseButton && <ModalCloseButton data-slot='sheet-close' closeLabel={closeLabel} />}
       </SheetPrimitive.Popup>
     </SheetPrimitive.Portal>
   );
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='sheet-header'
-      className={cn(
-        'flex flex-col gap-tight px-container pt-container pb-[calc(var(--spacing-section)-var(--spacing-tight))] in-[[data-slot=sheet-content]:not(:has([data-slot=sheet-body]))]:pb-container',
-        className,
-      )}
-      {...props}
-    />
-  );
+function SheetHeader(props: React.ComponentProps<'div'>) {
+  return <ModalHeader data-slot='sheet-header' {...props} />;
 }
 
 function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='sheet-body'
-      className={cn(
-        // `pt-tight` leaves room for a field's focus ring at the scroll edge; without a header, the content pads the rest.
-        // A part that runs to the edge (`data-edge`: a `flush` accordion) sits in it without inline padding.
-        'flex min-h-0 flex-1 flex-col gap-section overflow-y-auto px-container pt-tight pb-container has-[>[data-edge]]:px-0',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <ModalBody data-slot='sheet-body' className={cn('flex-1', className)} {...props} />;
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='sheet-footer'
-      className={cn(
-        'mt-auto flex shrink-0 flex-col-reverse gap-related border-t bg-muted px-container py-section sm:flex-row sm:justify-end',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <ModalFooter data-slot='sheet-footer' className={cn('mt-auto', className)} {...props} />;
 }
 
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-  return (
-    <SheetPrimitive.Title
-      data-slot='sheet-title'
-      className={cn(
-        // Clears the ✕ (its width less its inset, and 2px); the description below it runs the full width.
-        'pr-[calc((var(--spacing-control)+var(--text-heading--line-height))/2+2px)] text-heading text-balance text-foreground',
-        className,
-      )}
-      {...props}
-    />
-  );
+function SheetTitle(props: SheetPrimitive.Title.Props) {
+  return <ModalTitle data-slot='sheet-title' {...props} />;
 }
 
-function SheetDescription({ className, ...props }: SheetPrimitive.Description.Props) {
-  return (
-    <SheetPrimitive.Description
-      data-slot='sheet-description'
-      className={cn(
-        'text-body text-pretty text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
-        className,
-      )}
-      {...props}
-    />
-  );
+function SheetDescription(props: SheetPrimitive.Description.Props) {
+  return <ModalDescription data-slot='sheet-description' {...props} />;
 }
 
 export {
-  Sheet,
+  ModalRoot as Sheet,
   SheetBody,
   SheetClose,
   SheetContent,
