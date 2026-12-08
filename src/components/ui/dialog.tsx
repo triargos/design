@@ -98,7 +98,7 @@ function DialogContent({
           <DialogClose
             aria-label={closeLabel ?? labels.close}
             render={
-              // Centered on the title's first line: `modal` in, less half the button (`control`) over the title's line.
+              // Centered on the title's first line: `container` in, less half the button (`control`) over the title's line.
               <Button
                 emphasis='ghost'
                 size='icon'

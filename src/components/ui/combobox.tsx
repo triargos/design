@@ -695,7 +695,7 @@ function ComboboxChipsInput({ className, ...props }: ComboboxPrimitive.Input.Pro
   return (
     <ComboboxPrimitive.Input
       data-slot='combobox-chip-input'
-      // Text on the field's padding line when empty (`field-pad` less the chips' inset); a chip gap after a chip.
+      // Text on the field's padding line when empty (`item` less the chips' inset); a chip gap after a chip.
       className={cn(
         'h-field-seat min-w-16 flex-1 pl-[calc(var(--spacing-item)-var(--spacing-field-inset))] outline-none max-md:text-[1rem] placeholder:text-faint-foreground [[data-slot=combobox-chip]+&]:pl-tight',
         className,

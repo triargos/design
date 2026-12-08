@@ -65,14 +65,14 @@ function FieldGroup({
 const fieldVariants = cva('group/field flex w-full gap-section data-[invalid=true]:text-destructive', {
   variants: {
     orientation: {
-      // `related` above the control, `group` beside it: stacked, the label touches its control; side by side, the label
+      // `related` above the control, `section` beside it: stacked, the label touches its control; side by side, the label
       // and its description are a block of their own.
       vertical: ['flex-col gap-related [&>*]:w-full [&>.sr-only]:w-auto'],
       horizontal: [
         // Wraps when the label and description would squeeze below `10rem`: the control drops under them.
         'flex-row flex-wrap items-center',
         '[&>[data-slot=field-label]]:flex-auto [&>[data-slot=field-content]]:flex-[1_1_10rem]',
-        // A checkbox or radio touches its label (`related`); a label and a control of their own sit a `group` apart.
+        // A checkbox or radio touches its label (`related`); a label and a control of their own sit a `section` apart.
         '[&:has(>[role=checkbox],>[role=radio])]:gap-related',
         'has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-0.5',
         // A checkbox or radio sits on the label's first line; a switch centers on label + description. Beside any

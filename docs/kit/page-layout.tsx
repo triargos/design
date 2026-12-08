@@ -10,14 +10,14 @@ import { cn } from '~/lib/utils';
 
 interface PageContentProps extends ComponentProps<'div'> {
   /**
-   * Stacked `group` apart in a `<header>`: a `PageHeaderBackLink`, the `PageHeaderGroup` (or a `PageHeaderRow` with
+   * Stacked `section` apart in a `<header>`: a `PageHeaderBackLink`, the `PageHeaderGroup` (or a `PageHeaderRow` with
    * actions), a `TabsNav`.
    */
   header: ReactNode;
 }
 
 /**
- * Page layout: the header, then the content `page` (48px) below it. Blocks sit `group` (16px) apart; a `PageSection`
+ * Page layout: the header, then the content `page` (48px) below it. Blocks sit `section` (16px) apart; a `PageSection`
  * that is a direct child sits `section` (64px) from its neighbours.
  */
 export const PageContent = ({ header, children, className, ...props }: PageContentProps) => (
@@ -95,7 +95,7 @@ interface PageSectionProps extends Omit<ComponentProps<'section'>, 'title'> {
 
 /**
  * A titled group of blocks on a page: the title and description, indented to the text of the `Card`s below, then
- * the blocks, `group` apart. Inside a `PageContent` it sits `section` from its neighbours.
+ * the blocks, `section` apart. Inside a `PageContent` it sits `page` from its neighbours.
  */
 export const PageSection = ({ title, description, children, className, ...props }: PageSectionProps) => {
   return (
