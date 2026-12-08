@@ -1,4 +1,5 @@
 import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion';
+import { IconChevronRight } from '@tabler/icons-react';
 import { cva } from 'class-variance-authority';
 import * as React from 'react';
 
@@ -41,32 +42,6 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   );
 }
 
-/**
- * Plus that folds into a minus: the vertical stroke collapses while the trigger's panel is open. 5/3 units of a 16-unit
- * box drawn at `icon-xs` (12px): the icons' 1.25px stroke.
- */
-function AccordionIndicator({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden='true'
-      viewBox='0 0 16 16'
-      fill='none'
-      stroke='currentColor'
-      strokeWidth={5 / 3}
-      strokeLinecap='round'
-      className={className}>
-      <line x1='3' x2='13' y1='8' y2='8' />
-      <line
-        x1='8'
-        x2='8'
-        y1='3'
-        y2='13'
-        className='origin-center transition-transform duration-move ease-move in-data-panel-open:scale-y-0 motion-reduce:transition-none'
-      />
-    </svg>
-  );
-}
-
 const accordionTriggerVariants = cva(
   'hit-area relative flex w-full flex-1 items-start gap-related text-left text-body font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/24 aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground',
   {
@@ -94,7 +69,7 @@ function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.
         <span
           data-slot='accordion-trigger-icon'
           className='flex h-[1lh] w-icon-lg shrink-0 items-center justify-center text-muted-foreground'>
-          <AccordionIndicator className='size-icon-xs' />
+          <IconChevronRight className='size-icon transition-transform duration-move ease-move in-data-panel-open:rotate-90 motion-reduce:transition-none' />
         </span>
         {children}
       </AccordionPrimitive.Trigger>
