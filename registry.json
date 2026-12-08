@@ -426,6 +426,7 @@
         "@tabler/icons-react@3.49.0"
       ],
       "registryDependencies": [
+        "@pavo/button",
         "@pavo/intent-variants",
         "@pavo/theme",
         "@pavo/use-presence",

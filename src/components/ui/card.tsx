@@ -1,8 +1,19 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
-import { IconChevronRight } from '@tabler/icons-react';
-import { type ComponentProps, type ReactNode, createContext, use, useId, useState } from 'react';
+import { IconChevronRight, IconPencil } from '@tabler/icons-react';
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  createContext,
+  use,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
+import { Button } from '~/components/ui/button';
 import type { Emphasis, Intent } from '~/components/ui/intent-variants';
 import { usePresence } from '~/hooks/use-presence';
 import { cn } from '~/lib/utils';
@@ -62,7 +73,8 @@ function Card({ className, intent = 'neutral', emphasis = 'ghost', ...props }: C
 
 /**
  * A `Card` with a toggle before the title that folds the content and footer away; closed, they unmount.
- * `toggleLabel` names the toggle when the header holds no `CardTitle` (a name field); otherwise the title names it.
+ * `toggleLabel` names the toggle when the header holds neither a `CardTitle` nor a `CardTitleField`; otherwise the
+ * title names it.
  */
 function CollapsibleCard({
   open: openProp,
@@ -98,13 +110,6 @@ function CollapsibleCard({
   );
 }
 
-/**
- * A name field in place of the `CardTitle` (`Input emphasis='ghost'`): it overhangs the title's 24px line, so the band
- * keeps its height, and it takes the title's type.
- */
-const fieldAsTitle =
-  '*:data-[slot=input]:-my-[calc((var(--spacing-control)-1.5rem)/2)] *:data-[slot=input]:text-subheading';
-
 function CardToggle({ collapse }: { collapse: CardCollapse }) {
   return (
     <button
@@ -115,15 +120,15 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
       aria-labelledby={collapse.toggleLabel === undefined ? collapse.titleId : undefined}
       onClick={collapse.toggle}
       className={cn(
-        // The chevron alone, no fill: its glyph's side bearing (a quarter of the icon) pulled out, as a list row's grip
-        // is, so it sits on the text edge, over the grips of a sortable list below.
-        'relative -ml-[calc(var(--spacing-icon)/4)] flex size-icon shrink-0 items-center justify-center rounded-control-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
-        // It takes clicks over a `control-sm` square, the size of the button it stands in for.
-        "after:absolute after:inset-[calc((var(--spacing-icon)-var(--spacing-control-sm))/2)] after:content-['']",
+        // The chevron alone, no fill, seated as a sortable row's grip (a `size-icon` box, its side bearing pulled out),
+        // so it stands over the grips below and the title, `item` after it, over the rows' fields.
+        'hit-area relative -ml-[calc(var(--spacing-icon)/4)] flex size-icon shrink-0 items-center justify-center rounded-control-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
+        // A pointer clicks it over a `control-sm` square; touch over `hit-area`'s.
+        "before:absolute before:inset-[calc((var(--spacing-icon)-var(--spacing-control-sm))/2)] before:content-['']",
       )}>
       <IconChevronRight
         aria-hidden
-        className='size-icon transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none'
+        className='size-icon-sm transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none'
       />
     </button>
   );
@@ -148,13 +153,12 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
         className,
       )}
       {...props}>
-      <div className='flex min-w-0 flex-auto items-center gap-related'>
+      <div className={cn('flex min-w-0 flex-auto items-center', collapse !== null ? 'gap-item' : 'gap-related')}>
         {collapse !== null && <CardToggle collapse={collapse} />}
         <div
           className={cn(
             'flex min-w-0 flex-auto flex-col gap-tight',
             inCard && 'py-[calc((var(--spacing-control-sm)-1.5rem)/2)]',
-            fieldAsTitle,
           )}>
           {children}
         </div>
@@ -219,6 +223,110 @@ function CardTitle({ className, ...props }: ComponentProps<'h2'>) {
   );
 }
 
+type CardTitleFieldProps = Omit<ComponentProps<'h2'>, 'children'> & {
+  readonly value: string;
+  /** Enter or leaving the field, with the trimmed text, only when it is not empty and differs from `value`. */
+  readonly onValueCommit: (value: string) => void;
+  /** Names the field; the button reads it before the value. */
+  readonly 'aria-label': string;
+  readonly placeholder?: string;
+};
+
+/**
+ * A title the user renames in place: a ghost button (the name, a pencil) that turns into a bare field on click. Enter
+ * or leaving the field commits, Escape puts `value` back. Both overhang the title's 24px line, so the band keeps its
+ * height, and set their text on a field's text edge (`item` in), over the fields of a list below. In a
+ * `CollapsibleCard` it names the toggle.
+ */
+function CardTitleField({
+  value,
+  onValueCommit,
+  'aria-label': label,
+  placeholder,
+  className,
+  ...props
+}: CardTitleFieldProps) {
+  const collapse = use(CardCollapseContext);
+  const labelId = useId();
+  const valueId = useId();
+  const titleId = collapse?.titleId ?? valueId;
+  const [draft, setDraft] = useState<string | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // Enter and Escape hand focus back to the button; a click elsewhere keeps it where it went.
+  const refocus = useRef(false);
+  const cancelled = useRef(false);
+
+  useLayoutEffect(() => {
+    if (draft !== null || !refocus.current) return;
+    refocus.current = false;
+    buttonRef.current?.focus();
+  }, [draft]);
+
+  const finish = (text: string) => {
+    const trimmed = text.trim();
+    if (!cancelled.current && trimmed !== '' && trimmed !== value) onValueCommit(trimmed);
+    cancelled.current = false;
+    setDraft(null);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'Enter' || event.key === 'Escape') {
+      event.preventDefault();
+      cancelled.current = event.key === 'Escape';
+      refocus.current = true;
+      event.currentTarget.blur();
+    }
+  };
+
+  return (
+    <h2
+      data-slot='card-title-field'
+      // Zero wide to the header, which wraps its actions by the title's width: an input is ~20 characters wide
+      // whatever it holds, and the actions would jump a line on every click. It fills what the actions leave.
+      className={cn('w-0 min-w-full text-subheading', className)}
+      {...props}>
+      {draft === null ? (
+        <Button
+          ref={buttonRef}
+          type='button'
+          intent='neutral'
+          emphasis='ghost'
+          size='sm'
+          aria-labelledby={`${labelId} ${titleId}`}
+          onClick={() => setDraft(value)}
+          // The button's 1px border and `item - 1px` padding put the text where a field's is.
+          className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] max-w-full ps-[calc(var(--spacing-item)-1px)] text-subheading'>
+          <span id={labelId} className='sr-only'>
+            {label}
+          </span>
+          <span id={titleId} className='truncate'>
+            {value}
+          </span>
+          <IconPencil aria-hidden data-icon='inline-end' className='size-icon-sm text-muted-foreground' />
+        </Button>
+      ) : (
+        <input
+          id={titleId}
+          autoFocus
+          aria-label={label}
+          placeholder={placeholder}
+          autoComplete='off'
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onFocus={(event) => {
+            const end = event.currentTarget.value.length;
+            event.currentTarget.setSelectionRange(end, end);
+          }}
+          onBlur={(event) => finish(event.currentTarget.value)}
+          onKeyDown={handleKeyDown}
+          className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] h-control-sm w-full min-w-0 bg-transparent ps-item outline-none'
+        />
+      )}
+    </h2>
+  );
+}
+
 // overflow-hidden clips the selection highlight to the paragraph; without it the gap between wrapped lines is painted
 // to the page edge when a drag starts outside the text.
 function CardDescription({ className, ...props }: ComponentProps<'p'>) {
@@ -279,4 +387,4 @@ function CardContent({ className, render, ...props }: useRender.ComponentProps<'
   );
 }
 
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CollapsibleCard };
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CardTitleField, CollapsibleCard };
