@@ -47,8 +47,8 @@ function AlertDialogTrigger(props: AlertDialogPrimitive.Trigger.Props) {
 }
 
 /**
- * A confirmation in the modal shape: the header holds the question on the popup surface, the footer is a `muted` band
- * with the actions. `size='sm'`: centered, the two actions in equal columns.
+ * A confirmation in the modal shape: the header holds the question on the popup surface, the footer holds the
+ * actions, on the same surface. `size='sm'`: centered, the two actions in equal columns.
  */
 function AlertDialogContent({
   className,

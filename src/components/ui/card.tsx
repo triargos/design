@@ -259,7 +259,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
 }
 
 /**
- * Springs open and closed with `show`; its children sit in a row at the end (actions). `plain`: a `muted` band under a rule, as `DialogFooter`, in the card's bottom
+ * Springs open and closed with `show`; its children sit in a row at the end (actions). `plain`: a `muted` band under a rule, in the card's bottom
  * corners. `shell`: the header band mirrored, on the tint.
  */
 function CardFooter({ className, show = true, children, ...props }: ComponentProps<'div'> & { show?: boolean }) {

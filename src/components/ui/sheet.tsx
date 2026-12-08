@@ -24,8 +24,8 @@ function SheetClose(props: SheetPrimitive.Close.Props) {
 }
 
 /**
- * A side panel in the modal shape: one popup surface, `SheetHeader` and `SheetBody` on it, `SheetFooter` a `muted`
- * band at the bottom; `SheetBody` scrolls between them. Full height and flush on small screens; from `sm` it floats 8px in, like a
+ * A side panel in the modal shape: one popup surface, `SheetHeader` and `SheetBody` on it, `SheetFooter` the
+ * actions at the bottom; `SheetBody` scrolls between them. Full height and flush on small screens; from `sm` it floats 8px in, like a
  * dialog.
  */
 function SheetContent({
