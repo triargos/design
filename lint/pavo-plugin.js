@@ -10,7 +10,9 @@ const arbitraryColor = new RegExp(`^(?:${COLOR_UTILITIES})-\\[(?:#|rgba?\\(|hsla
 const arbitrarySpacing = new RegExp(`^${SPACING_UTILITIES}-\\[\\d[\\w.%]*\\]$`);
 const arbitraryRadius = /^rounded(?:-[a-z]{1,2})?-\[\d[\w.%]*\]$/;
 const PADDING_UTILITIES = '-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y)';
-const rawSpacing = new RegExp(`^${PADDING_UTILITIES}-(?:(?!0$)\\d[\\d.]*|\\[(?![^\\]]*var\\()[^\\]]*\\d[^\\]]*\\]|\\(--space-[\\w-]+\\))$`);
+const rawSpacing = new RegExp(
+  `^${PADDING_UTILITIES}-(?:(?!0$)\\d[\\d.]*|\\[(?![^\\]]*var\\()[^\\]]*\\d[^\\]]*\\]|\\(--space-[\\w-]+\\))$`,
+);
 const contextVariant = /(?:^|:)(?:in-data-\[|in-\[|\[\[data-slot=)/;
 const spacingTarget = new RegExp(`^(?:${PADDING_UTILITIES}-.+|\\[--(?:spacing|list-row|outer-inset)[\\w-]*:.+\\])$`);
 
@@ -49,7 +51,8 @@ function isClassContext(node) {
 
 function isRecipe(node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
-    if (parent.type === 'CallExpression' && parent.callee.type === 'Identifier' && parent.callee.name === 'cva') return true;
+    if (parent.type === 'CallExpression' && parent.callee.type === 'Identifier' && parent.callee.name === 'cva')
+      return true;
     if (parent.type === 'Program') return false;
   }
   return false;
@@ -133,15 +136,22 @@ const noRawSpacing = {
 const noContextSpacing = {
   meta: {
     type: 'problem',
-    docs: { description: 'A part pads itself the same wherever it sits; a parent sets a role variable on its subtree.' },
+    docs: { description: 'A part pads itself the same in whatever component it sits; its own slots may lay it out.' },
   },
-  create: (context) =>
-    classStrings(
+  create: (context) => {
+    const component = (context.filename ?? context.getFilename()).replace(/^.*\//, '').replace(/\.tsx?$/, '');
+    const isForeignSlot = (slot) => slot !== component && !slot.startsWith(`${component}-`);
+    return classStrings(
       context,
-      (className) => contextVariant.test(variantsOf(className)) && spacingTarget.test(utilityOf(className)),
+      (className) => {
+        const variants = variantsOf(className);
+        if (!contextVariant.test(variants) || !spacingTarget.test(utilityOf(className))) return false;
+        return [...variants.matchAll(/slot=([\w-]+)/g)].some(([, slot]) => isForeignSlot(slot));
+      },
       (className) =>
-        `\`${className}\` re-pads a part by where it sits. Pad it the same everywhere, or let the parent set a role variable (DESIGN.md, Spacing).`,
-    ),
+        `\`${className}\` re-pads a part by the component it sits in. Pad it the same everywhere; the parent adjusts itself (DESIGN.md, Spacing).`,
+    );
+  },
 };
 
 /** Every string and template piece under a node: a className is a literal, a template or `cn(…)` arguments. */

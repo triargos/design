@@ -194,7 +194,10 @@ function ColorPicker({
       {custom === 'popover' && (
         <Popover>
           <CustomSwatch value={value} isCustom={preset === null} label={customLabel} />
-          <PopoverContent align='start' className='w-60 p-container [--outer-inset:var(--spacing-container)]' sideOffset={8}>
+          <PopoverContent
+            align='start'
+            className='w-60 p-container [--outer-inset:var(--spacing-container)]'
+            sideOffset={8}>
             <CustomColor value={value} onValueChange={onValueChange} hexLabel={hexLabel} />
           </PopoverContent>
         </Popover>

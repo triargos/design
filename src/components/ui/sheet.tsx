@@ -78,7 +78,7 @@ function SheetContent({
         data-side={side}
         data-size={size}
         className={cn(
-          'flex flex-col overflow-hidden bg-popover text-body text-popover-foreground shadow-modal outline-none',
+          'flex flex-col overflow-hidden bg-popover text-body text-popover-foreground shadow-modal outline-none not-has-[[data-slot=sheet-header]]:pt-[calc(var(--spacing-container)-var(--spacing-tight))]',
           'fixed inset-y-0 z-50 h-full w-3/4 duration-move ease-enter data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0 sm:inset-y-2 sm:h-auto sm:rounded-dialog',
           { default: 'sm:max-w-sm', lg: 'sm:max-w-md' }[size],
           'data-[side=right]:right-0 data-[side=right]:rounded-l-dialog data-[side=right]:data-closed:slide-out-to-right-10 data-[side=right]:data-open:slide-in-from-right-10 sm:data-[side=right]:right-2',
@@ -109,18 +109,7 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='sheet-header'
-      className={cn(
-        // Without a body, the header ends the dialog.
-        'flex flex-col gap-tight px-container pt-container pb-[calc(var(--spacing-section)-var(--spacing-tight))]',
-        'in-[[data-slot=sheet-content]:not(:has([data-slot=sheet-body]))]:pb-container',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <div data-slot='sheet-header' className={cn('flex flex-col gap-tight p-container', className)} {...props} />;
 }
 
 function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {
@@ -128,9 +117,9 @@ function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='sheet-body'
       className={cn(
-        // `pt-tight` (with the header's `group − tight`) leaves room for a field's focus ring at the scroll edge.
-        'flex min-h-0 flex-1 flex-col gap-section overflow-y-auto px-container pt-tight pb-container',
-        'in-[[data-slot=sheet-content]:not(:has([data-slot=sheet-header]))]:pt-container',
+        // `pt-tight` leaves room for a field's focus ring at the scroll edge; without a header, the content pads the rest.
+        // A part that runs to the edge (`data-edge`: a `flush` accordion) sits in it without inline padding.
+        'flex min-h-0 flex-1 flex-col gap-section overflow-y-auto px-container pt-tight pb-container has-[>[data-edge]]:px-0',
         className,
       )}
       {...props}

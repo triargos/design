@@ -50,7 +50,7 @@ interface DialogContentProps extends DialogPrimitive.Popup.Props, Pick<DialogPri
 }
 
 /**
- * A modal: one popup surface, `DialogHeader` and `DialogBody` on it `modal` (`--spacing-container`) in, `DialogFooter` a
+ * A modal: one popup surface, `DialogHeader` and `DialogBody` on it `container` in (`lg` and `xl`: 16), `DialogFooter` a
  * `muted` band under a rule. The body scrolls when the dialog meets the screen's height. The backdrop's exit holds its
  * last frame (`fill-mode-forwards`), so it doesn't flash back to full blur while a slower popup leaves.
  * `AlertDialog` and `Sheet` share these classes.
@@ -78,13 +78,18 @@ function DialogContent({
         data-surface='popup'
         data-size={size}
         className={cn(
-          'flex flex-col overflow-hidden bg-popover text-body text-popover-foreground shadow-modal outline-none',
+          'flex flex-col overflow-hidden bg-popover text-body text-popover-foreground shadow-modal outline-none not-has-[[data-slot=dialog-header]]:pt-[calc(var(--spacing-container)-var(--spacing-tight))]',
           'fixed top-[round(50%,1px)] left-[round(50%,1px)] z-50 w-full translate-x-[round(-50%,1px)] translate-y-[round(-50%,1px)] rounded-dialog duration-modal ease-enter data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-97 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-97 motion-reduce:data-closed:zoom-out-100 motion-reduce:data-open:zoom-in-100',
           // Under an open nested dialog it steps back: smaller per level, dimmed by an overlay (`after:`).
           'transition-[scale] ease-move data-nested-dialog-open:scale-[calc(1-0.04*var(--nested-dialogs))] motion-reduce:data-nested-dialog-open:scale-100',
           'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-black/0 after:transition-colors after:duration-modal data-nested-dialog-open:after:bg-black/8',
           'max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] sm:min-w-min',
-          { sm: 'sm:max-w-sm', default: 'sm:max-w-md', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl' }[size],
+          {
+            sm: 'sm:max-w-sm',
+            default: 'sm:max-w-md',
+            lg: 'sm:max-w-2xl [--spacing-container:var(--space-4)]',
+            xl: 'sm:max-w-4xl [--spacing-container:var(--space-4)]',
+          }[size],
           className,
         )}
         {...props}>
@@ -109,18 +114,7 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='dialog-header'
-      className={cn(
-        // Without a body, the header ends the dialog.
-        'flex flex-col gap-tight px-container pt-container pb-[calc(var(--spacing-section)-var(--spacing-tight))]',
-        'in-[[data-slot=dialog-content]:not(:has([data-slot=dialog-body]))]:pb-container',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <div data-slot='dialog-header' className={cn('flex flex-col gap-tight p-container', className)} {...props} />;
 }
 
 function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
@@ -128,9 +122,8 @@ function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='dialog-body'
       className={cn(
-        // `pt-tight` (with the header's `group − tight`) leaves room for a field's focus ring at the scroll edge.
+        // `pt-tight` leaves room for a field's focus ring at the scroll edge; without a header, the content pads the rest.
         'flex min-h-0 flex-col gap-section overflow-y-auto px-container pt-tight pb-container',
-        'in-[[data-slot=dialog-content]:not(:has([data-slot=dialog-header]))]:pt-container',
         className,
       )}
       {...props}

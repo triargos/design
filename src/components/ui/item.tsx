@@ -11,15 +11,9 @@ import { springEasing } from '~/lib/animate';
 import { cn } from '~/lib/utils';
 
 /**
- * A row of an `ItemList`: a list item around one `Item`. It sets the row's padding as `--list-row-pad-*`, which its `Item`
- * and a `flush` `Accordion` in it read (`-y`: each side of a rule between rows; `-top`, `-bottom`: the row's own edges).
- * Every row pads one token on all four sides, first and last too: whatever sits at an edge (an icon tile, an avatar, a
- * button, a chevron) is as far from the row's top and bottom as from its side, also in the card's corner. Outside a
- * card that is `row-pad-x` (12), rows 24 apart.
- *
- * In a card it is `card` (16), rows 32 apart: the row runs to the card's edge (its hover fills to it) and its text
- * starts on the header's. The hairline stops at the row's inline padding, on the text edge, clear of the card's rounded edge. The
- * card clips a hover or selected fill to its corners.
+ * A row of an `ItemList`: a list item around one `Item`, which pads itself `item` on every side. The hairline sits
+ * between rows, inset `item`, on the text edge. In a card the row runs to the card's edge, which clips a hover or
+ * selected fill to its corners.
  */
 function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> & { last: boolean }) {
   return (
@@ -27,14 +21,7 @@ function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> 
       role='listitem'
       data-slot='item-list-row'
       className={cn(
-        '[--list-row-pad-bottom:var(--spacing-item)] [--list-row-pad-top:var(--spacing-item)] [--list-row-pad-x:var(--spacing-item)] [--list-row-pad-y:var(--spacing-item)]',
-        'in-data-[slot=card-content]:[--list-row-pad-bottom:var(--spacing-container)] in-data-[slot=card-content]:[--list-row-pad-top:var(--spacing-container)] in-data-[slot=card-content]:[--list-row-pad-x:var(--spacing-container)] in-data-[slot=card-content]:[--list-row-pad-y:var(--spacing-container)]',
-        // In an accordion's content the item is already inset: rows run to its edges.
-        '[[data-slot=accordion-content]_&]:[--list-row-pad-x:0px]',
-        '*:data-[slot=item]:px-(--list-row-pad-x) *:data-[slot=item]:pt-(--list-row-pad-top) *:data-[slot=item]:pb-(--list-row-pad-bottom)',
-        // The last row keeps its hairline, hidden: when a row comes or goes, a line fades in step with the list's
-        // spring instead of popping in one frame.
-        'relative after:absolute after:right-(--list-row-pad-x) after:bottom-0 after:left-(--list-row-pad-x) after:h-px after:bg-border-subtle after:transition-opacity after:duration-fold motion-reduce:after:transition-none',
+        'relative after:absolute after:inset-x-item after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-fold motion-reduce:after:transition-none',
         last && 'after:opacity-0',
         className,
       )}

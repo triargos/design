@@ -9,10 +9,12 @@ import { DEFAULT_SIZING, type SizingToken } from '~/lib/theme/sizing';
 /** A token's default in px (`9999` for a full round). */
 const defaultPx = (token: SizingToken): number => Number.parseFloat(DEFAULT_SIZING[token]);
 
-export const SPACING_STEPS = (['tight', 'icon-gap', 'related', 'section', 'page', 'item', 'container'] as const).map((name) => ({
-  name,
-  px: defaultPx(`--spacing-${name}`),
-}));
+export const SPACING_STEPS = (['tight', 'icon-gap', 'related', 'section', 'page', 'item', 'container'] as const).map(
+  (name) => ({
+    name,
+    px: defaultPx(`--spacing-${name}`),
+  }),
+);
 
 export type SpacingStep = (typeof SPACING_STEPS)[number];
 export type SpacingStepName = SpacingStep['name'];
