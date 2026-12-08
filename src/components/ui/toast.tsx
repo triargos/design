@@ -17,17 +17,17 @@ import { cn } from '~/lib/utils';
  * control the user just used: a failed save, a copy. Anchored toasts have their own manager, so they do not join the
  * stack.
  */
-const TOAST_ICONS = {
-  error: IconAlertCircle,
-  info: IconInfoCircle,
-  loading: Spinner,
-  success: IconCircleCheck,
-  warning: IconAlertTriangle,
+const TOAST_TYPES = {
+  error: { Icon: IconAlertCircle, tone: 'text-destructive' },
+  info: { Icon: IconInfoCircle, tone: 'text-info' },
+  loading: { Icon: Spinner, tone: 'text-muted-foreground' },
+  success: { Icon: IconCircleCheck, tone: 'text-success' },
+  warning: { Icon: IconAlertTriangle, tone: 'text-warning' },
 } as const;
 
-type ToastType = keyof typeof TOAST_ICONS;
+type ToastType = keyof typeof TOAST_TYPES;
 
-const isToastType = (type: string | undefined): type is ToastType => type !== undefined && type in TOAST_ICONS;
+const isToastType = (type: string | undefined): type is ToastType => type !== undefined && type in TOAST_TYPES;
 
 /**
  * Upsert replay: alternates between two class names per animation, so every upsert restarts the keyframes: a pulse, or
@@ -62,7 +62,7 @@ function Toasts({ container }: Pick<ToastProviderProps, 'container'>) {
         className='fixed right-(--toast-inset) bottom-(--toast-inset) z-60 mx-auto flex w-[calc(100%-var(--toast-inset)*2)] max-w-90 [--toast-inset:--spacing(4)] sm:[--toast-inset:--spacing(8)]'
         data-slot='toast-viewport'>
         {toasts.map((item) => {
-          const Icon = isToastType(item.type) ? TOAST_ICONS[item.type] : null;
+          const icon = isToastType(item.type) ? TOAST_TYPES[item.type] : null;
           return (
             <Toast.Root
               key={item.id}
@@ -97,11 +97,11 @@ function Toasts({ container }: Pick<ToastProviderProps, 'container'>) {
               swipeDirection={['right', 'down']}
               toast={item}>
               <Toast.Content className='pointer-events-auto flex items-center gap-related overflow-hidden px-(--toast-pad-x) py-(--toast-pad-y) text-body transition-opacity duration-move data-behind:opacity-0 data-behind:not-data-expanded:pointer-events-none data-expanded:opacity-100'>
-                {Icon && (
+                {icon && (
                   <div
                     className='self-start [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>svg]:h-lh [&>svg]:w-icon'
                     data-slot='toast-icon'>
-                    <Icon className='in-data-[type=error]:text-destructive in-data-[type=info]:text-info in-data-[type=loading]:text-muted-foreground in-data-[type=success]:text-success in-data-[type=warning]:text-warning' />
+                    <icon.Icon className={icon.tone} />
                   </div>
                 )}
                 <div className='flex min-w-0 flex-1 flex-col gap-tight wrap-break-word'>

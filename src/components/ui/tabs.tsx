@@ -42,9 +42,7 @@ const tabsListVariants = cva('relative isolate flex w-fit max-w-full items-cente
 });
 
 // An icon alone: as wide as the icon and 8px either side.
-const segmentedTabVariants = cva(
-  'rounded-(--tabs-radius) px-3 has-[>svg:only-child]:px-2 aria-[current=page]:text-foreground data-active:text-foreground aria-checked:text-foreground',
-);
+const segmentedTabVariants = cva('rounded-(--tabs-radius) px-3 has-[>svg:only-child]:px-2 tab-active:text-foreground');
 
 const tabsTriggerVariants = cva(
   [
@@ -58,10 +56,10 @@ const tabsTriggerVariants = cva(
         segmented: segmentedTabVariants(),
         inline: segmentedTabVariants(),
         // 2px in from the ends, room for the focus ring.
-        underline: 'h-control rounded-control-xs px-0.5 data-active:text-foreground',
+        underline: 'h-control rounded-control-xs px-0.5 tab-active:text-foreground',
         // A resting fill, so each pill reads as a target; the indicator covers it when checked. 2px more padding than a
         // segmented tab: the round ends eat into it.
-        pill: 'rounded-full bg-neutral-subtle px-[calc(var(--space-3)+2px)] font-normal hover:bg-foreground/8 active:scale-[0.96] motion-reduce:active:scale-100 aria-checked:bg-transparent aria-checked:text-primary-solid-foreground aria-checked:hover:bg-transparent aria-checked:hover:text-primary-solid-foreground data-active:bg-transparent data-active:text-primary-solid-foreground data-active:hover:bg-transparent',
+        pill: 'rounded-full bg-neutral-subtle px-[calc(var(--space-3)+2px)] font-normal hover:bg-foreground/8 active:scale-[0.96] motion-reduce:active:scale-100 tab-active:bg-transparent tab-active:text-primary-solid-foreground tab-active:hover:bg-transparent tab-active:hover:text-primary-solid-foreground',
       },
     },
   },
@@ -208,7 +206,7 @@ function TabsRadioGroup({
           data-variant={variant}
           className={cn(tabsListVariants({ variant }), 'w-auto', className)}
           {...props}>
-          <SlidingIndicator activeSelector='[aria-checked=true]' variant={variant} />
+          <SlidingIndicator activeSelector='[data-active]' variant={variant} />
           {children}
         </div>
       </RadioContext>
@@ -235,6 +233,7 @@ function TabsRadio({
       tabIndex={0}
       data-slot='tabs-trigger'
       data-state={checked ? 'checked' : 'unchecked'}
+      data-active={checked || undefined}
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented && !checked) radio.onValueChange(value);
@@ -252,7 +251,7 @@ function TabsRadio({
 /**
  * The indicator for `TabsNav` and `TabsRadioGroup`, which Base UI does not own. The first child of the list: it slides
  * to the sibling that matches `activeSelector`, with `Tabs`' geometry and styles. Re-measures when an `aria-current` or
- * `aria-checked` changes and when the list or a tab resizes; hidden while nothing matches.
+ * `data-active` changes and when the list or a tab resizes; hidden while nothing matches.
  */
 function SlidingIndicator({ activeSelector, variant }: { activeSelector: string; variant: TabsVariant }) {
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -281,7 +280,7 @@ function SlidingIndicator({ activeSelector, variant }: { activeSelector: string;
     resize.observe(container);
     for (const child of container.children) resize.observe(child);
     const mutation = new MutationObserver(measure);
-    mutation.observe(container, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-checked'] });
+    mutation.observe(container, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'data-active'] });
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();

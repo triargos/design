@@ -1,5 +1,6 @@
 import { type VariantProps, cva } from 'class-variance-authority';
 import { type HTMLMotionProps, type Variants, LazyMotion, m, useReducedMotion } from 'framer-motion';
+import * as React from 'react';
 
 import { loadMotionFeatures } from '~/lib/motion/load';
 import { cn } from '~/lib/utils';
@@ -39,6 +40,10 @@ const emptyVariants = cva('group/empty flex min-w-0 flex-1 flex-col items-center
   defaultVariants: { size: 'default', bordered: false },
 });
 
+type EmptySize = NonNullable<VariantProps<typeof emptyVariants>['size']>;
+
+const EmptySizeContext = React.createContext<EmptySize>('default');
+
 /**
  * Nothing to show, or something failed: `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent` (the next
  * step), centered. The parts rise in one after another. A failure is an `Empty` with `role='alert'` and an icon.
@@ -46,18 +51,20 @@ const emptyVariants = cva('group/empty flex min-w-0 flex-1 flex-col items-center
 function Empty({ className, bordered, size, ...props }: VariantProps<typeof emptyVariants> & HTMLMotionProps<'div'>) {
   const reduceMotion = useReducedMotion();
   return (
-    <LazyMotion features={loadMotionFeatures}>
-      <m.div
-        data-slot='empty'
-        data-edge=''
-        data-size={size ?? 'default'}
-        variants={containerMotion}
-        initial={reduceMotion ? false : 'initial'}
-        animate='animate'
-        className={cn(emptyVariants({ size, bordered }), className)}
-        {...props}
-      />
-    </LazyMotion>
+    <EmptySizeContext value={size ?? 'default'}>
+      <LazyMotion features={loadMotionFeatures}>
+        <m.div
+          data-slot='empty'
+          data-edge=''
+          data-size={size ?? 'default'}
+          variants={containerMotion}
+          initial={reduceMotion ? false : 'initial'}
+          animate='animate'
+          className={cn(emptyVariants({ size, bordered }), className)}
+          {...props}
+        />
+      </LazyMotion>
+    </EmptySizeContext>
   );
 }
 
@@ -117,13 +124,23 @@ function SkeletonStack() {
   );
 }
 
+const emptyTitleVariants = cva('text-balance', {
+  variants: {
+    size: {
+      default: 'text-heading',
+      sm: 'text-subheading',
+    },
+  },
+});
+
+/** A `sm` empty sits under a heading (a card's, a table's), so its title takes the step under it. */
 function EmptyTitle({ className, ...props }: HTMLMotionProps<'div'>) {
+  const size = React.use(EmptySizeContext);
   return (
     <m.div
       data-slot='empty-title'
       variants={itemMotion}
-      // In a card the card's heading sits above it, so the empty title takes the step under it.
-      className={cn('text-heading text-balance in-data-[slot=card-content]:text-subheading', className)}
+      className={cn(emptyTitleVariants({ size }), className)}
       {...props}
     />
   );
@@ -149,15 +166,22 @@ function EmptyDescription({ className, ...props }: HTMLMotionProps<'p'>) {
  * The next step: one or two buttons. Every failure offers at least one. It sits `group + related` below the text, more
  * than the media sits above it, so media, title and description read as one block and the action as the step after.
  */
+const emptyContentVariants = cva('flex min-w-0 flex-wrap items-center justify-center gap-related', {
+  variants: {
+    size: {
+      default: 'mt-[calc(var(--spacing-section)+var(--spacing-related))]',
+      sm: 'mt-section',
+    },
+  },
+});
+
 function EmptyContent({ className, ...props }: HTMLMotionProps<'div'>) {
+  const size = React.use(EmptySizeContext);
   return (
     <m.div
       data-slot='empty-content'
       variants={itemMotion}
-      className={cn(
-        'mt-[calc(var(--spacing-section)+var(--spacing-related))] flex min-w-0 flex-wrap items-center justify-center gap-related group-data-[size=sm]/empty:mt-section',
-        className,
-      )}
+      className={cn(emptyContentVariants({ size }), className)}
       {...props}
     />
   );

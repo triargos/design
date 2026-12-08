@@ -10,6 +10,10 @@ import { LoadMore, useVirtualRows } from '~/hooks/use-virtual-rows';
 import { springEasing } from '~/lib/animate';
 import { cn } from '~/lib/utils';
 
+type ItemPlacement = 'standalone' | 'list';
+
+const ItemPlacementContext = React.createContext<ItemPlacement>('standalone');
+
 /**
  * A row of an `ItemList`: a list item around one `Item`, which pads itself `item` on every side. The hairline sits
  * between rows, inset `item`, on the text edge. In a card the row runs to the card's edge, which clips a hover or
@@ -17,16 +21,18 @@ import { cn } from '~/lib/utils';
  */
 function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> & { last: boolean }) {
   return (
-    <div
-      role='listitem'
-      data-slot='item-list-row'
-      className={cn(
-        'relative after:absolute after:inset-x-item after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-fold motion-reduce:after:transition-none',
-        last && 'after:opacity-0',
-        className,
-      )}
-      {...props}
-    />
+    <ItemPlacementContext value='list'>
+      <div
+        role='listitem'
+        data-slot='item-list-row'
+        className={cn(
+          'relative after:absolute after:inset-x-item after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-fold motion-reduce:after:transition-none',
+          last && 'after:opacity-0',
+          className,
+        )}
+        {...props}
+      />
+    </ItemPlacementContext>
   );
 }
 
@@ -303,7 +309,15 @@ function ItemListSkeleton({ rows = 3, media, description = true, className, ...p
  * With an `ItemMeta` in its actions the content keeps its natural width and the actions take the rest of the line.
  */
 const itemVariants = cva(
-  'group/item flex w-full flex-wrap items-center gap-3 rounded-block border border-transparent px-item py-item text-body transition-colors duration-feedback outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/24 in-data-[slot=item-list]:rounded-none in-data-[slot=item-list]:border-none in-data-[slot=item-list]:focus-visible:ring-inset data-selected:bg-muted [a]:no-underline [a]:hover:bg-row-hover',
+  'group/item flex w-full flex-wrap items-center gap-3 px-item py-item text-body transition-colors duration-feedback outline-none focus-visible:ring-3 focus-visible:ring-ring/24 data-selected:bg-muted [a]:no-underline [a]:hover:bg-row-hover',
+  {
+    variants: {
+      placement: {
+        standalone: 'rounded-block border border-transparent focus-visible:border-ring',
+        list: 'focus-visible:ring-inset',
+      },
+    },
+  },
 );
 
 function Item({
@@ -312,13 +326,14 @@ function Item({
   selected = false,
   ...props
 }: useRender.ComponentProps<'div'> & { selected?: boolean }) {
+  const placement = React.use(ItemPlacementContext);
   return useRender({
     defaultTagName: 'div',
     render,
     state: { slot: 'item', selected },
     props: mergeProps<'div'>(
       {
-        className: cn(itemVariants(), className),
+        className: cn(itemVariants({ placement }), className),
       },
       props,
     ),
