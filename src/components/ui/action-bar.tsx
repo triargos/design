@@ -53,7 +53,7 @@ const shownRow = {
  * One row of the bar: the actions or the status. A row on its way out leaves the flow and stays centered while it
  * fades, so the row coming in sizes the shell.
  */
-function ActionBarRow({ className, ...props }: React.ComponentProps<typeof m.div>) {
+function ActionBarRow({ fill, className, ...props }: React.ComponentProps<typeof m.div> & { fill: boolean }) {
   const present = useIsPresent();
   const reduced = useReducedMotion() ?? false;
   return (
@@ -66,6 +66,12 @@ function ActionBarRow({ className, ...props }: React.ComponentProps<typeof m.div
       exit={reduced ? { opacity: 0, transition: fade } : leave}
       className={cn(
         'flex w-max shrink-0 items-center gap-related p-(--outer-inset) [&_[data-slot=button]]:rounded-inner',
+        // Filling a labelled nav's box: `--bottom-nav-action-height` buttons, the rest of the height an even inset on
+        // every side, `rounded-inner` corners. What leads the row (a status) sits at the start, the buttons at the end;
+        // a row of one (a status that replaced them) centers, on both axes: it is lower than the buttons, so the bar
+        // fills the box.
+        fill &&
+          'w-full justify-center [&>:first-child:not(:only-child)]:me-auto [&>[data-slot=button]]:h-(--bottom-nav-action-height)',
         !present && 'absolute top-1/2 left-1/2 -translate-1/2',
         className,
       )}
@@ -78,7 +84,12 @@ function ActionBarRow({ className, ...props }: React.ComponentProps<typeof m.div
  * The toolbar: its shell, in the page or in the nav's dock. Docked, one on its way out (another bar took its place)
  * leaves the flow and stays centered while it fades, so the one coming in sizes the dock.
  */
-function Toolbar({ docked, className, ...props }: React.ComponentProps<typeof m.div> & { docked: boolean }) {
+function Toolbar({
+  docked,
+  fill,
+  className,
+  ...props
+}: React.ComponentProps<typeof m.div> & { docked: boolean; fill: boolean }) {
   const present = useIsPresent();
   return (
     <m.div
@@ -88,7 +99,9 @@ function Toolbar({ docked, className, ...props }: React.ComponentProps<typeof m.
       inert={!present}
       className={cn(
         'relative flex items-center justify-center text-control',
-        '[--outer-inset:calc((var(--spacing-control-lg)+2*var(--spacing-popup-inset)-var(--spacing-control))/2)]',
+        fill
+          ? 'size-full [--outer-inset:calc((var(--bar-height)-var(--bottom-nav-action-height))/2)]'
+          : '[--outer-inset:calc((var(--bar-height)-var(--spacing-control))/2)]',
         docked && !present && 'absolute top-1/2 left-1/2 -translate-1/2',
         className,
       )}
@@ -125,11 +138,13 @@ function ActionBar({ open, priority = 0, status, className, children, 'aria-labe
   // In the page the shell holds an explicit size and springs to the row that shows. Docked, the nav's shell does.
   useFitShell(shellRef, dock === null ? layer : null, { reduced });
 
+  const fill = dock?.labels ?? false;
   const toolbar = (key: string, docked: boolean, motionProps: React.ComponentProps<typeof m.div>) => (
     <Toolbar
       key={key}
       ref={docked ? undefined : shellRef}
       docked={docked}
+      fill={fill}
       aria-label={ariaLabel}
       {...motionProps}
       className={cn(
@@ -142,13 +157,13 @@ function ActionBar({ open, priority = 0, status, className, children, 'aria-labe
       <div ref={docked ? undefined : setLayer} className={docked ? 'contents' : 'flex w-max'}>
         <AnimatePresence initial={false}>
           {showsStatus ? (
-            <ActionBarRow key='status' aria-hidden>
+            <ActionBarRow key='status' fill={fill} aria-hidden>
               <span className='flex h-control items-center gap-icon-gap px-(--action-bar-status-pad-x) font-medium whitespace-nowrap [&_svg]:size-icon [&_svg]:shrink-0'>
                 {status}
               </span>
             </ActionBarRow>
           ) : (
-            <ActionBarRow key='actions' className={className}>
+            <ActionBarRow key='actions' fill={fill} className={className}>
               {children}
             </ActionBarRow>
           )}
@@ -169,7 +184,7 @@ function ActionBar({ open, priority = 0, status, className, children, 'aria-labe
           {shown && toolbar('docked', true, { initial: false, exit: leave })}
         </AnimatePresence>
       </LazyMotion>,
-      dock,
+      dock.layer,
     );
   }
 

@@ -313,7 +313,8 @@
       "type": "registry:ui",
       "dependencies": [
         "@base-ui/react@1.8.0",
-        "@tabler/icons-react@3.49.0"
+        "@tabler/icons-react@3.49.0",
+        "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
         "@pavo/animate",
@@ -325,6 +326,10 @@
         "@pavo/utils"
       ],
       "files": [
+        {
+          "path": "src/components/ui/bottom-nav-morph.ts",
+          "type": "registry:ui"
+        },
         {
           "path": "src/components/ui/bottom-nav.tsx",
           "type": "registry:ui"

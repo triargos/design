@@ -10,7 +10,7 @@ import { useLocale } from '~/components/ui/locale';
 import { useFocusAfterCommit } from '~/hooks/use-focus-after-commit';
 import { OverlayOpenContext, useOverlayRoot, usePreservedContent } from '~/hooks/use-overlay';
 import { useReducedMotion } from '~/hooks/use-reduced-motion';
-import { animateTo, springEasing } from '~/lib/animate';
+import { animateTo, cascadeRows, findCascadeRows, springEasing } from '~/lib/animate';
 import { cn } from '~/lib/utils';
 
 /** `sensitive`: it holds input the user would lose, so `closeOverlays` leaves it open and `hasSensitiveOverlay` is true. */
@@ -115,10 +115,6 @@ function useDrawerStack(): DrawerStackValue {
   return stack;
 }
 
-/** The rows of a page that cascade: what the page holds, and the rows inside its groups. */
-const PAGE_ROWS =
-  ':scope > :not([data-slot=drawer-menu-group]):not([data-slot=drawer-option-group]), :scope > [data-slot=drawer-menu-group] > *, :scope > [data-slot=drawer-option-group] > *';
-
 // The morph, after Danny Williams's morphing menu (as `BottomNav`): the rows of the page that leaves blur out fast, the
 // next page's rows cascade in from the side they come from, and the drawer springs to the new height. On open the rows
 // rise into the drawer as it comes up. The height is a CSS transition and the rows end in inline styles, so a quick
@@ -181,8 +177,6 @@ function DrawerStack({ initial, className, children, ...props }: React.Component
     const from = previous.current;
     previous.current = current;
     const outgoing = from === null || from === current ? null : pageOf(from);
-    const rows = (page: HTMLElement) =>
-      [...page.querySelectorAll(PAGE_ROWS)].filter((row): row is HTMLElement => row instanceof HTMLElement);
     const running: Array<{ stop: () => void }> = [];
     const play = (...args: Parameters<typeof animateTo>) => running.push(animateTo(...args));
     const easing = springEasing();
@@ -195,29 +189,31 @@ function DrawerStack({ initial, className, children, ...props }: React.Component
     stack.style.height = `${height}px`;
 
     if (reduced) {
-      for (const row of rows(incoming)) Object.assign(row.style, { opacity: '', transform: '', filter: '' });
+      for (const row of findCascadeRows(incoming)) Object.assign(row.style, { opacity: '', transform: '', filter: '' });
       if (outgoing !== null) {
         play(incoming, { opacity: [0, 1] }, fade);
         play(outgoing, { opacity: [1, 0] }, fade);
       }
     } else if (outgoing === null) {
-      for (const [index, row] of rows(incoming).entries())
-        play(
-          row,
-          { opacity: [0, 1], transform: ['translateY(24px)', 'none'], filter: ['blur(4px)', 'blur(0px)'] },
-          { duration: rowsSpring.duration, easing, delay: 60 + index * rowsSpring.step },
-        );
+      const rise = cascadeRows(findCascadeRows(incoming), {
+        ...rowsSpring,
+        from: { transform: 'translateY(24px)', filter: 'blur(4px)' },
+        delay: 60,
+        easing,
+      });
+      running.push({ stop: rise.hold });
     } else {
       const side = direction.current;
-      for (const row of rows(outgoing))
+      for (const row of findCascadeRows(outgoing))
         play(row, { opacity: 0, transform: `translateX(${-16 * side}px)`, filter: 'blur(2px)' }, rowsLeave);
       play(outgoing, { opacity: 0 }, { ...rowsLeave, delay: rowsLeave.duration });
-      for (const [index, row] of rows(incoming).entries())
-        play(
-          row,
-          { opacity: [0, 1], transform: [`translateX(${24 * side}px)`, 'none'], filter: ['blur(4px)', 'blur(0px)'] },
-          { duration: rowsSpring.duration, easing, delay: 40 + index * rowsSpring.step },
-        );
+      const enter = cascadeRows(findCascadeRows(incoming), {
+        ...rowsSpring,
+        from: { transform: `translateX(${24 * side}px)`, filter: 'blur(4px)' },
+        delay: 40,
+        easing,
+      });
+      running.push({ stop: enter.hold });
     }
 
     // Content that changes size on the page (a list loading) springs the drawer too.
@@ -309,6 +305,7 @@ function DrawerMenuGroup({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       role='group'
       data-slot='drawer-menu-group'
+      data-row-group
       className={cn(
         'relative flex flex-col',
         '[[data-slot=drawer-menu-group]+&]:pt-(--drawer-page-pad) [[data-slot=drawer-menu-group]+&]:before:absolute [[data-slot=drawer-menu-group]+&]:before:inset-x-(--drawer-menu-item-pad-x) [[data-slot=drawer-menu-group]+&]:before:top-0 [[data-slot=drawer-menu-group]+&]:before:h-px [[data-slot=drawer-menu-group]+&]:before:bg-border-subtle',
@@ -400,7 +397,13 @@ function DrawerMenuValue({ className, ...props }: React.ComponentProps<'span'>) 
 /** A single choice on a `DrawerPage`: `DrawerOption`s, every one a tab stop. Name it with `aria-label`. */
 function DrawerOptionGroup({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div role='radiogroup' data-slot='drawer-option-group' className={cn('flex flex-col', className)} {...props} />
+    <div
+      role='radiogroup'
+      data-slot='drawer-option-group'
+      data-row-group
+      className={cn('flex flex-col', className)}
+      {...props}
+    />
   );
 }
 

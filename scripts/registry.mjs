@@ -31,9 +31,17 @@ const packageName = (specifier) =>
     .slice(0, specifier.startsWith('@') ? 2 : 1)
     .join('/');
 
+const components = sourceFiles('src/components/ui')
+  .filter((path) => extname(path) === '.tsx')
+  .map((path) => basename(path, '.tsx'))
+  .sort((a, b) => b.length - a.length);
+
+const componentItem = (name) =>
+  components.includes(name) ? name : (components.find((component) => name.startsWith(`${component}-`)) ?? name);
+
 /** The registry item a `~/…` import lives in. */
 const localItem = (specifier) => {
-  if (specifier.startsWith('~/components/ui/')) return basename(specifier);
+  if (specifier.startsWith('~/components/ui/')) return componentItem(basename(specifier));
   if (specifier.startsWith('~/hooks/')) return basename(specifier);
   if (specifier.startsWith('~/lib/theme/')) return 'theme';
   if (specifier.startsWith('~/lib/motion/')) return 'motion';
@@ -102,10 +110,17 @@ const items = [
     item(basename(path, extname(path)), 'registry:hook', [{ path, type: 'registry:hook' }]),
   ),
   // Every component paints with the theme's tokens.
-  ...sourceFiles('src/components/ui').map((path) =>
-    item(basename(path, extname(path)), 'registry:ui', [{ path, type: 'registry:ui' }], {
-      registryDependencies: ['theme'],
-    }),
+  ...Object.entries(
+    Object.groupBy(sourceFiles('src/components/ui'), (path) =>
+      extname(path) === '.ts' ? componentItem(basename(path, '.ts')) : basename(path, '.tsx'),
+    ),
+  ).map(([name, paths]) =>
+    item(
+      name,
+      'registry:ui',
+      paths.map((path) => ({ path, type: 'registry:ui' })),
+      { registryDependencies: ['theme'] },
+    ),
   ),
 ];
 
