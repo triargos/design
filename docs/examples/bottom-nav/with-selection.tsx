@@ -19,7 +19,7 @@ import {
   BottomNavProvider,
 } from '~/components/ui/bottom-nav';
 import { Button } from '~/components/ui/button';
-import { Card, CardContent } from '~/components/ui/card';
+import { CardContent } from '~/components/ui/card';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Item, ItemContent, ItemDescription, ItemList, ItemMedia, ItemTitle } from '~/components/ui/item';
 import { Separator } from '~/components/ui/separator';
@@ -65,26 +65,21 @@ export function BottomNavWithSelection() {
       <PhoneFrame>
         <div className='flex h-full flex-col gap-page overflow-y-auto px-5 pt-10 pb-24'>
           <h1 className='text-title text-balance'>Tasks</h1>
-          <Card>
-            <CardContent>
-              <ItemList aria-label='Tasks'>
-                {TASKS.map((task) => (
-                  <Item key={task.id} selected={selected.has(task.id)} render={<label />}>
-                    <ItemMedia>
-                      <Checkbox
-                        checked={selected.has(task.id)}
-                        onCheckedChange={(checked) => toggle(task.id, checked)}
-                      />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{task.title}</ItemTitle>
-                      <ItemDescription>{task.project}</ItemDescription>
-                    </ItemContent>
-                  </Item>
-                ))}
-              </ItemList>
-            </CardContent>
-          </Card>
+          <CardContent>
+            <ItemList aria-label='Tasks'>
+              {TASKS.map((task) => (
+                <Item key={task.id} selected={selected.has(task.id)} render={<label />}>
+                  <ItemMedia>
+                    <Checkbox checked={selected.has(task.id)} onCheckedChange={(checked) => toggle(task.id, checked)} />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle>{task.title}</ItemTitle>
+                    <ItemDescription>{task.project}</ItemDescription>
+                  </ItemContent>
+                </Item>
+              ))}
+            </ItemList>
+          </CardContent>
           <ActionBar open={selected.size > 0} aria-label='Selection'>
             <span className='ps-2.5 whitespace-nowrap text-muted-foreground tabular-nums'>
               {lastCount.current} selected

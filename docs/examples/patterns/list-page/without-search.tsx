@@ -2,7 +2,7 @@ import { IconDots, IconPlus } from '@tabler/icons-react';
 
 import { Avatar, AvatarFallback, getInitials } from '~/components/ui/avatar';
 import { Button } from '~/components/ui/button';
-import { Card, CardContent } from '~/components/ui/card';
+import { CardContent } from '~/components/ui/card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemList, ItemMedia, ItemTitle } from '~/components/ui/item';
 
 const MEMBERS = [
@@ -30,32 +30,30 @@ export function ListPageWithoutSearch() {
           Invite member
         </Button>
       </header>
-      <Card>
-        <CardContent>
-          <ItemList aria-label='Members'>
-            {MEMBERS.map((member) => (
-              <Item key={member.email}>
-                <ItemMedia>
-                  <Avatar size='2xl'>
-                    <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
-                  </Avatar>
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle>{member.name}</ItemTitle>
-                  <ItemDescription>
-                    {member.role} · {member.email}
-                  </ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <Button emphasis='ghost' size='icon-sm' aria-label={`Actions for ${member.name}`}>
-                    <IconDots />
-                  </Button>
-                </ItemActions>
-              </Item>
-            ))}
-          </ItemList>
-        </CardContent>
-      </Card>
+      <CardContent>
+        <ItemList aria-label='Members'>
+          {MEMBERS.map((member) => (
+            <Item key={member.email}>
+              <ItemMedia>
+                <Avatar size='2xl'>
+                  <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
+                </Avatar>
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{member.name}</ItemTitle>
+                <ItemDescription>
+                  {member.role} · {member.email}
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button emphasis='ghost' size='icon-sm' aria-label={`Actions for ${member.name}`}>
+                  <IconDots />
+                </Button>
+              </ItemActions>
+            </Item>
+          ))}
+        </ItemList>
+      </CardContent>
     </div>
   );
 }

@@ -4,9 +4,9 @@ import { CardDestructive } from '../examples/card/destructive';
 import { CardEmphasis } from '../examples/card/emphasis';
 import { CardEmpty } from '../examples/card/empty';
 import { CardNoHeader } from '../examples/card/no-header';
-import { CardPlain } from '../examples/card/plain';
 import { CardStacked } from '../examples/card/stacked';
 import { CardStretched } from '../examples/card/stretched';
+import { CardTitledAbove } from '../examples/card/titled-above';
 import { CardWithActions } from '../examples/card/with-actions';
 import { CardWithDescription } from '../examples/card/with-description';
 import { CardWithFooter } from '../examples/card/with-footer';
@@ -15,12 +15,12 @@ import { defineDocs } from '../kit/docs';
 
 export default defineDocs({
   title: 'Card',
-  description: 'The content block: a tinted shell with a title band, or a plain card titled above.',
+  description: 'The content block: a tinted shell with a title band, or titled above.',
   group: 'Components',
   Page: () => (
     <FoundationPage
       title='Card'
-      description='The content block. One markup, two looks: by default a tinted shell, the header a title band inside it and the content a panel below it; variant="plain" sets the header above the surface as the block’s title.'>
+      description='The content block: a tinted shell, the header a title band inside it and the content a panel below it. A CardHeader outside the Card is the title above it.'>
       <ExampleSection
         title='Default'
         description='A tinted shell around the content, the header a title band on the tint. Keep descriptions to one sentence; long copy makes the shell read as a gray block.'
@@ -40,15 +40,18 @@ export default defineDocs({
         title='Collapsible'
         description={
           <>
-            <Code>collapsible</Code> (a shell only): a toggle before the title folds the content and footer away, and
-            closed they unmount. <Code>open</Code> and <Code>onOpenChange</Code> control it. The <Code>CardTitle</Code>{' '}
-            names the toggle; a header without one (a name field) gives <Code>toggleLabel</Code>.
+            <Code>CollapsibleCard</Code>: a toggle before the title folds the content and footer away, and closed they
+            unmount. <Code>open</Code> and <Code>onOpenChange</Code> control it. The <Code>CardTitle</Code> names the
+            toggle; a header without one (a name field) gives <Code>toggleLabel</Code>.
           </>
         }
         bare>
         <CardCollapsible />
       </ExampleSection>
-      <ExampleSection title='No header' description='Content alone: without a header a shell draws no tint.' bare>
+      <ExampleSection
+        title='No header'
+        description='CardContent alone, without a Card: a surface of its own, no tint.'
+        bare>
         <CardNoHeader />
       </ExampleSection>
       <ExampleSection
@@ -62,16 +65,15 @@ export default defineDocs({
         <CardWithFooter />
       </ExampleSection>
       <ExampleSection
-        title='Plain'
+        title='Titled above'
         description={
           <>
-            <Code>variant='plain'</Code>, the exception: the header sits above the card, on the page, as a section
-            heading, on the text edge of what is inside it; the footer a muted band under a rule. A shell around a table
-            sets its header the same way, since the column row is its band.
+            A <Code>CardHeader</Code> outside the <Code>Card</Code>: a section heading above the shell, on its text
+            edge. A table card takes its title this way, since the column row is its band.
           </>
         }
         bare>
-        <CardPlain />
+        <CardTitledAbove />
       </ExampleSection>
       <ExampleSection title='Stacked' description='Peer cards sit one group step apart, in a stack or in columns.' bare>
         <CardStacked />

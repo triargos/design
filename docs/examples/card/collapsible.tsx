@@ -2,7 +2,7 @@ import { IconCopy, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { Button } from '~/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '~/components/ui/card';
+import { CardContent, CardFooter, CardHeader, CardTitle, CollapsibleCard } from '~/components/ui/card';
 import { Input } from '~/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item';
 import { SortableItemHandle, SortableItemList } from '~/components/ui/sortable';
@@ -13,25 +13,25 @@ const LISTS = [
 ] as const;
 
 /**
- * `collapsible`: a toggle before the title folds the content and footer away. The first card is controlled; the
+ * `CollapsibleCard`: a toggle before the title folds the content and footer away. The first card is controlled; the
  * second names its toggle with `toggleLabel`, as its header holds a name field, not a `CardTitle`.
  */
 export function CardCollapsible() {
   const [open, setOpen] = useState(true);
   return (
     <div className='flex w-full max-w-xl flex-col gap-section'>
-      <Card collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleCard open={open} onOpenChange={setOpen}>
         <CardHeader actions={<ListActions name={LISTS[0].name} />}>
           <CardTitle>{LISTS[0].name}</CardTitle>
         </CardHeader>
         <ListValues values={LISTS[0].values} />
-      </Card>
-      <Card collapsible toggleLabel={LISTS[1].name}>
+      </CollapsibleCard>
+      <CollapsibleCard toggleLabel={LISTS[1].name}>
         <CardHeader actions={<ListActions name={LISTS[1].name} />}>
           <Input emphasis='ghost' aria-label='Name' defaultValue={LISTS[1].name} />
         </CardHeader>
         <ListValues values={LISTS[1].values} />
-      </Card>
+      </CollapsibleCard>
     </div>
   );
 }

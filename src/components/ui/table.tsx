@@ -20,10 +20,10 @@ import { cn } from '~/lib/utils';
 
 // Markup for a TanStack Table (`useTable`, `table.FlexRender`) or a static table. Two variants:
 // - `default`: a plain table; rows separated by hairlines.
-// - `card`: the table is the content of a shell card, in place of `CardContent`. Header and footer rows sit on
-//   the tint; the body is a card of its own between them, as `CardContent` is there: its `--edge` all round,
-//   `rounded-inner` corners. Put it straight in the shell: `<Card><Table variant='card'>…</Table></Card>`;
-//   a `CardHeader` there sits above the shell.
+// - `card`: the panel of a `Card`, in place of `CardContent`. Header and footer rows sit on the tint; the body is a
+//   card of its own between them, as `CardContent` is there: its `--edge` all round, `rounded-inner` corners. Put it
+//   straight in the shell: `<Card><Table variant='card'>…</Table></Card>`; a title goes above the `Card`, a
+//   `CardHeader` outside it.
 // Beyond the markup:
 // - a sortable column: `TableHead sort onSort` (a button inside the header cell, `aria-sort` on the cell). Its arrow sits
 //   after the label, or before it in a right-aligned column (`text-right`, `text-end`), so the label stays on the
@@ -37,13 +37,6 @@ type TableVariant = 'default' | 'card';
 type TableSection = 'head' | 'body' | 'foot';
 
 const TableVariantContext = createContext<TableVariant>('default');
-
-/** A `card` table in its shell: `card-inset` inside the tint, as `CardContent` there; a `CardFooter` below takes the
- * bottom inset. */
-const cardContainer = [
-  'in-data-[variant=shell]:m-card-inset in-data-[variant=shell]:w-auto',
-  '[&:has(+[data-slot=card-footer])]:mb-0',
-];
 const TableSectionContext = createContext<TableSection>('body');
 /** Set inside a virtualized table: the header sticks, the head row is ARIA row 1. */
 const TableVirtualizedContext = createContext(false);
@@ -103,10 +96,7 @@ function Table<T>(props: TableProps<T>) {
   const { className, variant = 'default', virtualized: _, ...rest } = props;
   return (
     <TableVariantContext value={variant}>
-      <div
-        data-slot='table-container'
-        data-variant={variant}
-        className={cn('relative w-full overflow-x-auto', variant === 'card' && cardContainer)}>
+      <div data-slot='table-container' data-variant={variant} className='relative w-full overflow-x-auto'>
         <table
           data-slot='table'
           className={cn(
@@ -186,7 +176,6 @@ function VirtualizedTable<T>({
             ownScroll
               ? 'overflow-auto overscroll-contain outline-none focus-visible:ring-3 focus-visible:ring-ring/24 focus-visible:ring-inset'
               : 'overflow-x-clip',
-            variant === 'card' && cardContainer,
             className,
           )}
           {...props}>
@@ -335,15 +324,15 @@ function TableRow({ className, selected = false, ref, ...props }: ComponentProps
   );
 }
 
-// Card: the first and last cell line up with `CardHeader` text (`container` + the card's 1px edge in): head and foot cells
-// sit on the shell, so they add the 1px. A checkbox column shrinks to the box.
+// Card: the first and last cell line up with `CardHeader` text (`card-text`): head and foot cells sit on the shell, so
+// they pad it whole. A checkbox column shrinks to the box.
 const tableCellEdges = cva(
   'has-[[role=checkbox]]:w-px first:has-[[role=checkbox]]:pe-0 last:has-[[role=checkbox]]:ps-0',
   {
     variants: {
       variant: {
         default: 'px-item',
-        card: 'px-item first:ps-[calc(var(--spacing-container)+1px)] last:pe-[calc(var(--spacing-container)+1px)]',
+        card: 'px-item first:ps-card-text last:pe-card-text',
       },
     },
   },
@@ -421,7 +410,7 @@ function TableHead({
 // on it lands on the table). Each cell fills with `bg-card`; the outer cells carry the `--edge` as a border, and
 // `bg-clip-padding` keeps the fill inside it, so the edge sits on the tint, as `CardContent`'s does. Separators are
 // `border-subtle` (opaque, so the tint behind them does not show). The first and last cell pad `container` inside the edge, on the head and foot cells'
-// `container` + 1px. WebKit antialiases each cell's fill at fractional column
+// `card-text`. WebKit antialiases each cell's fill at fractional column
 // edges and the shell shows through as a seam; a 1px shadow in the fill color reaches under the next cell and closes it.
 // The fill is one variable, so hover and selection move fill and patch together.
 const tableCellVariants = cva('py-item align-middle', {

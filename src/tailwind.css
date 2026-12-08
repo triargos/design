@@ -240,6 +240,8 @@
   /* A button or chip seated in a field (`InputGroupButton`, a combobox chip, the file button): the field's height less
      `field-inset` above and below. Inline, so it follows a subtree's `--spacing-control`. */
   --spacing-field-seat: calc(var(--spacing-control) - 2 * var(--spacing-field-inset));
+  --spacing-card-text: calc(var(--spacing-container) + 1px);
+  --spacing-card-band: calc(var(--spacing-container) - (var(--spacing-control-sm) - 1.5rem) / 2);
 }
 
 /* The named radius, spacing, motion and type roles are registered in `cn` (`lib/utils.ts`); a new name goes there too,

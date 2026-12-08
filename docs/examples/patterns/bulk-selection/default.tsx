@@ -71,46 +71,48 @@ export function BulkSelectionDefault() {
 
   return (
     <div className='@container flex w-full max-w-2xl flex-col gap-section'>
-      <Card>
+      <section>
         <CardHeader>
           <CardTitle>Tasks</CardTitle>
         </CardHeader>
-        <Table variant='card'>
-          <TableHeader>
-            <TableRow>
-              <TableHead className='w-10'>
-                <Checkbox
-                  aria-label='Select all'
-                  checked={all}
-                  indeterminate={selected.size > 0 && !all}
-                  onCheckedChange={(checked) => setSelected(new Set(checked ? rows.map((row) => row.id) : []))}
-                />
-              </TableHead>
-              <TableHead>Task</TableHead>
-              <TableHead>Project</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.id} selected={selected.has(row.id)}>
-                <TableCell>
+        <Card>
+          <Table variant='card'>
+            <TableHeader>
+              <TableRow>
+                <TableHead className='w-10'>
                   <Checkbox
-                    aria-label={`Select ${row.title}`}
-                    checked={selected.has(row.id)}
-                    onCheckedChange={(checked) => toggle(row.id, checked)}
+                    aria-label='Select all'
+                    checked={all}
+                    indeterminate={selected.size > 0 && !all}
+                    onCheckedChange={(checked) => setSelected(new Set(checked ? rows.map((row) => row.id) : []))}
                   />
-                </TableCell>
-                <TableCell className='font-medium'>{row.title}</TableCell>
-                <TableCell>{row.project}</TableCell>
-                <TableCell>
-                  <Badge intent={row.status.intent}>{row.status.label}</Badge>
-                </TableCell>
+                </TableHead>
+                <TableHead>Task</TableHead>
+                <TableHead>Project</TableHead>
+                <TableHead>Status</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.id} selected={selected.has(row.id)}>
+                  <TableCell>
+                    <Checkbox
+                      aria-label={`Select ${row.title}`}
+                      checked={selected.has(row.id)}
+                      onCheckedChange={(checked) => toggle(row.id, checked)}
+                    />
+                  </TableCell>
+                  <TableCell className='font-medium'>{row.title}</TableCell>
+                  <TableCell>{row.project}</TableCell>
+                  <TableCell>
+                    <Badge intent={row.status.intent}>{row.status.label}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      </section>
       <ActionBar
         open={selected.size > 0}
         status={

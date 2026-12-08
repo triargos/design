@@ -28,7 +28,7 @@ import {
   BottomNavProvider,
 } from '~/components/ui/bottom-nav';
 import { Button } from '~/components/ui/button';
-import { Card, CardContent } from '~/components/ui/card';
+import { CardContent } from '~/components/ui/card';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Field, FieldGroup, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
@@ -128,25 +128,23 @@ export function BottomNavStackedBars() {
                 <Switch id='stacked-bars-pill' checked={pill} onCheckedChange={setPill} />
               </Field>
             </FieldGroup>
-            <Card>
-              <CardContent>
-                <ItemList aria-label='Tasks'>
-                  {TASKS.map((task) => (
-                    <Item key={task.id} selected={selected.has(task.id)} render={<label />}>
-                      <ItemMedia>
-                        <Checkbox
-                          checked={selected.has(task.id)}
-                          onCheckedChange={(checked) => toggle(task.id, checked)}
-                        />
-                      </ItemMedia>
-                      <ItemContent>
-                        <ItemTitle>{task.title}</ItemTitle>
-                      </ItemContent>
-                    </Item>
-                  ))}
-                </ItemList>
-              </CardContent>
-            </Card>
+            <CardContent>
+              <ItemList aria-label='Tasks'>
+                {TASKS.map((task) => (
+                  <Item key={task.id} selected={selected.has(task.id)} render={<label />}>
+                    <ItemMedia>
+                      <Checkbox
+                        checked={selected.has(task.id)}
+                        onCheckedChange={(checked) => toggle(task.id, checked)}
+                      />
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{task.title}</ItemTitle>
+                    </ItemContent>
+                  </Item>
+                ))}
+              </ItemList>
+            </CardContent>
           </div>
           <ActionBar open={selected.size > 0} aria-label='Selection'>
             <span className='ps-2.5 whitespace-nowrap text-muted-foreground tabular-nums'>
