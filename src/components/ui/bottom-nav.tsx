@@ -8,7 +8,7 @@ import { useLocale } from '~/components/ui/locale';
 import { useLinkRender } from '~/components/ui/link';
 import { useFocusAfterCommit } from '~/hooks/use-focus-after-commit';
 import { useReducedMotion } from '~/hooks/use-reduced-motion';
-import { animateTo, springEasing } from '~/lib/animate';
+import { animateTo, cascadeRows, findCascadeRows, springEasing } from '~/lib/animate';
 import { cn } from '~/lib/utils';
 
 type BottomNavContextValue = {
@@ -151,10 +151,6 @@ function pageOf(panel: HTMLElement, page: string) {
   return panel.querySelector<HTMLElement>(`:scope > [data-page="${CSS.escape(page)}"]`);
 }
 
-function rowsOf(parent: Element | null) {
-  return [...(parent?.children ?? [])].filter((el): el is HTMLElement => el instanceof HTMLElement);
-}
-
 /** Back a page from `path`; focus returns to the row that opened the page left. */
 function backFrom({
   path,
@@ -230,8 +226,20 @@ const returnTransition = { duration: 180, delay: 50, easing: 'ease-out' } as con
  * cascades in the same way.
  */
 const cascade = {
-  panel: { y: 24, blur: 2, delay: 90, step: 15, duration: 260, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)' },
-  dock: { y: 8, blur: 2, delay: 0, step: 15, duration: 250, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  panel: {
+    from: { transform: 'translateY(24px)', filter: 'blur(2px)' },
+    delay: 90,
+    step: 15,
+    duration: 260,
+    easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
+  },
+  dock: {
+    from: { transform: 'translateY(8px)', filter: 'blur(2px)' },
+    delay: 0,
+    step: 15,
+    duration: 250,
+    easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  },
 } as const;
 /**
  * Between the panel's pages (a `BottomNavMoreGroup` opened, Back), as a `DrawerStack`: the rows that leave blur out
@@ -239,14 +247,14 @@ const cascade = {
  * (`useFitShell`'s `resizing`). Deeper comes from the right.
  */
 const pageLeave = { x: 16, blur: 2, duration: 120, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' } as const;
-const pageEnter = {
-  x: 24,
-  blur: 4,
-  delay: 40,
-  step: 20,
-  duration: 300,
-  easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-} as const;
+const pageEnter = (side: 1 | -1) =>
+  ({
+    from: { transform: `translateX(${24 * side}px)`, filter: 'blur(4px)' },
+    delay: 40,
+    step: 20,
+    duration: 300,
+    easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  }) as const;
 /** The tabs coming back from the dock: at once, as the shell springs. */
 const dockReturnTransition = { duration: 200, easing: 'ease-out' } as const;
 
@@ -430,18 +438,7 @@ function BottomNavList({
       const row = shown.querySelector(
         '[data-slot=action-bar]:not([data-exiting]) [data-slot=action-bar-content]:not([data-exiting])',
       );
-      const items = rowsOf(kind === 'panel' ? activePage(shown) : row);
-      const { y, blur, delay, step, duration, easing } = cascade[kind];
-      for (const [index, item] of items.entries()) {
-        const rise = item.animate(
-          [
-            { opacity: 0, transform: `translateY(${y}px)`, filter: `blur(${blur}px)` },
-            { opacity: 1, transform: 'none', filter: 'none' },
-          ],
-          { duration, delay: delay + index * step, easing, fill: 'backwards' },
-        );
-        running.push({ stop: () => rise.cancel() });
-      }
+      track(cascadeRows(findCascadeRows(kind === 'panel' ? activePage(shown) : row), cascade[kind]));
     };
 
     if (from.view === view && view === 'panel' && from.page !== panelPage) {
@@ -456,7 +453,7 @@ function BottomNavList({
         Object.assign(outgoing.style, { display: 'flex', position: 'absolute', inset: '0 0 auto 0' });
         outgoing.inert = true;
         const { x, blur, duration, easing } = pageLeave;
-        const out = rowsOf(outgoing).map((row) =>
+        const out = findCascadeRows(outgoing).map((row) =>
           row.animate(
             [
               { opacity: 1, transform: 'none', filter: 'none' },
@@ -478,17 +475,7 @@ function BottomNavList({
           },
         });
       }
-      const { x, blur, delay, step, duration, easing } = pageEnter;
-      for (const [index, row] of rowsOf(incoming).entries()) {
-        const enter = row.animate(
-          [
-            { opacity: 0, transform: `translateX(${x * side}px)`, filter: `blur(${blur}px)` },
-            { opacity: 1, transform: 'none', filter: 'none' },
-          ],
-          { duration, delay: delay + index * step, easing, fill: 'backwards' },
-        );
-        running.push({ stop: () => enter.cancel() });
-      }
+      track(cascadeRows(findCascadeRows(incoming), pageEnter(side)));
       return cleanup;
     }
     if (from.view === view && view === 'dock' && from.bar !== dockedBar) {
