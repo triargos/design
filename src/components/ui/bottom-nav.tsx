@@ -1,6 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { IconArrowLeft, IconChevronRight, IconDots } from '@tabler/icons-react';
+import { cva } from 'class-variance-authority';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -132,6 +133,8 @@ type BarContextValue = {
 };
 
 const BarContext = React.createContext<BarContextValue | null>(null);
+
+const ListContext = React.createContext({ labels: false, fill: false });
 
 function useBar(part: string) {
   const bar = React.use(BarContext);
@@ -388,8 +391,6 @@ function BottomNavList({
         data-slot='bottom-nav-list'
         aria-label={ariaLabel}
         inert={view !== 'tabs'}
-        data-labels={labels || undefined}
-        data-fill={fill || undefined}
         data-optimistic={optimisticCurrent !== null || undefined}
         className={cn(
           'group/bottom-nav relative flex w-max shrink-0 origin-bottom items-center gap-related p-popup-inset [--outer-inset:var(--spacing-popup-inset)]',
@@ -400,8 +401,10 @@ function BottomNavList({
           className,
         )}
         {...props}>
-        <CurrentIndicator />
-        {children}
+        <ListContext value={{ labels, fill }}>
+          <CurrentIndicator />
+          {children}
+        </ListContext>
       </nav>
       <div
         ref={setPanel}
@@ -428,6 +431,7 @@ function BottomNavList({
  * as the tabs indicator does; jumps on mount.
  */
 function CurrentIndicator() {
+  const { labels } = React.use(ListContext);
   const ref = React.useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = React.useState(false);
   const [animate, setAnimate] = React.useState(false);
@@ -473,7 +477,7 @@ function CurrentIndicator() {
       className={cn(
         'pointer-events-none absolute top-popup-inset left-0 h-(--current-height,var(--spacing-control-lg)) w-(--current-width,var(--spacing-control-lg)) translate-x-(--current-left) rounded-inner bg-foreground/10 transition-[translate,width] duration-move ease-move motion-reduce:transition-none',
         // No text rides it, so it may overshoot.
-        'group-data-labels/bottom-nav:bg-foreground/12 group-data-labels/bottom-nav:duration-indicator group-data-labels/bottom-nav:ease-spring-bounce',
+        labels && 'bg-foreground/12 duration-indicator ease-spring-bounce',
         !animate && 'transition-none',
         !visible && 'invisible',
       )}
@@ -487,19 +491,33 @@ function CurrentIndicator() {
  * and of the main action. The label is a `<span>` after the icon, read by screen readers only. A count is a
  * `Badge size='sm' shape='pill'` after the label, pinned to the icon's top-right corner, at least as wide as it is high.
  */
-const bottomNavItemClassName = cn(
-  'hit-area relative flex size-control-lg shrink-0 items-center justify-center rounded-inner text-muted-foreground outline-hidden select-none',
-  'transition-[color,scale] duration-feedback hover:text-foreground active:scale-[0.92] focus-visible:ring-3 focus-visible:ring-ring/24 motion-reduce:active:scale-100',
-  '[&>svg]:pointer-events-none [&>svg]:size-icon-lg [&>svg]:shrink-0 [&>span:not([data-slot=badge])]:sr-only',
-  '[&>[data-slot=badge]]:absolute [&>[data-slot=badge]]:top-0.5 [&>[data-slot=badge]]:left-[calc(50%+4px)] [&>[data-slot=badge]]:min-w-(--badge-height-sm) [&>[data-slot=badge]]:tabular-nums',
-  'group-data-fill/bottom-nav:grow',
-  // `labels`: the label under the icon, the tab shrinking to fit; the badge on the icon's corner, ringed in the bar.
-  'group-data-labels/bottom-nav:h-(--bottom-nav-tab-height) group-data-labels/bottom-nav:w-(--bottom-nav-tab-width) group-data-labels/bottom-nav:min-w-0 group-data-labels/bottom-nav:shrink group-data-labels/bottom-nav:flex-col group-data-labels/bottom-nav:gap-[calc(var(--spacing-tight)/2)]',
-  'group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:not-sr-only group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:max-w-full group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:truncate group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:px-tight group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:text-caption group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:font-medium',
-  'group-data-labels/bottom-nav:[&>[data-slot=badge]]:top-1 group-data-labels/bottom-nav:[&>[data-slot=badge]]:left-[calc(50%+6px)] group-data-labels/bottom-nav:[&>[data-slot=badge]]:ring-2 group-data-labels/bottom-nav:[&>[data-slot=badge]]:ring-popover',
-  // While a tapped tab waits for its page, it alone looks current.
-  'group-not-data-optimistic/bottom-nav:aria-[current=page]:text-foreground group-not-data-optimistic/bottom-nav:data-current:text-foreground data-optimistic-current:text-foreground',
-  'disabled:pointer-events-none disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground',
+const bottomNavItemVariants = cva(
+  [
+    'hit-area relative flex items-center justify-center rounded-inner text-muted-foreground outline-hidden select-none',
+    'transition-[color,scale] duration-feedback hover:text-foreground active:scale-[0.92] focus-visible:ring-3 focus-visible:ring-ring/24 motion-reduce:active:scale-100',
+    '[&>svg]:pointer-events-none [&>svg]:size-icon-lg [&>svg]:shrink-0',
+    '[&>[data-slot=badge]]:absolute [&>[data-slot=badge]]:min-w-(--badge-height-sm) [&>[data-slot=badge]]:tabular-nums',
+    // While a tapped tab waits for its page, it alone looks current.
+    'group-not-data-optimistic/bottom-nav:aria-[current=page]:text-foreground group-not-data-optimistic/bottom-nav:data-current:text-foreground data-optimistic-current:text-foreground',
+    'disabled:pointer-events-none disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground',
+  ],
+  {
+    variants: {
+      labels: {
+        false: [
+          'size-control-lg shrink-0 [&>span:not([data-slot=badge])]:sr-only',
+          '[&>[data-slot=badge]]:top-0.5 [&>[data-slot=badge]]:left-[calc(50%+4px)]',
+        ],
+        // The label under the icon, the tab shrinking to fit; the badge on the icon's corner, ringed in the bar.
+        true: [
+          'h-(--bottom-nav-tab-height) w-(--bottom-nav-tab-width) min-w-0 shrink flex-col gap-[calc(var(--spacing-tight)/2)]',
+          '[&>span:not([data-slot=badge])]:max-w-full [&>span:not([data-slot=badge])]:truncate [&>span:not([data-slot=badge])]:px-tight [&>span:not([data-slot=badge])]:text-caption [&>span:not([data-slot=badge])]:font-medium',
+          '[&>[data-slot=badge]]:top-1 [&>[data-slot=badge]]:left-[calc(50%+6px)] [&>[data-slot=badge]]:ring-2 [&>[data-slot=badge]]:ring-popover',
+        ],
+      },
+      fill: { false: '', true: 'grow' },
+    },
+  },
 );
 
 /**
@@ -514,6 +532,7 @@ function BottomNavLink({
   ...props
 }: useRender.ComponentProps<'a'> & { current?: boolean }) {
   const { isOptimisticCurrent, onTap } = useOptimisticCurrent('BottomNavLink', React.useId());
+  const list = React.use(ListContext);
   const linkRender = useLinkRender(render);
   return useRender({
     defaultTagName: 'a',
@@ -523,7 +542,7 @@ function BottomNavLink({
       {
         'aria-current': current ? 'page' : undefined,
         ...(isOptimisticCurrent && { 'data-optimistic-current': '' }),
-        className: cn(bottomNavItemClassName, className),
+        className: cn(bottomNavItemVariants(list), className),
         onClick: onTap,
       },
       props,
@@ -542,12 +561,13 @@ function BottomNavButton({
   current,
   ...props
 }: useRender.ComponentProps<'button'> & { current?: boolean }) {
+  const list = React.use(ListContext);
   return useRender({
     defaultTagName: 'button',
     render,
     // A button can't be `aria-current='page'`; the state renders `data-current` for the same look.
     state: { slot: 'bottom-nav-button', current: current ?? false },
-    props: mergeProps<'button'>({ type: 'button', className: cn(bottomNavItemClassName, className) }, props),
+    props: mergeProps<'button'>({ type: 'button', className: cn(bottomNavItemVariants(list), className) }, props),
   });
 }
 
