@@ -17,7 +17,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<'ol'>) {
     <ol
       data-slot='breadcrumb-list'
       className={cn(
-        'flex flex-wrap items-center gap-control-gap text-body wrap-break-word text-muted-foreground',
+        'flex flex-wrap items-center gap-icon-gap text-body wrap-break-word text-muted-foreground',
         className,
       )}
       {...props}
@@ -26,13 +26,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<'ol'>) {
 }
 
 function BreadcrumbItem({ className, ...props }: React.ComponentProps<'li'>) {
-  return (
-    <li
-      data-slot='breadcrumb-item'
-      className={cn('inline-flex items-center gap-control-gap-sm', className)}
-      {...props}
-    />
-  );
+  return <li data-slot='breadcrumb-item' className={cn('inline-flex items-center gap-tight', className)} {...props} />;
 }
 
 function BreadcrumbLink({ className, render, ...props }: useRender.ComponentProps<'a'>) {

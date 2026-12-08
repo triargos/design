@@ -260,7 +260,7 @@ const COMPONENT_SOURCES = import.meta.glob<string>('../../src/components/ui/*.ts
   eager: true,
 });
 
-/** Tailwind utilities that take a spacing token (`px-control-pad`, `-mt-tight`, `min-h-control`). */
+/** Tailwind utilities that take a spacing token (`px-item`, `-mt-tight`, `min-h-control`). */
 const SPACING_UTILITIES =
   'p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y|h|w|size|min-h|min-w|max-h|max-w|inset|inset-x|inset-y|top|right|bottom|left|start|end|translate-x|translate-y|basis|scroll-m|scroll-p';
 

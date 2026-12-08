@@ -223,7 +223,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
  */
 const sidebarMenuButtonVariants = cva(
   [
-    'flex items-center gap-related overflow-hidden px-control-pad-sm text-body outline-hidden focus-visible:ring-3 focus-visible:ring-ring/24 [&>span:last-child]:truncate [&>svg]:size-icon [&>svg]:shrink-0',
+    'flex items-center gap-related overflow-hidden px-item text-body outline-hidden focus-visible:ring-3 focus-visible:ring-ring/24 [&>span:last-child]:truncate [&>svg]:size-icon [&>svg]:shrink-0',
     'hover:bg-highlight hover:text-sidebar-accent-foreground active:bg-foreground/10 active:text-sidebar-accent-foreground',
     'disabled:pointer-events-none disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground',
     // The current row is a raised chip, as `emphasis='raised'` paints one.
@@ -281,7 +281,7 @@ function SidebarMenuSub({ className, ...props }: React.ComponentProps<'ul'>) {
       data-slot='sidebar-menu-sub'
       className={cn(
         // The tree line runs under the parent row's icon; each row starts 8px (the elbow) past it.
-        'flex min-w-0 flex-col gap-related py-(--sidebar-sub-pad-y) pl-[calc(var(--spacing-control-pad-sm)+var(--spacing-icon)/2+8px)] group-data-[collapsible=icon]:hidden',
+        'flex min-w-0 flex-col gap-related py-(--sidebar-sub-pad-y) pl-[calc(var(--spacing-item)+var(--spacing-icon)/2+8px)] group-data-[collapsible=icon]:hidden',
         className,
       )}
       {...props}

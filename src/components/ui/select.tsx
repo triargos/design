@@ -188,7 +188,7 @@ function SelectTrigger({ className, children, ...props }: SelectPrimitive.Trigge
       aria-invalid={(custom ? custom.invalid && !custom.chosen : undefined) || undefined}
       className={cn(
         inputSurfaceVariants({ scope: 'self' }),
-        "flex h-control w-full items-center justify-between gap-related px-[calc(var(--spacing-item)-1px)] py-1 text-control whitespace-nowrap max-md:text-[1rem] data-placeholder:text-faint-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "flex h-control w-full items-center justify-between gap-related px-[calc(var(--spacing-item)-1px)] py-tight text-control whitespace-nowrap max-md:text-[1rem] data-placeholder:text-faint-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon [&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
       )}
       {...props}>
@@ -306,14 +306,14 @@ function SelectCustomInput({
       ref={presence.ref}
       data-slot='select-custom-reveal'
       data-leaving={presence.leaving || undefined}
-      // -mx-1/-mb-1 + px-1/pb-1: room for the focus ring inside the clip.
+      // Pulled out and padded back `tight`: room for the focus ring inside the clip.
       className={cn(
-        '-mx-1 -mb-1 grid grid-rows-[1fr] overflow-hidden transition-[grid-template-rows,opacity] duration-fold-sm ease-spring',
+        '-mx-tight -mb-tight grid grid-rows-[1fr] overflow-hidden transition-[grid-template-rows,opacity] duration-fold-sm ease-spring',
         'data-leaving:opacity-0 motion-safe:data-leaving:grid-rows-[0fr] motion-reduce:ease-enter',
         presence.entering && 'starting:opacity-0 motion-safe:starting:grid-rows-[0fr]',
       )}>
       {/* min-h-0: a grid item refuses to shrink below its content as the row folds to 0fr. */}
-      <div className='min-h-0 overflow-hidden px-1 pb-1'>
+      <div className='min-h-0 overflow-hidden px-tight pb-tight'>
         <div className={cn('relative pt-related pl-[calc(var(--spacing-item)+1rem)]', className)}>
           <span
             aria-hidden

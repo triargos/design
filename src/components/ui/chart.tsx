@@ -133,7 +133,7 @@ function ChartLegendContent({
       {payload
         .filter((item) => item.type !== 'none')
         .map((item, index) => (
-          <div key={index} className='flex items-center gap-control-gap'>
+          <div key={index} className='flex items-center gap-icon-gap'>
             <div className='size-2 shrink-0 rounded-full' style={{ backgroundColor: item.color }} />
             {
               seriesConfig(config, item, `${typeof item.dataKey === 'function' ? 'value' : (item.dataKey ?? 'value')}`)

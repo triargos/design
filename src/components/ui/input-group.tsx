@@ -30,7 +30,7 @@ function InputGroup({ className, onPointerDown, onClick, ...props }: React.Compo
         // A textarea or a block addon makes it multi-line: the area radius.
         'has-[>textarea]:[--field-radius:var(--radius-area)] has-[>[data-align=block-end]]:[--field-radius:var(--radius-area)] has-[>[data-align=block-start]]:[--field-radius:var(--radius-area)]',
         'in-data-[slot=combobox-content]:focus-within:bg-transparent in-data-[slot=combobox-content]:focus-within:ring-1 in-data-[slot=combobox-content]:focus-within:ring-border/50',
-        'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:*:data-[slot=input-group-input]:pt-item has-[>[data-align=block-start]]:*:data-[slot=input-group-input]:pb-item has-[>[data-align=inline-end]]:*:data-[slot=input-group-input]:pr-control-gap has-[>[data-align=inline-start]]:*:data-[slot=input-group-input]:pl-control-gap',
+        'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:*:data-[slot=input-group-input]:pt-item has-[>[data-align=block-start]]:*:data-[slot=input-group-input]:pb-item has-[>[data-align=inline-end]]:*:data-[slot=input-group-input]:pr-icon-gap has-[>[data-align=inline-start]]:*:data-[slot=input-group-input]:pl-icon-gap',
         'group/input-group relative flex w-full min-w-0 items-center has-[>textarea]:h-auto',
         className,
       )}
@@ -97,7 +97,7 @@ function InputGroupAddon({
 // `action` is the field's own submit (test email, invite) and defaults to `type='submit'`. Icons are ghost and muted,
 // the field's own toggles (show password, clear, the calendar); an open popup leaves one unfilled, since the group
 // shows the open state.
-const SEATED_TEXT = 'h-field-seat gap-control-gap-sm px-(--field-chip-pad-x)';
+const SEATED_TEXT = 'h-field-seat gap-tight px-(--field-chip-pad-x)';
 const inputGroupButtonVariants = cva(
   'flex items-center rounded-inner text-control shadow-none [--outer-inset:var(--spacing-field-inset)]',
   {

@@ -36,7 +36,7 @@ function ShortcutTooltip({ label, shortcut, side, align, thenLabel, className, c
         side={side}
         align={align}
         // 2px more than a tooltip's padding: room beside the keys.
-        className={cn('flex items-center gap-control-gap px-[calc(var(--tooltip-pad-x)+2px)]', className)}>
+        className={cn('flex items-center gap-icon-gap px-[calc(var(--tooltip-pad-x)+2px)]', className)}>
         {label}
         <KbdGroup aria-hidden>
           {shortcut.map((step, index) => (

@@ -185,7 +185,7 @@ function FieldSeparator({ children, className, ...props }: React.ComponentProps<
     <div
       data-slot='field-separator'
       data-content={!!children}
-      className={cn('relative -my-2 h-5 text-body', className)}
+      className={cn('relative -my-related h-5 text-body', className)}
       {...props}>
       <Separator className='absolute inset-0 top-1/2' />
       {children && (
@@ -226,7 +226,7 @@ function FieldError({
         (messages.length === 1 ? (
           messages[0]
         ) : (
-          <ul className='ml-4 flex list-disc flex-col gap-tight'>
+          <ul className='ml-section flex list-disc flex-col gap-tight'>
             {messages.map((message) => (
               <li key={message}>{message}</li>
             ))}

@@ -11,7 +11,7 @@ const arbitrarySpacing = new RegExp(`^${SPACING_UTILITIES}-\\[\\d[\\w.%]*\\]$`);
 const arbitraryRadius = /^rounded(?:-[a-z]{1,2})?-\[\d[\w.%]*\]$/;
 const PADDING_UTILITIES = '-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y)';
 const rawSpacing = new RegExp(
-  `^${PADDING_UTILITIES}-(?:(?!0$)\\d[\\d.]*|\\[(?![^\\]]*var\\()[^\\]]*\\d[^\\]]*\\]|\\(--space-[\\w-]+\\))$`,
+  `^${PADDING_UTILITIES}-(?:(?!0$)\\d[\\d.]*|\\[(?![^\\]]*var\\()[^\\]]*\\d[^\\]]*\\]|\\[[^\\]]*--space-[^\\]]*\\]|\\(--space-[\\w-]+\\))$`,
 );
 const contextVariant = /(?:^|:)(?:in-data-\[|in-\[|\[\[data-slot=)/;
 const spacingTarget = new RegExp(`^(?:${PADDING_UTILITIES}-.+|\\[--(?:spacing|list-row|outer-inset)[\\w-]*:.+\\])$`);

@@ -46,17 +46,17 @@ const buttonShape = cva(
         ],
       },
       // Heights `control-xs` / `control-sm` / `control` / `control-lg`; the default is a field's height. The radius follows
-      // the height (`rounded-control*`). Padding: `control-pad` (`control-pad-sm` at `sm`, `control-pad-xs` at `xs`), 2px
+      // the height (`rounded-control*`). Padding: 16 (12 at `sm`, 8 at `xs`), 2px
       // less on the icon side (an icon reads lighter than text). On touch, `hit-area` grows the target to 44px. Focus:
       // the fields' soft 24% ring.
       size: {
         default:
-          'h-control gap-control-gap rounded-control px-control-pad has-data-[icon=inline-end]:pr-[calc(var(--spacing-control-pad)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--spacing-control-pad)-2px)]',
-        xs: "h-control-xs gap-control-gap-sm rounded-control-sm px-control-pad-xs text-caption has-data-[icon=inline-end]:pr-[calc(var(--spacing-control-pad-xs)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--spacing-control-pad-xs)-2px)] [&_svg:not([class*='size-'])]:size-icon-xs",
+          'h-control gap-icon-gap rounded-control px-4 has-data-[icon=inline-end]:pr-[calc(var(--space-4)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-4)-2px)]',
+        xs: "h-control-xs gap-tight rounded-control-sm px-2 text-caption has-data-[icon=inline-end]:pr-[calc(var(--space-2)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-2)-2px)] [&_svg:not([class*='size-'])]:size-icon-xs",
         // `sm` is shorter and tighter, not quieter: the label stays `control` (14px) and the icon `icon`, as at the default
         // size; only `xs` drops to caption.
-        sm: 'h-control-sm gap-control-gap rounded-control px-control-pad-sm has-data-[icon=inline-end]:pr-[calc(var(--spacing-control-pad-sm)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--spacing-control-pad-sm)-2px)]',
-        lg: 'h-control-lg gap-control-gap rounded-control-lg px-control-pad has-data-[icon=inline-end]:pr-[calc(var(--spacing-control-pad)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--spacing-control-pad)-2px)]',
+        sm: 'h-control-sm gap-icon-gap rounded-control px-3 has-data-[icon=inline-end]:pr-[calc(var(--space-3)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-3)-2px)]',
+        lg: 'h-control-lg gap-icon-gap rounded-control-lg px-4 has-data-[icon=inline-end]:pr-[calc(var(--space-4)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-4)-2px)]',
         // Icon-only sizes match the text sizes, so a row of both lines up.
         'icon-sm': 'size-control-sm rounded-control',
         icon: 'size-control rounded-control',

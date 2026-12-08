@@ -208,7 +208,7 @@ function IntegerInput({
       <div
         data-slot='integer-input'
         role='group'
-        className={cn('flex w-full min-w-0 items-center gap-control-gap', className)}>
+        className={cn('flex w-full min-w-0 items-center gap-icon-gap', className)}>
         {/* At a limit the stepper stays pressable, its icon dimmed, so a press there can shake the number. */}
         <Button
           size='icon'
@@ -231,9 +231,9 @@ function IntegerInput({
           }}
           className={cn(
             inputSurfaceVariants({ scope: 'group' }),
-            'flex h-control min-w-0 flex-1 cursor-text items-center justify-center gap-control-gap px-item text-control max-md:text-[1rem]',
+            'flex h-control min-w-0 flex-1 cursor-text items-center justify-center gap-icon-gap px-item text-control max-md:text-[1rem]',
           )}>
-          <span ref={shakeRef} className='flex h-full items-center gap-control-gap'>
+          <span ref={shakeRef} className='flex h-full items-center gap-icon-gap'>
             {/* As wide as its digits, so number and unit center together as one line of text. Clipped top and bottom at
               the field's edge, where the rolling digits come and go. */}
             <m.span

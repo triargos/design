@@ -185,7 +185,7 @@ function ColorPicker({
       aria-labelledby={labelledBy}
       aria-label={labelledBy ? undefined : label}
       className={cn(
-        'flex flex-wrap gap-related pointer-coarse:gap-3',
+        'flex flex-wrap gap-related pointer-coarse:gap-[calc(var(--spacing-related)+var(--spacing-tight))]',
         custom === 'inline' && 'grid grid-cols-6 justify-between gap-y-(--color-picker-row-gap)',
       )}>
       {presets.map((swatch) => (

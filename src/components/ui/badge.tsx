@@ -13,7 +13,7 @@ import { cn } from '~/lib/utils';
  * `intent`: any CSS color or `var(--category-N)`; every emphasis paints from it.
  */
 const badgeShape = cva(
-  'inline-flex shrink-0 items-center justify-center gap-control-gap-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
+  'inline-flex shrink-0 items-center justify-center gap-tight font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
   {
     variants: {
       size: {

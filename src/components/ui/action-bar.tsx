@@ -143,7 +143,7 @@ function ActionBar({ open, priority = 0, status, className, children, 'aria-labe
         <AnimatePresence initial={false}>
           {showsStatus ? (
             <ActionBarRow key='status' aria-hidden>
-              <span className='flex h-control items-center gap-control-gap px-(--action-bar-status-pad-x) font-medium whitespace-nowrap [&_svg]:size-icon [&_svg]:shrink-0'>
+              <span className='flex h-control items-center gap-icon-gap px-(--action-bar-status-pad-x) font-medium whitespace-nowrap [&_svg]:size-icon [&_svg]:shrink-0'>
                 {status}
               </span>
             </ActionBarRow>

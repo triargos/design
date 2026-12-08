@@ -292,7 +292,7 @@ function BottomNav({ className, ...props }: React.ComponentProps<'div'>) {
         className={cn(
           // One cell: the bar centered, the action at the end, both on the bottom edge so the bar grows upward.
           // `@container`: a docked bar answers its container queries from the nav's width, not the page's.
-          '@container pointer-events-none fixed inset-x-0 bottom-0 z-30 grid items-end px-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] md:hidden',
+          '@container pointer-events-none fixed inset-x-0 bottom-0 z-30 grid items-end px-section pb-[max(var(--spacing-section),env(safe-area-inset-bottom))] md:hidden',
           className,
         )}
         {...props}
@@ -702,7 +702,7 @@ const bottomNavItemClassName = cn(
   '[&>[data-slot=badge]]:absolute [&>[data-slot=badge]]:top-0.5 [&>[data-slot=badge]]:left-[calc(50%+4px)] [&>[data-slot=badge]]:min-w-(--badge-height-sm) [&>[data-slot=badge]]:tabular-nums',
   'group-data-fill/bottom-nav:grow',
   // `labels`: the label under the icon, the tab shrinking to fit; the badge on the icon's corner, ringed in the bar.
-  'group-data-labels/bottom-nav:h-(--bottom-nav-tab-height) group-data-labels/bottom-nav:w-(--bottom-nav-tab-width) group-data-labels/bottom-nav:min-w-0 group-data-labels/bottom-nav:shrink group-data-labels/bottom-nav:flex-col group-data-labels/bottom-nav:gap-0.5',
+  'group-data-labels/bottom-nav:h-(--bottom-nav-tab-height) group-data-labels/bottom-nav:w-(--bottom-nav-tab-width) group-data-labels/bottom-nav:min-w-0 group-data-labels/bottom-nav:shrink group-data-labels/bottom-nav:flex-col group-data-labels/bottom-nav:gap-[calc(var(--spacing-tight)/2)]',
   'group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:not-sr-only group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:max-w-full group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:truncate group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:px-tight group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:text-caption group-data-labels/bottom-nav:[&>span:not([data-slot=badge])]:font-medium',
   'group-data-labels/bottom-nav:[&>[data-slot=badge]]:top-1 group-data-labels/bottom-nav:[&>[data-slot=badge]]:left-[calc(50%+6px)] group-data-labels/bottom-nav:[&>[data-slot=badge]]:ring-2 group-data-labels/bottom-nav:[&>[data-slot=badge]]:ring-popover',
   // While a tapped tab waits for its page, it alone looks current.

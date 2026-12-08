@@ -392,7 +392,7 @@ function TableHead({
           type='button'
           onClick={onSort}
           className={cn(
-            'group/sort relative -mx-(--table-sort-pad-x) inline-flex items-center gap-control-gap-sm rounded-control-sm in-[.text-right,.text-end]:flex-row-reverse px-(--table-sort-pad-x) py-(--table-sort-pad-y) font-medium transition-colors duration-feedback outline-none hit-area hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/24',
+            'group/sort relative -mx-(--table-sort-pad-x) inline-flex items-center gap-tight rounded-control-sm in-[.text-right,.text-end]:flex-row-reverse px-(--table-sort-pad-x) py-(--table-sort-pad-y) font-medium transition-colors duration-feedback outline-none hit-area hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/24',
             sort !== undefined && sort !== 'none' && 'text-foreground',
           )}>
           {children}
