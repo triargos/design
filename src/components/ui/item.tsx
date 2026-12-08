@@ -23,13 +23,23 @@ const ItemPlacementContext = React.createContext<ItemPlacement>('standalone');
 type ItemListColumns = {
   /** The rows carry an `ItemMedia`: a column at the start, as wide as it. */
   readonly media?: boolean;
-  /** The track size of each column of the content, start to end (`minmax(12rem, 1fr)`). */
-  readonly content: ReadonlyArray<string>;
+  /** The columns of the content, start to end. */
+  readonly content: ReadonlyArray<ItemListContentColumn>;
   /** The rows carry an `ItemActions`: a column at the end, as wide as it. */
   readonly actions?: boolean;
 };
 
-const ItemColumnsContext = React.createContext(false);
+type ItemListContentColumn = {
+  /** Its track size (`minmax(12rem, 1fr)`). */
+  readonly track: string;
+  /** It holds fields: its name in the `ItemListHeader` starts on their text. */
+  readonly fields?: boolean;
+};
+
+const ItemColumnsContext = React.createContext<ItemListColumns | null>(null);
+
+/** The column an `ItemListColumn` names, given by the `ItemListHeader` from its place. */
+const ItemListContentColumnContext = React.createContext<ItemListContentColumn | undefined>(undefined);
 
 /** The list's `ItemListHeader` element, for a list that measures its rows against it (`SortableItemList`). */
 const ItemListHeaderRefContext = React.createContext<React.Ref<HTMLDivElement> | undefined>(undefined);
@@ -40,7 +50,9 @@ const ItemListHeaderRefContext = React.createContext<React.Ref<HTMLDivElement> |
  */
 const itemListColumnsStyle = ({ media = false, content, actions = false }: ItemListColumns) =>
   ({
-    '--item-list-columns': [media && 'auto', ...content, actions && 'auto'].filter(Boolean).join(' '),
+    '--item-list-columns': [media && 'auto', ...content.map((column) => column.track), actions && 'auto']
+      .filter(Boolean)
+      .join(' '),
     '--item-list-columns-stacked': [media && 'auto', 'minmax(0,1fr)', actions && 'auto'].filter(Boolean).join(' '),
     '--item-list-content-start': media ? 2 : 1,
   }) as React.CSSProperties;
@@ -70,7 +82,7 @@ function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> 
         className={cn(
           'relative after:absolute after:inset-x-item after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-fold motion-reduce:after:transition-none',
           last && 'after:opacity-0',
-          columns && 'col-span-full grid grid-cols-subgrid',
+          columns !== null && 'col-span-full grid grid-cols-subgrid',
           className,
         )}
         {...props}
@@ -82,12 +94,14 @@ function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> 
 /** The list's own element; `aria-label` and `aria-labelledby` name the list inside it. */
 type ItemListElementProps = Omit<React.ComponentProps<'div'>, 'children' | 'role'>;
 
-type ItemListColumnsProps = {
-  /** Columns every row shares, as a table's; with them a `header` names the columns. */
-  readonly columns?: ItemListColumns;
-  /** An `ItemListHeader` above the rows; it needs `columns`. */
-  readonly header?: React.ReactNode;
-};
+type ItemListColumnsProps =
+  | {
+      /** Columns every row shares, as a table's; with them a `header` names the columns. */
+      readonly columns: ItemListColumns;
+      /** An `ItemListHeader` above the rows. */
+      readonly header?: React.ReactNode;
+    }
+  | { readonly columns?: undefined; readonly header?: undefined };
 
 type ItemListProps<T> = ItemListElementProps &
   (
@@ -172,7 +186,7 @@ function ItemListFrame({
       data-edge=''
       className={cn('data-folding:overflow-clip', columns && '@container', className)}
       {...props}>
-      <ItemColumnsContext value={columns !== undefined}>
+      <ItemColumnsContext value={columns ?? null}>
         <div
           ref={rowsRef}
           role='list'
@@ -193,7 +207,8 @@ function ItemListFrame({
  * or actions: the list's columns size them from the rows. Hidden from assistive tech, as each field in the rows carries
  * its own name (`aria-label`); a narrow list stacks the names as its rows stack their fields.
  */
-function ItemListHeader({ className, ...props }: React.ComponentProps<'div'>) {
+function ItemListHeader({ className, children, ...props }: React.ComponentProps<'div'>) {
+  const columns = React.use(ItemColumnsContext);
   return (
     <div
       ref={React.use(ItemListHeaderRefContext)}
@@ -206,17 +221,21 @@ function ItemListHeader({ className, ...props }: React.ComponentProps<'div'>) {
         '*:first:col-start-(--item-list-content-start) @max-md:*:col-start-(--item-list-content-start)',
         className,
       )}
-      {...props}
-    />
+      {...props}>
+      {React.Children.map(children, (child, index) => (
+        <ItemListContentColumnContext value={columns?.content[index]}>{child}</ItemListContentColumnContext>
+      ))}
+    </div>
   );
 }
 
-/** A column's name in an `ItemListHeader`. `field`: the column holds fields, so the name starts on their text. */
-function ItemListColumn({ className, field = false, ...props }: React.ComponentProps<'span'> & { field?: boolean }) {
+/** A column's name in an `ItemListHeader`, in the order of the list's `content` columns. */
+function ItemListColumn({ className, ...props }: React.ComponentProps<'span'>) {
+  const column = React.use(ItemListContentColumnContext);
   return (
     <span
       data-slot='item-list-column'
-      className={cn('min-w-0 truncate text-caption text-muted-foreground', field && 'ps-item', className)}
+      className={cn('min-w-0 truncate text-caption text-muted-foreground', column?.fields && 'ps-item', className)}
       {...props}
     />
   );
@@ -451,13 +470,13 @@ function Item({
     state: { slot: 'item', selected },
     props: mergeProps<'div'>(
       {
-        className: cn(itemVariants({ placement, columns }), className),
+        className: cn(itemVariants({ placement, columns: columns !== null }), className),
       },
       props,
     ),
   });
   // A list inside the row (a menu, a popover) lays out its own items.
-  return <ItemColumnsContext value={false}>{item}</ItemColumnsContext>;
+  return <ItemColumnsContext value={null}>{item}</ItemColumnsContext>;
 }
 
 // Beside a title and description: `default` media up to 17px (an icon, a checkbox, a dot) stays on the title's line,
@@ -591,7 +610,7 @@ function ItemFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return <div data-slot='item-footer' className={cn(itemLineClassName, className)} {...props} />;
 }
 
-export type { ItemListColumns };
+export type { ItemListColumns, ItemListColumnsProps, ItemListContentColumn };
 
 export {
   Item,

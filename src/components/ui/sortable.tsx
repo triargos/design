@@ -20,7 +20,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { IconGripVertical } from '@tabler/icons-react';
 import { type ComponentProps, createContext, type ReactNode, type RefObject, use, useId, useRef } from 'react';
 
-import { ItemListFrame, ItemListRow } from '~/components/ui/item';
+import { ItemListFrame, ItemListRow, type ItemListColumnsProps } from '~/components/ui/item';
 import { useLocale } from '~/components/ui/locale';
 import { cn } from '~/lib/utils';
 
@@ -43,14 +43,15 @@ const restrictToRows =
     return { ...transform, y };
   };
 
-type SortableItemListProps<T> = Omit<ComponentProps<typeof ItemListFrame>, 'children'> & {
-  readonly items: ReadonlyArray<T>;
-  readonly itemKey: (item: T) => string;
-  /** The items in their new order, after a row is dropped in a new place. */
-  readonly onReorder: (items: T[]) => void;
-  /** A row: one `Item`, its handle a `SortableItemHandle`. */
-  readonly children: (item: T, index: number) => ReactNode;
-};
+type SortableItemListProps<T> = Omit<ComponentProps<typeof ItemListFrame>, 'children' | 'columns' | 'header'> &
+  ItemListColumnsProps & {
+    readonly items: ReadonlyArray<T>;
+    readonly itemKey: (item: T) => string;
+    /** The items in their new order, after a row is dropped in a new place. */
+    readonly onReorder: (items: T[]) => void;
+    /** A row: one `Item`, its handle a `SortableItemHandle`. */
+    readonly children: (item: T, index: number) => ReactNode;
+  };
 
 /**
  * An `ItemList` a person puts in order: each row moves by its `SortableItemHandle`, up and down within the list, so the

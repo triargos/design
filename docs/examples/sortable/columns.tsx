@@ -31,11 +31,18 @@ export function SortableColumns() {
           itemKey={(value) => value.id}
           onReorder={setValues}
           aria-label='Options'
-          columns={{ media: true, content: ['minmax(12rem, 1fr)', 'minmax(8rem, 10rem)'], actions: true }}
+          columns={{
+            media: true,
+            content: [
+              { track: 'minmax(12rem, 1fr)', fields: true },
+              { track: 'minmax(8rem, 10rem)', fields: true },
+            ],
+            actions: true,
+          }}
           header={
             <ItemListHeader>
-              <ItemListColumn field>Label</ItemListColumn>
-              <ItemListColumn field>Key</ItemListColumn>
+              <ItemListColumn>Label</ItemListColumn>
+              <ItemListColumn>Key</ItemListColumn>
             </ItemListHeader>
           }>
           {(value, index) => (
