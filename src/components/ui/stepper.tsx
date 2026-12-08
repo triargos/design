@@ -1,4 +1,5 @@
 import { IconCheck } from '@tabler/icons-react';
+import { cva } from 'class-variance-authority';
 import * as React from 'react';
 
 import { Spinner } from '~/components/ui/spinner';
@@ -6,32 +7,74 @@ import { Spinner } from '~/components/ui/spinner';
 import { cn } from '~/lib/utils';
 
 type StepState = 'active' | 'completed' | 'inactive';
+type StepperOrientation = 'horizontal' | 'vertical';
 
 interface StepperContextValue {
   /** The active step; steps before it are done. */
   readonly value: number;
   readonly isLoading: boolean;
+  readonly orientation: StepperOrientation;
 }
 
-const StepperContext = React.createContext<StepperContextValue>({ value: 0, isLoading: false });
+const StepperContext = React.createContext<StepperContextValue>({
+  value: 0,
+  isLoading: false,
+  orientation: 'horizontal',
+});
+
+const stepperVariants = cva('flex', {
+  variants: {
+    orientation: {
+      horizontal: 'w-full flex-row items-center',
+      vertical: 'flex-col',
+    },
+  },
+});
+
+const stepperItemVariants = cva('group/step flex gap-related', {
+  variants: {
+    orientation: {
+      horizontal: 'items-center not-last:flex-1',
+      vertical: 'items-stretch',
+    },
+  },
+});
+
+const stepperContentVariants = cva('flex min-w-0 flex-col gap-tight', {
+  variants: {
+    orientation: {
+      horizontal: '',
+      vertical: 'flex-1 group-not-last/step:pb-section',
+    },
+  },
+});
+
+const stepperSeparatorVariants = cva(
+  'shrink-0 rounded-full bg-border transition-colors duration-feedback group-last/step:hidden group-data-[state=completed]/step:bg-primary-solid',
+  {
+    variants: {
+      orientation: {
+        horizontal: 'mx-related h-px flex-1',
+        vertical: 'my-1 w-px flex-1',
+      },
+    },
+  },
+);
 
 interface StepperProps extends React.ComponentProps<'div'> {
   /** The active step, 1-based; past the last step every step is done. */
   value: number;
   /** The active step is working: its indicator spins. */
   isLoading?: boolean;
-  orientation?: 'horizontal' | 'vertical';
+  orientation?: StepperOrientation;
 }
 
 function Stepper({ value, isLoading = false, orientation = 'horizontal', className, ...props }: StepperProps) {
   return (
-    <StepperContext value={{ value, isLoading }}>
+    <StepperContext value={{ value, isLoading, orientation }}>
       <div
         role='list'
-        className={cn(
-          'group/stepper flex data-[orientation=horizontal]:w-full data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center data-[orientation=vertical]:flex-col',
-          className,
-        )}
+        className={cn(stepperVariants({ orientation }), className)}
         data-orientation={orientation}
         data-slot='stepper'
         {...props}
@@ -50,7 +93,7 @@ interface StepperItemProps extends React.ComponentProps<'div'> {
  * fill it. Vertical: the indicator column on the left, the children beside it.
  */
 function StepperItem({ step, className, children, ...props }: StepperItemProps) {
-  const { value, isLoading: stepperLoading } = React.use(StepperContext);
+  const { value, isLoading: stepperLoading, orientation } = React.use(StepperContext);
   const state: StepState = step < value ? 'completed' : step === value ? 'active' : 'inactive';
   const isLoading = stepperLoading && state === 'active';
 
@@ -58,23 +101,23 @@ function StepperItem({ step, className, children, ...props }: StepperItemProps) 
     <div
       role='listitem'
       aria-current={state === 'active' ? 'step' : undefined}
-      className={cn(
-        'group/step relative flex',
-        'group-data-[orientation=horizontal]/stepper:items-center group-data-[orientation=horizontal]/stepper:gap-related group-data-[orientation=horizontal]/stepper:not-last:flex-1',
-        'group-data-[orientation=vertical]/stepper:items-start group-data-[orientation=vertical]/stepper:gap-related group-data-[orientation=vertical]/stepper:not-last:pb-section',
-        className,
-      )}
+      className={cn(stepperItemVariants({ orientation }), className)}
       data-slot='stepper-item'
       data-state={state}
       data-loading={isLoading || undefined}
       {...props}>
-      <StepperIndicator step={step} loading={isLoading} />
-      <div
-        data-slot='stepper-content'
-        className='flex min-w-0 flex-col gap-tight group-data-[orientation=vertical]/stepper:flex-1'>
+      {orientation === 'vertical' ? (
+        <div className='flex flex-col items-center'>
+          <StepperIndicator step={step} loading={isLoading} />
+          <StepperSeparator orientation={orientation} />
+        </div>
+      ) : (
+        <StepperIndicator step={step} loading={isLoading} />
+      )}
+      <div data-slot='stepper-content' className={stepperContentVariants({ orientation })}>
         {children}
       </div>
-      <StepperSeparator />
+      {orientation === 'horizontal' && <StepperSeparator orientation={orientation} />}
     </div>
   );
 }
@@ -108,19 +151,8 @@ function StepperIndicator({ step, loading }: { step: number; loading: boolean })
 }
 
 /** Connects the step to the next one; brand once the step is done. Hidden on the last step. */
-function StepperSeparator() {
-  return (
-    <div
-      aria-hidden='true'
-      className={cn(
-        'shrink-0 rounded-full bg-border transition-colors duration-feedback group-last/step:hidden group-data-[state=completed]/step:bg-primary-solid',
-        'group-data-[orientation=horizontal]/stepper:mx-related group-data-[orientation=horizontal]/stepper:h-px group-data-[orientation=horizontal]/stepper:flex-1',
-        // From 4px below the indicator to 4px above the next one (the item's `pb-section` minus 4px), under its centre.
-        'group-data-[orientation=vertical]/stepper:absolute group-data-[orientation=vertical]/stepper:top-[calc(var(--stepper-indicator-size)+4px)] group-data-[orientation=vertical]/stepper:bottom-1 group-data-[orientation=vertical]/stepper:left-[calc(var(--stepper-indicator-size)/2)] group-data-[orientation=vertical]/stepper:w-px group-data-[orientation=vertical]/stepper:-translate-x-1/2',
-      )}
-      data-slot='stepper-separator'
-    />
-  );
+function StepperSeparator({ orientation }: { orientation: StepperOrientation }) {
+  return <div aria-hidden='true' className={stepperSeparatorVariants({ orientation })} data-slot='stepper-separator' />;
 }
 
 function StepperTitle({ className, ...props }: React.ComponentProps<'h3'>) {
