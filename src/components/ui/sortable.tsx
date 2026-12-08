@@ -3,11 +3,12 @@ import {
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
+  type Modifier,
   PointerSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import {
   arrayMove,
   SortableContext,
@@ -17,7 +18,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { IconGripVertical } from '@tabler/icons-react';
-import { type ComponentProps, createContext, type ReactNode, use, useId } from 'react';
+import { type ComponentProps, createContext, type ReactNode, type RefObject, use, useId, useRef } from 'react';
 
 import { ItemListFrame, ItemListRow } from '~/components/ui/item';
 import { useLocale } from '~/components/ui/locale';
@@ -28,7 +29,20 @@ const SortableItemHandleContext = createContext<Pick<
   'attributes' | 'listeners'
 > | null>(null);
 
-const SORTABLE_MODIFIERS = [restrictToVerticalAxis, restrictToParentElement];
+/**
+ * Keeps the moving row within the rows: from under the list's `ItemListHeader` (or its top) to its end. The header
+ * sits in the rows' grid, so the rows' parent alone would let a row ride up over it.
+ */
+const restrictToRows =
+  (list: RefObject<HTMLDivElement | null>): Modifier =>
+  ({ transform, draggingNodeRect, containerNodeRect }) => {
+    if (!draggingNodeRect || !containerNodeRect) return transform;
+    const header = list.current?.querySelector('[data-slot=item-list-header]');
+    const top = header?.getBoundingClientRect().bottom ?? containerNodeRect.top;
+    const bottom = containerNodeRect.top + containerNodeRect.height;
+    const y = Math.min(Math.max(transform.y, top - draggingNodeRect.top), bottom - draggingNodeRect.bottom);
+    return { ...transform, y };
+  };
 
 type SortableItemListProps<T> = Omit<ComponentProps<typeof ItemListFrame>, 'children'> & {
   readonly items: ReadonlyArray<T>;
@@ -46,6 +60,7 @@ type SortableItemListProps<T> = Omit<ComponentProps<typeof ItemListFrame>, 'chil
  */
 function SortableItemList<T>({ items, itemKey, onReorder, children, ...props }: SortableItemListProps<T>) {
   const id = useId();
+  const listRef = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -61,10 +76,10 @@ function SortableItemList<T>({ items, itemKey, onReorder, children, ...props }: 
       id={id}
       sensors={sensors}
       collisionDetection={closestCenter}
-      modifiers={SORTABLE_MODIFIERS}
+      modifiers={[restrictToVerticalAxis, restrictToRows(listRef)]}
       onDragEnd={reorderOnDrop}>
       <SortableContext items={keys} strategy={verticalListSortingStrategy}>
-        <ItemListFrame {...props}>
+        <ItemListFrame ref={listRef} {...props}>
           {items.map((item, index) => (
             <SortableItemListRow key={itemKey(item)} id={itemKey(item)} last={index === items.length - 1}>
               {children(item, index)}

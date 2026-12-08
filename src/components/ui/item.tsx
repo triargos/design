@@ -15,11 +15,45 @@ type ItemPlacement = 'standalone' | 'list';
 const ItemPlacementContext = React.createContext<ItemPlacement>('standalone');
 
 /**
+ * Columns every row of a list shares with its `ItemListHeader`, as a table's cells share its columns: the media, the
+ * content's columns, the actions. The list is a grid and each row a subgrid of it, so a column is as wide in every row,
+ * and the header names a column without holding the media or actions that size the others.
+ */
+type ItemListColumns = {
+  /** The rows carry an `ItemMedia`: a column at the start, as wide as it. */
+  readonly media?: boolean;
+  /** The track size of each column of the content, start to end (`minmax(12rem, 1fr)`). */
+  readonly content: ReadonlyArray<string>;
+  /** The rows carry an `ItemActions`: a column at the end, as wide as it. */
+  readonly actions?: boolean;
+};
+
+const ItemColumnsContext = React.createContext(false);
+
+/**
+ * The grid of a list with `columns`. In a narrow list (below `@md` of its own width) the content's columns stack in one,
+ * the media and actions beside the first line, in every row and the header at once.
+ */
+const itemListColumnsStyle = ({ media = false, content, actions = false }: ItemListColumns) =>
+  ({
+    '--item-list-columns': [media && 'auto', ...content, actions && 'auto'].filter(Boolean).join(' '),
+    '--item-list-columns-stacked': [media && 'auto', 'minmax(0,1fr)', actions && 'auto'].filter(Boolean).join(' '),
+    '--item-list-content-start': media ? 2 : 1,
+  }) as React.CSSProperties;
+
+const itemListColumnsClassName =
+  'grid grid-cols-(--item-list-columns) gap-x-3 @max-md:grid-cols-(--item-list-columns-stacked)';
+
+// A row, the header and an item in a list with columns span the list's columns and take them over.
+const itemSubgridClassName = 'col-span-full grid grid-cols-subgrid';
+
+/**
  * A row of an `ItemList`: a list item around one `Item`, which pads itself `item` on every side. The hairline sits
  * between rows, inset `item`, on the text edge. In a card the row runs to the card's edge, which clips a hover or
  * selected fill to its corners.
  */
 function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> & { last: boolean }) {
+  const columns = React.use(ItemColumnsContext);
   return (
     <ItemPlacementContext value='list'>
       <div
@@ -28,6 +62,7 @@ function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> 
         className={cn(
           'relative after:absolute after:inset-x-item after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-fold motion-reduce:after:transition-none',
           last && 'after:opacity-0',
+          columns && itemSubgridClassName,
           className,
         )}
         {...props}
@@ -39,13 +74,20 @@ function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> 
 /** The list's own element; `aria-label` and `aria-labelledby` name the list inside it. */
 type ItemListElementProps = Omit<React.ComponentProps<'div'>, 'children' | 'role'>;
 
+type ItemListColumnsProps = {
+  /** Columns every row shares, as a table's; with them a `header` names the columns. */
+  readonly columns?: ItemListColumns;
+  /** An `ItemListHeader` above the rows; it needs `columns`. */
+  readonly header?: React.ReactNode;
+};
+
 type ItemListProps<T> = ItemListElementProps &
   (
-    | {
+    | ({
         readonly virtualized?: false;
         /** The `Item`s. */
         readonly children?: React.ReactNode;
-      }
+      } & ItemListColumnsProps)
     | {
         /**
          * Only the rows in view render, measured as they mount. The list scrolls itself: give it a height (`h-80`, or
@@ -84,7 +126,10 @@ function ItemList<T>(props: ItemListProps<T>) {
   return <StaticItemList {...rest} />;
 }
 
-function StaticItemList({ children, ...props }: ItemListElementProps & { children?: React.ReactNode }) {
+function StaticItemList({
+  children,
+  ...props
+}: ItemListElementProps & ItemListColumnsProps & { children?: React.ReactNode }) {
   const rows = React.Children.toArray(children);
   return (
     <ItemListFrame {...props}>
@@ -104,17 +149,65 @@ function StaticItemList({ children, ...props }: ItemListElementProps & { childre
 function ItemListFrame({
   className,
   children,
+  columns,
+  header,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   ...props
-}: ItemListElementProps & { children?: React.ReactNode }) {
+}: ItemListElementProps & ItemListColumnsProps & { children?: React.ReactNode }) {
   const rowsRef = useListFold();
   return (
-    <div data-slot='item-list' data-edge='' className={cn('data-folding:overflow-clip', className)} {...props}>
-      <div ref={rowsRef} role='list' aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>
-        {children}
-      </div>
+    <div
+      data-slot='item-list'
+      data-edge=''
+      className={cn('data-folding:overflow-clip', columns && '@container', className)}
+      {...props}>
+      <ItemColumnsContext value={columns !== undefined}>
+        <div
+          ref={rowsRef}
+          role='list'
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          className={cn(columns && itemListColumnsClassName)}
+          style={columns && itemListColumnsStyle(columns)}>
+          {columns && header}
+          {children}
+        </div>
+      </ItemColumnsContext>
     </div>
+  );
+}
+
+/**
+ * The names of a list's `columns`, above its rows: `ItemListColumn`s, one per column of the content. It holds no media
+ * or actions: the list's columns size them from the rows. Hidden from assistive tech, as each field in the rows carries
+ * its own name (`aria-label`); a narrow list stacks the names as its rows stack their fields.
+ */
+function ItemListHeader({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot='item-list-header'
+      aria-hidden
+      className={cn(
+        itemSubgridClassName,
+        // A line across the list, as under a table's header: the rows' hairlines are lighter and inset.
+        'relative gap-y-related px-item pt-item pb-related after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border',
+        '*:first:col-start-(--item-list-content-start) @max-md:*:col-start-(--item-list-content-start)',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** A column's name in an `ItemListHeader`. `field`: the column holds fields, so the name starts on their text. */
+function ItemListColumn({ className, field = false, ...props }: React.ComponentProps<'span'> & { field?: boolean }) {
+  return (
+    <span
+      data-slot='item-list-column'
+      className={cn('min-w-0 truncate text-caption text-muted-foreground', field && 'ps-item', className)}
+      {...props}
+    />
   );
 }
 
@@ -316,6 +409,18 @@ const itemVariants = cva(
         standalone: 'rounded-block border border-transparent focus-visible:border-ring',
         list: 'focus-visible:ring-inset',
       },
+      // In a list with `columns` the media and actions take the first line of their columns, and each child of the
+      // content a column of its own (stacked, the content's column, one line each).
+      columns: {
+        false: '',
+        true: [
+          itemSubgridClassName,
+          'gap-y-related',
+          '*:data-[slot=item-media]:col-start-1 *:data-[slot=item-media]:row-start-1',
+          '*:data-[slot=item-actions]:col-end-[-1] *:data-[slot=item-actions]:row-start-1',
+          '*:data-[slot=item-content]:contents @max-md:*:data-[slot=item-content]:*:col-start-(--item-list-content-start)',
+        ],
+      },
     },
   },
 );
@@ -327,17 +432,20 @@ function Item({
   ...props
 }: useRender.ComponentProps<'div'> & { selected?: boolean }) {
   const placement = React.use(ItemPlacementContext);
-  return useRender({
+  const columns = React.use(ItemColumnsContext);
+  const item = useRender({
     defaultTagName: 'div',
     render,
     state: { slot: 'item', selected },
     props: mergeProps<'div'>(
       {
-        className: cn(itemVariants({ placement }), className),
+        className: cn(itemVariants({ placement, columns }), className),
       },
       props,
     ),
   });
+  // A list inside the row (a menu, a popover) lays out its own items.
+  return <ItemColumnsContext value={false}>{item}</ItemColumnsContext>;
 }
 
 // Beside a title and description: `default` media up to 17px (an icon, a checkbox, a dot) stays on the title's line,
@@ -470,10 +578,14 @@ function ItemFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return <div data-slot='item-footer' className={cn(itemLineClassName, className)} {...props} />;
 }
 
+export type { ItemListColumns };
+
 export {
   Item,
   ItemList,
+  ItemListColumn,
   ItemListFrame,
+  ItemListHeader,
   ItemListRow,
   ItemListSkeleton,
   ItemMedia,
