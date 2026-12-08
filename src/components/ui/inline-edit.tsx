@@ -29,7 +29,7 @@ type InlineEditProps = Omit<ComponentProps<'div'>, 'children'> & {
   readonly value: string;
   /** Enter or leaving the field, with the trimmed text, only when it is not empty and differs from `value`. */
   readonly onValueCommit: (value: string) => void;
-  /** Names the field; the button reads it before the value. */
+  /** Names the field, and describes the button at rest. */
   readonly 'aria-label': string;
   readonly placeholder?: string;
   /** After the value at rest (a pencil), muted at `icon-sm`; gone while editing. */
@@ -87,59 +87,64 @@ function InlineEdit({
     }
   };
 
-  const Root = kind === 'title' ? 'h2' : 'div';
+  // As a title the heading holds the value alone: the field's name is the button's description, outside it.
+  const Value = kind === 'title' ? 'h2' : 'div';
   return (
-    <Root
+    <div
       data-slot='inline-edit'
       // As a title it is zero wide to the header, which wraps its actions by the title's width: a field is ~20
       // characters wide whatever it holds, and the actions would jump a line on every click. It fills what they leave.
       className={cn(kind === 'title' ? 'w-0 min-w-full' : 'min-w-0', className)}
       {...props}>
-      {draft === null ? (
-        <Button
-          ref={buttonRef}
-          type='button'
-          intent='neutral'
-          emphasis='ghost'
-          size='sm'
-          aria-labelledby={`${labelId} ${titleId}`}
-          onClick={() => setDraft(value)}
-          // The button's 1px border and `item - 1px` padding put the text where a field's is.
-          className={cn('max-w-full ps-[calc(var(--spacing-item)-1px)]', inlineEditVariants({ seat: kind }))}>
-          <span id={labelId} className='sr-only'>
-            {label}
-          </span>
-          <span id={titleId} className='truncate'>
-            {value}
-          </span>
-          {icon !== undefined && (
-            <span aria-hidden data-icon='inline-end' className='flex text-muted-foreground [&>svg]:size-icon-sm!'>
-              {icon}
+      <span id={labelId} className='sr-only'>
+        {label}
+      </span>
+      <Value>
+        {draft === null ? (
+          <Button
+            ref={buttonRef}
+            type='button'
+            intent='neutral'
+            emphasis='ghost'
+            size='sm'
+            aria-labelledby={titleId}
+            aria-describedby={labelId}
+            onClick={() => setDraft(value)}
+            // The button's 1px border and `item - 1px` padding put the text where a field's is.
+            className={cn('max-w-full ps-[calc(var(--spacing-item)-1px)]', inlineEditVariants({ seat: kind }))}>
+            <span id={titleId} className='truncate'>
+              {value}
             </span>
-          )}
-        </Button>
-      ) : (
-        <input
-          id={titleId}
-          autoFocus
-          aria-label={label}
-          placeholder={placeholder}
-          autoComplete='off'
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onFocus={(event) => {
-            const end = event.currentTarget.value.length;
-            event.currentTarget.setSelectionRange(end, end);
-          }}
-          onBlur={(event) => finish(event.currentTarget.value)}
-          onKeyDown={handleKeyDown}
-          className={cn(
-            'h-control-sm w-full min-w-0 bg-transparent ps-item outline-none',
-            inlineEditVariants({ seat: kind }),
-          )}
-        />
-      )}
-    </Root>
+            {icon !== undefined && (
+              <span aria-hidden data-icon='inline-end' className='flex text-muted-foreground [&>svg]:size-icon-sm!'>
+                {icon}
+              </span>
+            )}
+          </Button>
+        ) : (
+          <input
+            id={titleId}
+            autoFocus
+            aria-label={label}
+            placeholder={placeholder}
+            autoComplete='off'
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onFocus={(event) => {
+              const end = event.currentTarget.value.length;
+              event.currentTarget.setSelectionRange(end, end);
+            }}
+            onBlur={(event) => finish(event.currentTarget.value)}
+            onKeyDown={handleKeyDown}
+            className={cn(
+              // Focused as a field is, its 1px border and `item - 1px` padding keeping the text in place.
+              'h-control-sm w-full min-w-0 rounded-control border border-ring bg-transparent ps-[calc(var(--spacing-item)-1px)] ring-3 ring-ring/24 outline-none',
+              inlineEditVariants({ seat: kind }),
+            )}
+          />
+        )}
+      </Value>
+    </div>
   );
 }
 
