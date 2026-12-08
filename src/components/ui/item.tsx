@@ -3,6 +3,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { IconChevronRight } from '@tabler/icons-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
+import { InputSeatContext } from '~/components/ui/input';
 import { Skeleton } from '~/components/ui/skeleton';
 
 import { useReducedMotion } from '~/hooks/use-reduced-motion';
@@ -30,6 +31,9 @@ type ItemListColumns = {
 
 const ItemColumnsContext = React.createContext(false);
 
+/** The list's `ItemListHeader` element, for a list that measures its rows against it (`SortableItemList`). */
+const ItemListHeaderRefContext = React.createContext<React.Ref<HTMLDivElement> | undefined>(undefined);
+
 /**
  * The grid of a list with `columns`. In a narrow list (below `@md` of its own width) the content's columns stack in one,
  * the media and actions beside the first line, in every row and the header at once.
@@ -41,11 +45,15 @@ const itemListColumnsStyle = ({ media = false, content, actions = false }: ItemL
     '--item-list-content-start': media ? 2 : 1,
   }) as React.CSSProperties;
 
-const itemListColumnsClassName =
-  'grid grid-cols-(--item-list-columns) gap-x-3 @max-md:grid-cols-(--item-list-columns-stacked)';
-
-// A row, the header and an item in a list with columns span the list's columns and take them over.
-const itemSubgridClassName = 'col-span-full grid grid-cols-subgrid';
+// Its column gap is `Item`'s gap, which each row (a subgrid) takes over.
+const itemListRowsVariants = cva('', {
+  variants: {
+    columns: {
+      false: '',
+      true: 'grid grid-cols-(--item-list-columns) gap-x-3 @max-md:grid-cols-(--item-list-columns-stacked)',
+    },
+  },
+});
 
 /**
  * A row of an `ItemList`: a list item around one `Item`, which pads itself `item` on every side. The hairline sits
@@ -62,7 +70,7 @@ function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> 
         className={cn(
           'relative after:absolute after:inset-x-item after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-fold motion-reduce:after:transition-none',
           last && 'after:opacity-0',
-          columns && itemSubgridClassName,
+          columns && 'col-span-full grid grid-cols-subgrid',
           className,
         )}
         {...props}
@@ -144,17 +152,19 @@ function StaticItemList({
 
 /**
  * An `ItemList` that takes its `ItemListRow`s as they are, for a list that renders its own rows (`SortableItemList`).
- * It springs and clips as `ItemList` does.
+ * It springs and clips as `ItemList` does. `headerRef` gets the `ItemListHeader`'s element.
  */
 function ItemListFrame({
   className,
   children,
   columns,
   header,
+  headerRef,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   ...props
-}: ItemListElementProps & ItemListColumnsProps & { children?: React.ReactNode }) {
+}: ItemListElementProps &
+  ItemListColumnsProps & { children?: React.ReactNode; headerRef?: React.Ref<HTMLDivElement> }) {
   const rowsRef = useListFold();
   return (
     <div
@@ -168,9 +178,9 @@ function ItemListFrame({
           role='list'
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
-          className={cn(columns && itemListColumnsClassName)}
+          className={itemListRowsVariants({ columns: columns !== undefined })}
           style={columns && itemListColumnsStyle(columns)}>
-          {columns && header}
+          <ItemListHeaderRefContext value={headerRef}>{columns && header}</ItemListHeaderRefContext>
           {children}
         </div>
       </ItemColumnsContext>
@@ -186,10 +196,11 @@ function ItemListFrame({
 function ItemListHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
+      ref={React.use(ItemListHeaderRefContext)}
       data-slot='item-list-header'
       aria-hidden
       className={cn(
-        itemSubgridClassName,
+        'col-span-full grid grid-cols-subgrid',
         // A line across the list, as under a table's header: the rows' hairlines are lighter and inset.
         'relative gap-y-section px-item pt-item pb-related after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border',
         '*:first:col-start-(--item-list-content-start) @max-md:*:col-start-(--item-list-content-start)',
@@ -414,7 +425,7 @@ const itemVariants = cva(
       columns: {
         false: '',
         true: [
-          itemSubgridClassName,
+          'col-span-full grid grid-cols-subgrid',
           // Stacked fields overhang their line by (control − line)/2 each: `section` keeps two of them apart.
           'gap-y-section',
           '*:data-[slot=item-media]:col-start-1 *:data-[slot=item-media]:row-start-1',
@@ -480,19 +491,18 @@ function ItemMedia({
   );
 }
 
-function ItemContent({ className, ...props }: React.ComponentProps<'div'>) {
+function ItemContent({ className, children, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot='item-content'
       className={cn(
         // Not `basis-auto`: a long title or a description would start as one unwrapped line and push the content below the media.
         'flex min-w-0 flex-[1_1_6rem] flex-col gap-tight group-has-[[data-slot=item-meta]]/item:flex-initial [&+[data-slot=item-content]]:flex-none',
-        // A field takes a line of text: it overhangs into the row's padding above and below.
-        '*:data-[slot=input]:-my-[calc((var(--spacing-control)-var(--text-body--line-height))/2)]',
         className,
       )}
-      {...props}
-    />
+      {...props}>
+      <InputSeatContext value='row'>{children}</InputSeatContext>
+    </div>
   );
 }
 

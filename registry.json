@@ -259,9 +259,6 @@
     {
       "name": "alert",
       "type": "registry:ui",
-      "dependencies": [
-        "class-variance-authority@^0.7.1"
-      ],
       "registryDependencies": [
         "@pavo/button",
         "@pavo/intent-variants",
@@ -367,7 +364,6 @@
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
-        "@pavo/button",
         "@pavo/separator",
         "@pavo/theme",
         "@pavo/utils"
@@ -883,6 +879,7 @@
       ],
       "registryDependencies": [
         "@pavo/animate",
+        "@pavo/input",
         "@pavo/skeleton",
         "@pavo/theme",
         "@pavo/use-reduced-motion",
@@ -1292,8 +1289,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "dependencies": [
-        "@tabler/icons-react@3.49.0",
-        "class-variance-authority@^0.7.1"
+        "@tabler/icons-react@3.49.0"
       ],
       "registryDependencies": [
         "@pavo/spinner",
@@ -1386,8 +1382,7 @@
       "name": "timeline",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0",
-        "class-variance-authority@^0.7.1"
+        "@base-ui/react@1.8.0"
       ],
       "registryDependencies": [
         "@pavo/theme",

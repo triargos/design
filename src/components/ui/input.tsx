@@ -8,6 +8,11 @@ import { cn } from '~/lib/utils';
 
 type InputEmphasis = Extract<Emphasis, 'raised' | 'ghost'>;
 
+/** Where a field sits, set by the part around it. `row`: on a line of text in an `ItemContent`. */
+type InputSeat = 'row';
+
+const InputSeatContext = React.createContext<InputSeat | null>(null);
+
 /**
  * `scope` is structural:
  * - `self`: the focusable control itself; an open popup trigger (`aria-expanded`) shows the focus ring.
@@ -95,6 +100,7 @@ function Input({
   emphasis?: InputEmphasis;
 }) {
   const nameCheck = useAccessibleNameCheck('Input', props.type !== 'hidden');
+  const seat = React.use(InputSeatContext);
   return (
     <span
       data-slot='input'
@@ -102,6 +108,8 @@ function Input({
       className={cn(
         inputSurfaceVariants({ scope: 'within' }),
         'flex h-control w-full min-w-0 cursor-text items-center px-(--field-text-pad) text-control max-md:text-[1rem]',
+        // On a line of text it overhangs into the row's padding above and below, so the row is as tall as the text.
+        seat === 'row' && '-my-[calc((var(--spacing-control)-var(--text-body--line-height))/2)]',
         // The seat padding less the input's 1px padding.
         'has-[[type=file]]:cursor-pointer has-[[type=file]]:pl-[calc(var(--field-seat-pad)-1px)]',
         emphasis === 'ghost' &&
@@ -131,4 +139,4 @@ function Input({
   );
 }
 
-export { Input, inputSurfaceVariants };
+export { Input, InputSeatContext, inputSurfaceVariants };

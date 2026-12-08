@@ -34,11 +34,10 @@ const SortableItemHandleContext = createContext<Pick<
  * sits in the rows' grid, so the rows' parent alone would let a row ride up over it.
  */
 const restrictToRows =
-  (list: RefObject<HTMLDivElement | null>): Modifier =>
+  (header: RefObject<HTMLDivElement | null>): Modifier =>
   ({ transform, draggingNodeRect, containerNodeRect }) => {
     if (!draggingNodeRect || !containerNodeRect) return transform;
-    const header = list.current?.querySelector('[data-slot=item-list-header]');
-    const top = header?.getBoundingClientRect().bottom ?? containerNodeRect.top;
+    const top = header.current?.getBoundingClientRect().bottom ?? containerNodeRect.top;
     const bottom = containerNodeRect.top + containerNodeRect.height;
     const y = Math.min(Math.max(transform.y, top - draggingNodeRect.top), bottom - draggingNodeRect.bottom);
     return { ...transform, y };
@@ -60,7 +59,7 @@ type SortableItemListProps<T> = Omit<ComponentProps<typeof ItemListFrame>, 'chil
  */
 function SortableItemList<T>({ items, itemKey, onReorder, children, ...props }: SortableItemListProps<T>) {
   const id = useId();
-  const listRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -76,10 +75,10 @@ function SortableItemList<T>({ items, itemKey, onReorder, children, ...props }: 
       id={id}
       sensors={sensors}
       collisionDetection={closestCenter}
-      modifiers={[restrictToVerticalAxis, restrictToRows(listRef)]}
+      modifiers={[restrictToVerticalAxis, restrictToRows(headerRef)]}
       onDragEnd={reorderOnDrop}>
       <SortableContext items={keys} strategy={verticalListSortingStrategy}>
-        <ItemListFrame ref={listRef} {...props}>
+        <ItemListFrame headerRef={headerRef} {...props}>
           {items.map((item, index) => (
             <SortableItemListRow key={itemKey(item)} id={itemKey(item)} last={index === items.length - 1}>
               {children(item, index)}
