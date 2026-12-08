@@ -72,6 +72,34 @@ const buttonShape = cva(
   },
 );
 
+type ButtonGroupOrientation = 'horizontal' | 'vertical';
+
+type ButtonGroupPosition = 'first' | 'middle' | 'last' | 'only';
+
+interface ButtonGroupSeat {
+  readonly orientation: ButtonGroupOrientation;
+  readonly position: ButtonGroupPosition;
+}
+
+/** Where a control sits in a `ButtonGroup`; `null` outside one. A `Button` squares its inner corners from it. */
+const ButtonGroupSeatContext = React.createContext<ButtonGroupSeat | null>(null);
+
+/** A button in a `ButtonGroup`: its inner corners go square and the edge it shares with the one before it goes. */
+const buttonSeatVariants = cva('focus-visible:z-10', {
+  variants: {
+    orientation: { horizontal: '', vertical: '' },
+    position: { first: '', middle: 'rounded-none', last: '', only: '' },
+  },
+  compoundVariants: [
+    { orientation: 'horizontal', position: 'first', className: 'rounded-r-none' },
+    { orientation: 'horizontal', position: ['middle', 'last'], className: 'border-l-0' },
+    { orientation: 'horizontal', position: 'last', className: 'rounded-l-none' },
+    { orientation: 'vertical', position: 'first', className: 'rounded-b-none' },
+    { orientation: 'vertical', position: ['middle', 'last'], className: 'border-t-0' },
+    { orientation: 'vertical', position: 'last', className: 'rounded-t-none' },
+  ],
+});
+
 type ButtonSize = NonNullable<Parameters<typeof buttonShape>[0]>['size'] & string;
 
 /** The spinner follows the icon size: `icon-xs` at `xs`, `icon` in the `sm` and default buttons, `icon-lg` at `lg`. */
@@ -91,6 +119,7 @@ interface ButtonStyleProps {
   size?: ButtonSize | undefined;
   /** No scale on press. */
   static?: boolean | undefined;
+  seat?: ButtonGroupSeat | null | undefined;
   className?: string | undefined;
 }
 
@@ -100,12 +129,14 @@ function buttonVariants({
   emphasis,
   size,
   static: isStatic,
+  seat,
   className,
 }: ButtonStyleProps = {}): string {
   const resolvedEmphasis = emphasis ?? (intent === 'neutral' ? 'raised' : 'solid');
   return cn(
     intentVariants({ intent, emphasis: resolvedEmphasis, interactive: true }),
-    buttonShape({ emphasis: resolvedEmphasis, size, static: isStatic }),
+    buttonShape({ emphasis: resolvedEmphasis, size, static: isStatic ?? seat != null }),
+    seat && buttonSeatVariants(seat),
     // A neutral ghost keeps its container's text color at rest: a muted toolbar sets `text-muted-foreground` once.
     intent === 'neutral' &&
       resolvedEmphasis === 'ghost' &&
@@ -179,7 +210,7 @@ function PendingSwap({ pending, size, children }: { pending: boolean; size: Butt
   );
 }
 
-type ButtonProps = ButtonPrimitive.Props & Omit<ButtonStyleProps, 'className'> & { isLoading?: boolean };
+type ButtonProps = ButtonPrimitive.Props & Omit<ButtonStyleProps, 'className' | 'seat'> & { isLoading?: boolean };
 
 type ButtonDefaultsValue = Pick<ButtonStyleProps, 'intent' | 'emphasis' | 'size'>;
 
@@ -204,6 +235,7 @@ function Button({
   ...props
 }: ButtonProps) {
   const defaults = React.use(ButtonDefaultsContext);
+  const seat = React.use(ButtonGroupSeatContext);
   const intent = intentProp ?? defaults.intent;
   const emphasis = emphasisProp ?? defaults.emphasis;
   const size = sizeProp ?? defaults.size ?? 'default';
@@ -224,6 +256,7 @@ function Button({
           emphasis,
           size,
           static: isStatic,
+          seat,
           className: typeof className === 'function' ? className(state) : className,
         })
       }
@@ -248,4 +281,12 @@ function Button({
   );
 }
 
-export { Button, ButtonDefaults, buttonVariants, type ButtonProps };
+export {
+  Button,
+  ButtonDefaults,
+  ButtonGroupSeatContext,
+  buttonVariants,
+  type ButtonGroupOrientation,
+  type ButtonGroupPosition,
+  type ButtonProps,
+};
