@@ -12,10 +12,12 @@ import { useReducedMotion } from '~/hooks/use-reduced-motion';
 import { animateTo, springEasing } from '~/lib/animate';
 import { cn } from '~/lib/utils';
 
+type BottomNavDock = { readonly layer: HTMLElement; readonly labels: boolean };
+
 type BottomNavContextValue = {
   /** The layer in the nav's shell where an open `ActionBar` docks, while the nav shows (below `md`). */
-  readonly dock: HTMLElement | null;
-  readonly setDock: (dock: HTMLElement | null) => void;
+  readonly dock: BottomNavDock | null;
+  readonly setDock: (dock: BottomNavDock | null) => void;
   /** The open `ActionBar` that shows: the highest `priority`, of those the last opened. */
   readonly top: string | null;
   /** An `ActionBar` opens; the function it returns closes it. */
@@ -37,7 +39,7 @@ type OpenBar = { readonly id: string; readonly priority: number };
  * of those the last opened. The others wait until it closes.
  */
 function BottomNavProvider({ children }: { children: React.ReactNode }) {
-  const [dock, setDock] = React.useState<HTMLElement | null>(null);
+  const [dock, setDock] = React.useState<BottomNavDock | null>(null);
   // In the order they opened.
   const [bars, setBars] = React.useState<readonly OpenBar[]>([]);
   const openBar = React.useCallback((id: string, priority: number) => {
@@ -304,13 +306,14 @@ function BottomNavList({
   React.useEffect(() => {
     const shell = shellRef.current;
     if (shell === null || dock === null || setDock === undefined) return;
-    const observer = new ResizeObserver(() => setDock(shell.offsetWidth > 0 ? dock : null));
+    const offer = { layer: dock, labels };
+    const observer = new ResizeObserver(() => setDock(shell.offsetWidth > 0 ? offer : null));
     observer.observe(shell);
     return () => {
       observer.disconnect();
       setDock(null);
     };
-  }, [dock, setDock]);
+  }, [dock, labels, setDock]);
 
   // An open panel closes on a tap outside the shell, and on Escape wherever focus is: a tap on "More" leaves focus on
   // the trigger, which goes inert as the panel opens, so the key may never reach the shell. In a group, Escape goes
@@ -413,20 +416,7 @@ function BottomNavList({
         data-slot='bottom-nav-dock'
         inert={view !== 'dock'}
         style={{ opacity: 0 }}
-        className={cn(
-          'absolute origin-bottom',
-          labels ? 'inset-0' : 'bottom-0 left-1/2 w-max -translate-x-1/2',
-          // With labels, a docked bar fills the tabs' box: `--bottom-nav-action-height` buttons, the rest of the height
-          // an even inset on every side, `rounded-inner` corners. What leads the row (a status) sits at the start, the
-          // buttons at the end; a row of one (a status that replaced them) centers, on both axes: it is lower than the
-          // buttons, so the bar fills the box.
-          labels && [
-            '[&_[data-slot=action-bar]]:size-full',
-            '[&_[data-slot=action-bar]]:[--outer-inset:calc((var(--bar-height)-var(--bottom-nav-action-height))/2)]',
-            '[&_[data-slot=action-bar-content]]:w-full [&_[data-slot=action-bar-content]]:justify-center [&_[data-slot=action-bar-content]>:first-child:not(:only-child)]:me-auto',
-            '[&_[data-slot=action-bar-content]>[data-slot=button]]:h-(--bottom-nav-action-height)',
-          ],
-        )}
+        className={cn('absolute origin-bottom', labels ? 'inset-0' : 'bottom-0 left-1/2 w-max -translate-x-1/2')}
       />
     </div>
   );
