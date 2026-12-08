@@ -110,10 +110,9 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
       aria-labelledby={collapse.toggleLabel === undefined ? collapse.titleId : undefined}
       onClick={collapse.toggle}
       className={cn(
-        // The chevron alone, no fill, seated as a sortable row's grip (a `size-icon` box, its side bearing pulled out),
-        // so it stands over the grips below and the title, `item` after it, over the rows' fields.
+        // Sits like a sortable row's grip: `size-icon` box, side bearing pulled out.
         'hit-area relative -ml-[calc(var(--spacing-icon)/4)] flex size-icon shrink-0 items-center justify-center rounded-control-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
-        // A pointer clicks it over a `control-sm` square; touch over `hit-area`'s.
+        // Click area: `control-sm` for a pointer, `hit-area` on touch.
         "before:absolute before:inset-[calc((var(--spacing-icon)-var(--spacing-control-sm))/2)] before:content-['']",
       )}>
       <IconChevronRight
@@ -124,8 +123,7 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
   );
 }
 
-// After a toggle the gap is `Item`'s between media and content: the toggle stands over a list's grips, the title over
-// its fields.
+// After a toggle the gap is `Item`'s (media → content), so the title stands over a list's fields.
 const cardHeaderTitleVariants = cva('flex min-w-0 flex-auto items-center', {
   variants: {
     toggle: {

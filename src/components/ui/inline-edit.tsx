@@ -29,12 +29,8 @@ type InlineEditProps = Omit<React.ComponentProps<'div'>, 'children'> & {
 };
 
 /**
- * A value the user edits in place: a ghost button (the value, an optional `icon`) that turns into a bare field on click,
- * the caret at the end. Enter or leaving the field commits, Escape puts `value` back; Enter and Escape hand focus back
- * to the button. Both states put their text on a field's text edge (`item` in).
- *
- * Its seat (`InputSeatContext`) lays it out: in a `CardHeader` it is the title (a heading, the title's type, the toggle's
- * name in a `CollapsibleCard`), in an `ItemContent` a line of the row.
+ * A ghost button that turns into a bare field on click; Escape puts `value` back. Its seat (`InputSeatContext`) lays
+ * it out: a `CardHeader`'s title, or a line of an `ItemContent`.
  */
 function InlineEdit({
   value,
@@ -68,7 +64,7 @@ function InlineEdit({
     if (event.key === 'Enter' || event.key === 'Escape') {
       event.preventDefault();
       cancelled.current = event.key === 'Escape';
-      // Enter and Escape hand focus back to the button; a click elsewhere keeps it where it went.
+      // Back to the button; leaving by a click keeps focus where it went.
       focusAfterCommit(() => buttonRef.current);
       event.currentTarget.blur();
     }
@@ -79,8 +75,8 @@ function InlineEdit({
   return (
     <div
       data-slot='inline-edit'
-      // As a title it is zero wide to the header, which wraps its actions by the title's width: a field is ~20
-      // characters wide whatever it holds, and the actions would jump a line on every click. It fills what they leave.
+      // Zero wide to the header, which wraps its actions by the title's width: a field is ~20 characters wide whatever
+      // it holds.
       className={cn(kind === 'title' ? 'w-0 min-w-full' : 'min-w-0', className)}
       {...props}>
       {/* Hidden: it only describes the button, and is not read again as text of its own. */}
