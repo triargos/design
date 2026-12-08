@@ -127,7 +127,10 @@ function ModalFooter({ className, ...props }: React.ComponentProps<'div'>) {
 
 function ModalTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
-    <DialogPrimitive.Title className={cn('pr-(--modal-title-end) text-heading text-balance', className)} {...props} />
+    <DialogPrimitive.Title
+      className={cn('pr-(--modal-title-end) text-heading font-medium text-balance', className)}
+      {...props}
+    />
   );
 }
 
