@@ -40,7 +40,7 @@ function InputGroup({ className, onPointerDown, onClick, ...props }: React.Compo
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-related py-[calc(var(--spacing-field-inset)-1px)] text-body font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:text-disabled-foreground [&>kbd]:rounded-control-xs [&>svg:not([class*='size-'])]:size-icon",
+  "flex h-auto cursor-text items-center justify-center gap-related py-(--field-seat-pad) text-body font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:text-disabled-foreground [&>kbd]:rounded-control-xs [&>svg:not([class*='size-'])]:size-icon",
   {
     variants: {
       align: {
@@ -48,11 +48,11 @@ const inputGroupAddonVariants = cva(
         // side as from the top and bottom (padding + the 1px border), inside the field's corner: buttons `field-inset`
         // in, `rounded-inner`; a `control-2xs` `Kbd` centered, `rounded-control-xs`.
         'inline-start':
-          'order-first pl-[calc(var(--spacing-item)-1px)] has-[>button]:pl-[calc(var(--spacing-field-inset)-1px)] has-[>kbd]:pl-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
+          'order-first pl-(--field-text-pad) has-[>button]:pl-(--field-seat-pad) has-[>kbd]:pl-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
         'inline-end':
-          'order-last pr-[calc(var(--spacing-item)-1px)] has-[>button]:pr-[calc(var(--spacing-field-inset)-1px)] has-[>kbd]:pr-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
-        'block-start': 'order-first w-full justify-start px-[calc(var(--spacing-item)-1px)] pt-field-pad-y',
-        'block-end': 'order-last w-full justify-start px-[calc(var(--spacing-item)-1px)] pb-field-pad-y',
+          'order-last pr-(--field-text-pad) has-[>button]:pr-(--field-seat-pad) has-[>kbd]:pr-[calc((var(--spacing-control)-var(--spacing-control-2xs))/2-1px)]',
+        'block-start': 'order-first w-full justify-start px-(--field-text-pad) pt-field-pad-y',
+        'block-end': 'order-last w-full justify-start px-(--field-text-pad) pb-field-pad-y',
       },
       divided: { true: '', false: '' },
     },
@@ -151,13 +151,17 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
  * style (`className` goes here), around the native input (every other prop and the ref; 16px below `md`, so iOS does
  * not zoom). The group owns the surface, focus ring, invalid state and disabled fill.
  */
-function InputGroupInput({ className, style, ...props }: React.ComponentProps<'input'>) {
+function InputGroupInput({
+  className,
+  style,
+  ...props
+}: React.ComponentProps<'input'> & Pick<InputPrimitive.Props, 'render'>) {
   return (
     <span
       data-slot='input-group-input'
       style={style}
       className={cn(
-        'flex h-full min-w-0 flex-1 cursor-text items-center px-[calc(var(--spacing-item)-1px)] text-control max-md:text-[1rem]',
+        'flex h-full min-w-0 flex-1 cursor-text items-center px-(--field-text-pad) text-control max-md:text-[1rem]',
         className,
       )}>
       <InputPrimitive
@@ -178,7 +182,7 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<'texta
     <textarea
       data-slot='input-group-control'
       className={cn(
-        'flex min-h-(--textarea-min-height) w-full resize-none bg-transparent px-[calc(var(--spacing-item)-1px)] py-field-pad-y text-control outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed max-md:text-[1rem]',
+        'flex min-h-(--textarea-min-height) w-full resize-none bg-transparent px-(--field-text-pad) py-field-pad-y text-control outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed max-md:text-[1rem]',
         className,
       )}
       {...props}

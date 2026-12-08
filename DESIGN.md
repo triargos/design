@@ -185,16 +185,17 @@ Every length a component draws comes from a token, tuned once in `tailwind.css`.
 
 Tokens are grouped by family, in `tailwind.css` and in `SIZING_TOKENS` (`lib/theme/sizing.ts`, each with what it tunes). A name reads thing first, then what about it: `popup-inset` is a popup's edge to its rows.
 
-| Family   | Tokens (`@theme`, px)                                                                                             | Utility                                                      |
-| -------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Spacing  | the roles, `tight` … `container` (Spacing)                                                                        | `gap-section`, `p-container`                                 |
-| Controls | `control-2xs` … `control-lg` 20 · 24 · 32 · 36 · 40; `icon-xs` … `icon-lg` 12 · 14 · 16 · 20                      | `h-control`, `size-icon`                                     |
-| Fields   | `field-pad-y` 8 (multi-line), `field-inset` 4 (edge to a seated button or chip; `field-seat` = `control` − 2 × 4) | `py-field-pad-y`, `p-[calc(var(--spacing-field-inset)-1px)]` |
-| Rows     | `menu-item` · `menu-item-pad` 32 · 8 (menus, select, combobox; 36 on a phone)                                     | `min-h-menu-item`, `px-menu-item-pad`                        |
-| Surfaces | `popup-inset` · `card-inset` 4 · 4, `list-inset` 8 (sidebar, command), each also the `--outer-inset`              | `p-popup-inset`                                              |
-| Marks    | `track` 4 (slider, progress)                                                                                      | `h-track`                                                    |
+| Family   | Tokens (`@theme`, px)                                                                                             | Utility                                  |
+| -------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Spacing  | the roles, `tight` … `container` (Spacing)                                                                        | `gap-section`, `p-container`             |
+| Controls | `control-2xs` … `control-lg` 20 · 24 · 32 · 36 · 40; `icon-xs` … `icon-lg` 12 · 14 · 16 · 20                      | `h-control`, `size-icon`                 |
+| Fields   | `field-pad-y` 8 (multi-line), `field-inset` 4 (edge to a seated button or chip; `field-seat` = `control` − 2 × 4) | `py-field-pad-y`, `p-(--field-seat-pad)` |
+| Rows     | `menu-item` · `menu-item-pad` 32 · 8 (menus, select, combobox; 36 on a phone)                                     | `min-h-menu-item`, `px-menu-item-pad`    |
+| Surfaces | `popup-inset` · `card-inset` 4 · 4, `list-inset` 8 (sidebar, command), each also the `--outer-inset`              | `p-popup-inset`                          |
+| Marks    | `track` 4 (slider, progress)                                                                                      | `h-track`                                |
 
 - A length one component owns is a component token in the Component sizing block of `tailwind.css` (`--switch-thumb`, `--tooltip-pad-x`), read as `w-(--switch-thumb)`. Prefer the shared scale.
+- The field surface (`inputSurfaceVariants`) subtracts its 1px border once: `--field-text-pad` (`item`, text on the padding line) and `--field-seat-pad` (`field-inset`, a seated button or chip). Its members pad with them.
 - A relationship is a `calc()` of tokens: a menu row's padding from `--spacing-menu-item` and the line height, a button in a field from the two heights.
 - Not tokens: the 44px `hit-area`, 16px field text below `md` (iOS zoom), hairlines (`border`, `h-px`, `ring-3`), the −1px for a border, layout widths (`w-64` sidebar, `max-w-*`, dialog and sheet widths).
 

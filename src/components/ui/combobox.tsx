@@ -650,7 +650,7 @@ function ComboboxChips({ className, ...props }: ComboboxPrimitive.Chips.Props) {
         inputSurfaceVariants({ scope: 'within' }),
         // Chips seated `field-inset` in (the padding + the border); rows wrap a chip gap apart.
         // Multi-line once they wrap: the area radius.
-        'flex min-h-control flex-wrap items-center gap-tight p-[calc(var(--spacing-field-inset)-1px)] text-body [--field-radius:var(--radius-area)]',
+        'flex min-h-control flex-wrap items-center gap-tight p-(--field-seat-pad) text-body [--field-radius:var(--radius-area)]',
         // Base UI marks the input `disabled` and chips `aria-disabled`; block the whole surface.
         'has-disabled:pointer-events-none has-disabled:cursor-not-allowed',
         className,

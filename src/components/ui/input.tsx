@@ -32,6 +32,7 @@ const inputSurfaceVariants = cva(
     'hit-area relative isolate after:-z-1 rounded-(--field-radius) border border-(--field-edge) bg-surface [--field-edge:var(--edge-field)] bg-clip-padding shadow-field [--field-radius:var(--radius-control)] [--outer-radius:var(--field-radius)] dark:bg-[color-mix(in_oklab,var(--edge-field)_32%,transparent)]',
     'before:pointer-events-none before:absolute before:inset-0 before:rounded-[max(0px,calc(var(--field-radius)-1px))] before:shadow-field-edge',
     'transition-[background-color,border-color,box-shadow] duration-feedback outline-none',
+    '[--field-seat-pad:calc(var(--spacing-field-inset)-1px)] [--field-text-pad:calc(var(--spacing-item)-1px)]',
   ],
   {
     variants: {
@@ -65,6 +66,7 @@ const inputSurfaceVariants = cva(
           'has-[[readonly],[data-readonly]]:text-muted-foreground has-[[readonly],[data-readonly]]:shadow-field-flat',
           'has-[[readonly],[data-readonly]]:focus-within:border-(--field-edge) has-[[readonly],[data-readonly]]:focus-within:shadow-field-flat has-[[readonly],[data-readonly]]:focus-within:ring-0',
           'has-disabled:opacity-64 has-disabled:shadow-field-flat has-disabled:before:shadow-none',
+          'data-disabled:cursor-not-allowed data-disabled:opacity-64 data-disabled:shadow-field-flat data-disabled:before:shadow-none',
         ],
       },
     },
@@ -99,9 +101,9 @@ function Input({
       style={style}
       className={cn(
         inputSurfaceVariants({ scope: 'within' }),
-        'flex h-control w-full min-w-0 cursor-text items-center px-[calc(var(--spacing-item)-1px)] text-control max-md:text-[1rem]',
-        // The chip's inset less the border and the input's 1px padding.
-        'has-[[type=file]]:cursor-pointer has-[[type=file]]:pl-[calc(var(--spacing-field-inset)-2px)]',
+        'flex h-control w-full min-w-0 cursor-text items-center px-(--field-text-pad) text-control max-md:text-[1rem]',
+        // The seat padding less the input's 1px padding.
+        'has-[[type=file]]:cursor-pointer has-[[type=file]]:pl-[calc(var(--field-seat-pad)-1px)]',
         emphasis === 'ghost' &&
           'not-hover:not-focus-within:not-has-aria-invalid:border-transparent not-hover:not-focus-within:not-has-aria-invalid:bg-transparent not-hover:not-focus-within:not-has-aria-invalid:shadow-none not-hover:not-focus-within:not-has-aria-invalid:before:shadow-none',
         className,
