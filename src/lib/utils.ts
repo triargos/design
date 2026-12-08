@@ -32,6 +32,8 @@ const twMerge = extendTailwindMerge({
         'menu-item-pad',
         'popup-inset',
         'card-inset',
+        'card-text',
+        'card-band',
         'list-inset',
         'track',
       ],
