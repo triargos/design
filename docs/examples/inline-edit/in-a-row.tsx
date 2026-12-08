@@ -15,7 +15,7 @@ export function InlineEditInARow() {
               <InlineEdit
                 aria-label={`Meeting ${index + 1}`}
                 value={name}
-                onValueCommit={(next) => setNames(names.map((current, at) => (at === index ? next : current)))}
+                onValueCommitted={(next) => setNames(names.map((current, at) => (at === index ? next : current)))}
               />
               <ItemDescription>Weekly, Monday</ItemDescription>
             </ItemContent>

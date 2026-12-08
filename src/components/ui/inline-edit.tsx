@@ -1,17 +1,9 @@
 import { cva } from 'class-variance-authority';
-import {
-  type ComponentProps,
-  type KeyboardEvent,
-  type ReactNode,
-  use,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import * as React from 'react';
 
 import { Button } from '~/components/ui/button';
 import { InputSeatContext } from '~/components/ui/input';
+import { useFocusAfterCommit } from '~/hooks/use-focus-after-commit';
 import { cn } from '~/lib/utils';
 
 // Button and field overhang the seat's line by (control-sm − line)/2, so the line keeps its height.
@@ -25,15 +17,15 @@ const inlineEditVariants = cva('', {
   },
 });
 
-type InlineEditProps = Omit<ComponentProps<'div'>, 'children'> & {
+type InlineEditProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   readonly value: string;
   /** Enter or leaving the field, with the trimmed text, only when it is not empty and differs from `value`. */
-  readonly onValueCommit: (value: string) => void;
+  readonly onValueCommitted: (value: string) => void;
   /** Names the field, and describes the button at rest. */
   readonly 'aria-label': string;
   readonly placeholder?: string;
   /** After the value at rest (a pencil), muted at `icon-sm`; gone while editing. */
-  readonly icon?: ReactNode;
+  readonly icon?: React.ReactNode;
 };
 
 /**
@@ -46,43 +38,38 @@ type InlineEditProps = Omit<ComponentProps<'div'>, 'children'> & {
  */
 function InlineEdit({
   value,
-  onValueCommit,
+  onValueCommitted,
   'aria-label': label,
   placeholder,
   icon,
   className,
   ...props
 }: InlineEditProps) {
-  const seat = use(InputSeatContext);
+  const seat = React.use(InputSeatContext);
   const kind = seat?.kind ?? 'none';
-  const labelId = useId();
-  const valueId = useId();
-  const titleId = (seat?.kind === 'title' && seat.titleId) || valueId;
-  const [draft, setDraft] = useState<string | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  // Enter and Escape hand focus back to the button; a click elsewhere keeps it where it went.
-  const refocus = useRef(false);
-  const cancelled = useRef(false);
-
-  useLayoutEffect(() => {
-    if (draft !== null || !refocus.current) return;
-    refocus.current = false;
-    buttonRef.current?.focus();
-  }, [draft]);
+  const labelId = React.useId();
+  const ownValueId = React.useId();
+  // As a `CollapsibleCard`'s title, the card's id: the toggle reads its name from it.
+  const valueId = (seat?.kind === 'title' && seat.titleId) || ownValueId;
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const cancelled = React.useRef(false);
+  const focusAfterCommit = useFocusAfterCommit();
 
   const finish = (text: string) => {
     const trimmed = text.trim();
-    if (!cancelled.current && trimmed !== '' && trimmed !== value) onValueCommit(trimmed);
+    if (!cancelled.current && trimmed !== '' && trimmed !== value) onValueCommitted(trimmed);
     cancelled.current = false;
     setDraft(null);
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter' || event.key === 'Escape') {
       event.preventDefault();
       cancelled.current = event.key === 'Escape';
-      refocus.current = true;
+      // Enter and Escape hand focus back to the button; a click elsewhere keeps it where it went.
+      focusAfterCommit(() => buttonRef.current);
       event.currentTarget.blur();
     }
   };
@@ -107,12 +94,12 @@ function InlineEdit({
             intent='neutral'
             emphasis='ghost'
             size='sm'
-            aria-labelledby={titleId}
+            aria-labelledby={valueId}
             aria-describedby={labelId}
             onClick={() => setDraft(value)}
             // The button's 1px border and `item - 1px` padding put the text where a field's is.
             className={cn('max-w-full ps-[calc(var(--spacing-item)-1px)]', inlineEditVariants({ seat: kind }))}>
-            <span id={titleId} className='truncate'>
+            <span id={valueId} className='truncate'>
               {value}
             </span>
             {icon !== undefined && (
@@ -123,7 +110,7 @@ function InlineEdit({
           </Button>
         ) : (
           <input
-            id={titleId}
+            id={valueId}
             autoFocus
             aria-label={label}
             placeholder={placeholder}

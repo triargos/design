@@ -29,7 +29,7 @@ export function CardCollapsible() {
       </CollapsibleCard>
       <CollapsibleCard>
         <CardHeader actions={<ListActions name={name} />}>
-          <InlineEdit aria-label='Name' value={name} onValueCommit={setName} icon={<IconPencil />} />
+          <InlineEdit aria-label='Name' value={name} onValueCommitted={setName} icon={<IconPencil />} />
         </CardHeader>
         <ListValues values={LISTS[1].values} />
       </CollapsibleCard>
