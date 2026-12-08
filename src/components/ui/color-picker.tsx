@@ -2,7 +2,7 @@ import { Radio as RadioPrimitive } from '@base-ui/react/radio';
 import { type CSSProperties, type PointerEvent, useState } from 'react';
 import { HexColorInput, HexColorPicker } from 'react-colorful';
 
-import { InputGroup, InputGroupAddon } from '~/components/ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '~/components/ui/input-group';
 import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover';
 import { RadioGroup } from '~/components/ui/radio-group';
 
@@ -238,18 +238,19 @@ function CustomColor({
             style={{ background: value }}
           />
         </InputGroupAddon>
-        <span
-          data-slot='input-group-input'
-          className='flex h-full min-w-0 flex-1 items-center px-[calc(var(--spacing-item)-1px)] text-control max-md:text-[1rem]'>
-          <HexColorInput
-            data-slot='input-group-control'
-            aria-label={hexLabel}
-            prefixed
-            color={value}
-            onChange={(next) => onValueChange(next.toLowerCase())}
-            className='h-full w-full min-w-0 flex-1 bg-transparent p-0 font-mono uppercase outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed'
-          />
-        </span>
+        <InputGroupInput
+          aria-label={hexLabel}
+          className='font-mono'
+          render={(control) => (
+            <HexColorInput
+              {...control}
+              className={cn(control.className, 'uppercase')}
+              prefixed
+              color={value}
+              onChange={(next) => onValueChange(next.toLowerCase())}
+            />
+          )}
+        />
       </InputGroup>
     </div>
   );
