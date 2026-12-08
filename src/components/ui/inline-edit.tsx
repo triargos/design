@@ -75,7 +75,7 @@ function InlineEdit({
   };
 
   // As a title the heading holds the value alone: the field's name is the button's description, outside it.
-  const Value = kind === 'title' ? 'h2' : 'div';
+  const Value = kind === 'title' ? 'h2' : React.Fragment;
   return (
     <div
       data-slot='inline-edit'
