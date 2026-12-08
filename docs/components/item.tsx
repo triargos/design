@@ -1,3 +1,4 @@
+import { ItemColumns } from '../examples/item/columns';
 import { ItemDefault } from '../examples/item/default';
 import { ItemHeaderAndFooter } from '../examples/item/header-and-footer';
 import { ItemLink } from '../examples/item/link';
@@ -55,6 +56,18 @@ export default defineDocs({
         }
         bare>
         <ItemLongTitles />
+      </ExampleSection>
+      <ExampleSection
+        title='Columns'
+        description={
+          <>
+            <Code>columns</Code> and an <Code>ItemListHeader</Code>: every row shares the list's columns, each child of
+            the <Code>ItemContent</Code> one of them. A column of fields (<Code>fields</Code>) starts its name on their
+            text.
+          </>
+        }
+        bare>
+        <ItemColumns />
       </ExampleSection>
       <ExampleSection
         title='Header and footer'

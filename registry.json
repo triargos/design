@@ -879,6 +879,7 @@
       ],
       "registryDependencies": [
         "@pavo/animate",
+        "@pavo/input",
         "@pavo/skeleton",
         "@pavo/theme",
         "@pavo/use-reduced-motion",
