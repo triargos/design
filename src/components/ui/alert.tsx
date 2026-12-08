@@ -1,3 +1,4 @@
+import { cva } from 'class-variance-authority';
 import * as React from 'react';
 
 import { ButtonDefaults } from '~/components/ui/button';
@@ -12,16 +13,20 @@ type AlertProps = React.ComponentProps<'div'> & {
   intent?: Exclude<Intent, 'primary'>;
 };
 
-/**
- * A notice inside a page, always `subtle`. Text only: the intent says what kind of notice it is, the first line says
- * the rest. One inset (`--alert-pad`) on every side; the text adds `tight` and trims its leading to the cap height and
- * the baseline, so it sits optically centered and level with an action. Stacked on a phone, the action lines up with
- * the text, not the box. The corner stays below a card content corner,
- * as a field's does. The text wraps at a readable measure (`max-w-prose`, no orphaned last word). The root reads its
- * parts (`has-data-[slot=…]`), so the layout needs no props.
- */
 const AlertIntentContext = React.createContext<NonNullable<AlertProps['intent']>>('info');
 
+const alertVariants = cva(
+  'group/alert flex w-full items-center gap-3 rounded-(--alert-radius) p-container text-body data-[intent=neutral]:text-muted-foreground',
+);
+
+/**
+ * A notice inside a page, always `subtle`. Text only: the intent says what kind of notice it is, the first line says
+ * the rest. `container` inset on every side, and as far again to an action; the text adds `tight` and trims its
+ * leading to the cap height and the baseline, so it sits optically centered and level with an action. Stacked on a
+ * phone, the action lines up with the text, not the box. The corner stays below a card content corner, as a field's
+ * does. The text wraps at a readable measure (`max-w-prose`, no orphaned last word). The root reads its parts
+ * (`has-data-[slot=…]`), so the layout needs no props.
+ */
 function Alert({ className, intent = 'info', ...props }: AlertProps) {
   return (
     <AlertIntentContext value={intent}>
@@ -30,7 +35,7 @@ function Alert({ className, intent = 'info', ...props }: AlertProps) {
         data-intent={intent}
         className={cn(
           intentVariants({ intent, emphasis: 'subtle' }),
-          'group/alert flex w-full items-center gap-(--alert-pad) rounded-(--alert-radius) p-(--alert-pad) text-body data-[intent=neutral]:text-muted-foreground',
+          alertVariants(),
           'max-sm:has-data-[slot=alert-action]:flex-col max-sm:has-data-[slot=alert-action]:items-start',
           className,
         )}

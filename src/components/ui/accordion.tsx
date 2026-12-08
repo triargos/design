@@ -111,7 +111,7 @@ const accordionContentVariants = cva(
         default:
           'ps-[calc(var(--accordion-pad)+var(--spacing-icon-lg)+var(--spacing-related))] pe-(--accordion-content-pad-end) pb-(--accordion-pad)',
         flush:
-          'ps-[calc(var(--spacing-item)+var(--spacing-icon-lg)+var(--spacing-related))] pe-item pb-(--accordion-flush-content-pad-bottom) has-[[data-slot=item-list]]:p-0',
+          'ps-[calc(var(--spacing-item)+var(--spacing-icon-lg)+var(--spacing-related))] pe-item pb-item has-[[data-slot=item-list]]:p-0',
       },
     },
   },

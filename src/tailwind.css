@@ -624,8 +624,6 @@
   --color-picker-hue: 0.75rem;
 
   /* Rows. */
-  /* `Item`: media, content and actions apart. */
-  --item-gap: 0.75rem;
   /* `Sidebar`: a group label's inline padding; sub-menu rows and the sub-menu's block padding (the tree line follows). */
   --sidebar-label-pad-x: 0.75rem;
   --sidebar-sub-height: 1.75rem;
@@ -649,13 +647,11 @@
   --drawer-menu-item-pad-x: 0.875rem;
   --drawer-option-radius: 1rem;
   /* `Accordion` `default`: the trigger's padding (half of it below the trigger and the content); the content's end
-     padding. `flush`: the content's bottom padding. */
+     padding. */
   --accordion-pad: 0.5rem;
   --accordion-content-pad-end: 2.5rem;
-  --accordion-flush-content-pad-bottom: 0.75rem;
-  /* `Table`: the head row; the card variant's footer cells; the sort button; the group band's height. */
+  /* `Table`: the head row; the sort button; the group band's height. */
   --table-head-height: 2.5rem;
-  --table-foot-pad-y: 0.75rem;
   --table-sort-pad-x: 0.5rem;
   --table-sort-pad-y: 0.25rem;
   --table-group-height: 2.25rem;
@@ -667,9 +663,7 @@
   --command-footer-height: 2.75rem;
 
   /* Surfaces. */
-  /* `Alert`: padding (the block padding is also the stacked alert's text-to-action gap), radius (also its
-     `--outer-radius`), the action's inset from the corner. */
-  --alert-pad: 0.75rem;
+  /* `Alert`: radius. */
   --alert-radius: 14px;
   /* `AlertDialogMedia`: the icon on its tile. */
   --alert-dialog-icon: 1.5rem;

@@ -445,7 +445,6 @@ const tableCellVariants = cva('py-item align-middle', {
         'in-[tr:last-child]:first:rounded-es-inner in-[tr:last-child]:last:rounded-ee-inner',
       ],
     },
-    { variant: 'card', section: 'foot', className: 'py-(--table-foot-pad-y)' },
   ],
 });
 

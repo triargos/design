@@ -302,6 +302,10 @@ function ItemListSkeleton({ rows = 3, media, description = true, className, ...p
  *
  * With an `ItemMeta` in its actions the content keeps its natural width and the actions take the rest of the line.
  */
+const itemVariants = cva(
+  'group/item flex w-full flex-wrap items-center gap-3 rounded-block border border-transparent px-item py-item text-body transition-colors duration-feedback outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/24 in-data-[slot=item-list]:rounded-none in-data-[slot=item-list]:border-none in-data-[slot=item-list]:focus-visible:ring-inset data-selected:bg-muted [a]:no-underline [a]:hover:bg-row-hover',
+);
+
 function Item({
   className,
   render,
@@ -314,10 +318,7 @@ function Item({
     state: { slot: 'item', selected },
     props: mergeProps<'div'>(
       {
-        className: cn(
-          'group/item flex w-full flex-wrap items-center gap-(--item-gap) rounded-block border border-transparent px-item py-item text-body transition-colors duration-feedback outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/24 in-data-[slot=item-list]:rounded-none in-data-[slot=item-list]:border-none in-data-[slot=item-list]:focus-visible:ring-inset data-selected:bg-muted [a]:no-underline [a]:hover:bg-row-hover',
-          className,
-        ),
+        className: cn(itemVariants(), className),
       },
       props,
     ),
