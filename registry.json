@@ -238,10 +238,12 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.8.0",
+        "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
         "@pavo/button",
+        "@pavo/modal",
         "@pavo/theme",
         "@pavo/use-overlay",
         "@pavo/utils"
@@ -603,12 +605,10 @@
       "name": "dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0",
-        "@tabler/icons-react@3.49.0"
+        "@base-ui/react@1.8.0"
       ],
       "registryDependencies": [
-        "@pavo/button",
-        "@pavo/locale",
+        "@pavo/modal",
         "@pavo/theme",
         "@pavo/use-overlay",
         "@pavo/utils"
@@ -949,6 +949,28 @@
       ]
     },
     {
+      "name": "modal",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.8.0",
+        "@tabler/icons-react@3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@pavo/button",
+        "@pavo/locale",
+        "@pavo/theme",
+        "@pavo/use-overlay",
+        "@pavo/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/modal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "pavo-provider",
       "type": "registry:ui",
       "registryDependencies": [
@@ -1096,12 +1118,10 @@
       "name": "sheet",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0",
-        "@tabler/icons-react@3.49.0"
+        "@base-ui/react@1.8.0"
       ],
       "registryDependencies": [
-        "@pavo/button",
-        "@pavo/locale",
+        "@pavo/modal",
         "@pavo/theme",
         "@pavo/use-overlay",
         "@pavo/utils"
