@@ -11,12 +11,11 @@ import {
   DropdownMenuShortcut as ContextMenuShortcut,
   DropdownMenuSub as ContextMenuSub,
   DropdownMenuSubTrigger as ContextMenuSubTrigger,
-  MenuSlotContext,
-  menuPopupClassName,
 } from '~/components/ui/dropdown-menu';
+import { popupVariants } from '~/components/ui/popup-variants';
 import { cn } from '~/lib/utils';
 
-/** A `DropdownMenu` that opens at the pointer: its rows are the dropdown's, as `context-menu-*` slots. */
+/** A `DropdownMenu` that opens at the pointer: its rows are the dropdown's. */
 function ContextMenu(props: ContextMenuPrimitive.Root.Props) {
   return <ContextMenuPrimitive.Root data-slot='context-menu' {...props} />;
 }
@@ -32,24 +31,22 @@ function ContextMenuContent({
   ...props
 }: ContextMenuPrimitive.Popup.Props & Pick<ContextMenuPrimitive.Portal.Props, 'container'>) {
   return (
-    <MenuSlotContext value='context-menu'>
-      <ContextMenuPrimitive.Portal container={container}>
-        {/* Explicit: without `side`, Base UI shifts a context menu by its own offsets. */}
-        <ContextMenuPrimitive.Positioner
-          className='isolate z-50 outline-none'
-          align='start'
-          alignOffset={4}
-          side='right'
-          sideOffset={0}>
-          <ContextMenuPrimitive.Popup
-            data-slot='context-menu-content'
-            data-surface='popup'
-            className={cn(menuPopupClassName, className)}
-            {...props}
-          />
-        </ContextMenuPrimitive.Positioner>
-      </ContextMenuPrimitive.Portal>
-    </MenuSlotContext>
+    <ContextMenuPrimitive.Portal container={container}>
+      {/* Explicit: without `side`, Base UI shifts a context menu by its own offsets. */}
+      <ContextMenuPrimitive.Positioner
+        className='isolate z-50 outline-none'
+        align='start'
+        alignOffset={4}
+        side='right'
+        sideOffset={0}>
+        <ContextMenuPrimitive.Popup
+          data-slot='context-menu-content'
+          data-surface='popup'
+          className={cn(popupVariants({ kind: 'menu' }), className)}
+          {...props}
+        />
+      </ContextMenuPrimitive.Positioner>
+    </ContextMenuPrimitive.Portal>
   );
 }
 

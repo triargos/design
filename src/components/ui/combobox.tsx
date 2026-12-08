@@ -8,6 +8,8 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import type { SelectOption } from '~/components/ui/select';
 
 import { useLocale } from '~/components/ui/locale';
+import { menuItemVariants } from '~/components/ui/menu-variants';
+import { popupVariants } from '~/components/ui/popup-variants';
 import { cn } from '~/lib/utils';
 
 type Virtualizer = ReturnType<typeof useVirtualizer<HTMLDivElement, Element>>;
@@ -424,10 +426,8 @@ function ComboboxContent({
           data-surface='popup'
           className={cn(
             // At least as wide as the field, wider for long items, up to the window.
-            'group/combobox-content relative flex max-h-[min(var(--available-height),23rem)] max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden rounded-popup bg-popover text-popover-foreground shadow-popup [--outer-inset:var(--spacing-popup-inset)] [--outer-radius:var(--radius-popup)]',
-            'duration-enter ease-enter data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
-            // Reduced motion: fade only, no zoom and no slide.
-            'motion-reduce:data-closed:zoom-out-100 motion-reduce:data-open:zoom-in-100 motion-reduce:data-open:slide-in-from-top-0 motion-reduce:data-open:slide-in-from-left-0',
+            popupVariants({ kind: 'listbox' }),
+            'group/combobox-content relative flex max-h-[min(var(--available-height),23rem)] max-w-(--available-width) min-w-(--anchor-width) flex-col overflow-hidden',
             className,
           )}
           {...props}
@@ -559,10 +559,7 @@ function ComboboxItem({ className, children, indicator, style, ...props }: Combo
   return (
     <ComboboxPrimitive.Item
       data-slot='combobox-item'
-      className={cn(
-        "grid w-full cursor-default grid-cols-[var(--spacing-icon)_minmax(0,1fr)] items-center gap-related rounded-inner px-menu-item-pad py-[calc((var(--spacing-menu-item)-var(--text-control--line-height))/2)] text-control outline-hidden select-none data-disabled:pointer-events-none data-disabled:text-disabled-foreground data-highlighted:bg-highlight data-highlighted:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon",
-        className,
-      )}
+      className={cn(menuItemVariants({ indicator: 'column' }), className)}
       {...(virtual && {
         index: virtual.index,
         'data-index': virtual.index,
@@ -587,7 +584,7 @@ function ComboboxItem({ className, children, indicator, style, ...props }: Combo
       {...props}>
       {indicator === undefined ? (
         <ComboboxPrimitive.ItemIndicator className='col-start-1 flex'>
-          <IconCheck />
+          <IconCheck className='text-foreground' />
         </ComboboxPrimitive.ItemIndicator>
       ) : (
         <span className='col-start-1 flex'>{indicator}</span>
@@ -653,7 +650,7 @@ function ComboboxChips({ className, ...props }: ComboboxPrimitive.Chips.Props) {
         inputSurfaceVariants({ scope: 'within' }),
         // Chips seated `field-inset` in (the padding + the border); rows wrap a chip gap apart.
         // Multi-line once they wrap: the area radius.
-        'flex min-h-control flex-wrap items-center gap-tight p-[calc(var(--spacing-field-inset)-1px)] text-body [--field-radius:var(--radius-area)]',
+        'flex min-h-control flex-wrap items-center gap-tight p-(--field-seat-pad) text-body [--field-radius:var(--radius-area)]',
         // Base UI marks the input `disabled` and chips `aria-disabled`; block the whole surface.
         'has-disabled:pointer-events-none has-disabled:cursor-not-allowed',
         className,

@@ -1,5 +1,6 @@
 import { type CalendarDate, Time, parseDate, parseTime } from '@internationalized/date';
 import { IconCalendar, IconClock } from '@tabler/icons-react';
+import { cva } from 'class-variance-authority';
 import * as React from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import {
@@ -70,41 +71,23 @@ function useFieldLabel(
  * The field surface of a segmented date or time field: `Input` height and padding, the end addon (calendar button or
  * clock) centered in the field's height like an `InputGroupButton` `icon-xs`, so both icons sit on the same spot.
  */
+const segmentedFieldVariants = cva([
+  inputSurfaceVariants({ scope: 'within' }),
+  'flex h-control w-full min-w-0 cursor-text items-center pr-(--field-seat-pad) pl-(--field-text-pad) text-control',
+]);
+
 function DateField<T extends AriaDateValue>({
   className,
   ...props
 }: Omit<DateFieldProps<T>, 'className'> & { className?: string | undefined; ref?: React.Ref<HTMLDivElement> }) {
-  return (
-    <AriaDateField
-      data-slot='date-field'
-      className={cn(
-        inputSurfaceVariants({ scope: 'within' }),
-        'flex h-control w-full min-w-0 cursor-text items-center pr-[calc(var(--spacing-field-inset)-1px)] pl-[calc(var(--spacing-item)-1px)] text-control',
-        'data-disabled:cursor-not-allowed data-disabled:opacity-64 data-disabled:shadow-field-flat data-disabled:before:shadow-none',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <AriaDateField data-slot='date-field' className={cn(segmentedFieldVariants(), className)} {...props} />;
 }
 
-/** The same field surface as `DateField`. */
 function TimeField<T extends AriaTimeValue>({
   className,
   ...props
 }: Omit<TimeFieldProps<T>, 'className'> & { className?: string | undefined; ref?: React.Ref<HTMLDivElement> }) {
-  return (
-    <AriaTimeField
-      data-slot='time-field'
-      className={cn(
-        inputSurfaceVariants({ scope: 'within' }),
-        'flex h-control w-full min-w-0 cursor-text items-center pr-[calc(var(--spacing-field-inset)-1px)] pl-[calc(var(--spacing-item)-1px)] text-control',
-        'data-disabled:cursor-not-allowed data-disabled:opacity-64 data-disabled:shadow-field-flat data-disabled:before:shadow-none',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <AriaTimeField data-slot='time-field' className={cn(segmentedFieldVariants(), className)} {...props} />;
 }
 
 // The focused segment takes the brand fill, like the selected day in the calendar; literals (`.`, `:`) stay muted.
