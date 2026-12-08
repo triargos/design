@@ -8,7 +8,7 @@ import { cn } from '~/lib/utils';
  * `default`: sections on a page or in a padded card; the trigger is a rounded control. `flush`: rows to the edge of a
  * `CardContent` or a `SheetBody`, as `ItemList` rows are: square triggers that fill with `row-hover`, the title on the
  * card header's text; the card clips the fills to its corners. An accordion in a card is always `flush`. In a card, and
- * in an `ItemList` row, an item pads as a list row does (`--list-row-pad-*`, see `ItemListRow`): `card` on every side.
+ * in an `ItemList` row, an item pads as a list row does (`--list-row-pad-*`, see `ItemListRow`): `card` to the side, `related` above and below.
  */
 type AccordionVariant = 'default' | 'flush';
 
@@ -43,8 +43,8 @@ const accordionItemVariants = cva('border-b border-border-subtle last:border-b-0
       default: '',
       // Directly in a card: the padding of a list row in one (`ItemListRow`). In an `ItemList` the row sets it.
       flush: [
-        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-x:var(--spacing-card)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-y:var(--spacing-card)]',
-        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-top:var(--spacing-card)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-bottom:var(--spacing-card)]',
+        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-x:var(--spacing-card)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-y:var(--spacing-related)]',
+        '[[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-top:var(--spacing-related)] [[data-slot=card-content]>[data-slot=accordion]>&]:[--list-row-pad-bottom:var(--spacing-related)]',
       ],
     },
   },

@@ -13,12 +13,11 @@ import { cn } from '~/lib/utils';
 /**
  * A row of an `ItemList`: a list item around one `Item`. It sets the row's padding as `--list-row-pad-*`, which its `Item`
  * and a `flush` `Accordion` in it read (`-y`: each side of a rule between rows; `-top`, `-bottom`: the row's own edges).
- * Every row pads one token on all four sides, first and last too: whatever sits at an edge (an icon tile, an avatar, a
- * button, a chevron) is as far from the row's top and bottom as from its side, also in the card's corner. Outside a
- * card that is `row-pad-x` (12), rows 24 apart.
+ * Every row pads the same above and below, first and last too. Outside a card that is `row-pad-x` (12) on every side,
+ * rows 24 apart.
  *
- * In a card it is `card` (16), rows 32 apart: the row runs to the card's edge (its hover fills to it) and its text
- * starts on the header's. The hairline stops at the row's inline padding, on the text edge, clear of the card's rounded edge. The
+ * In a card it is `card` (16) to the side, `related` (8) above and below, rows 16 apart: the row runs to the card's
+ * edge (its hover fills to it), its text starts on the header's, and a row with a `size='icon-sm'` button is 48 tall. The hairline stops at the row's inline padding, on the text edge, clear of the card's rounded edge. The
  * card clips a hover or selected fill to its corners.
  */
 function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> & { last: boolean }) {
@@ -28,7 +27,7 @@ function ItemListRow({ last, className, ...props }: React.ComponentProps<'div'> 
       data-slot='item-list-row'
       className={cn(
         '[--list-row-pad-bottom:var(--spacing-row-pad-y)] [--list-row-pad-top:var(--spacing-row-pad-y)] [--list-row-pad-x:var(--spacing-row-pad-x)] [--list-row-pad-y:var(--spacing-row-pad-y)]',
-        'in-data-[slot=card-content]:[--list-row-pad-bottom:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-top:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-x:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-y:var(--spacing-card)]',
+        'in-data-[slot=card-content]:[--list-row-pad-bottom:var(--spacing-related)] in-data-[slot=card-content]:[--list-row-pad-top:var(--spacing-related)] in-data-[slot=card-content]:[--list-row-pad-x:var(--spacing-card)] in-data-[slot=card-content]:[--list-row-pad-y:var(--spacing-related)]',
         // In an accordion's content the item is already inset: rows run to its edges.
         '[[data-slot=accordion-content]_&]:[--list-row-pad-x:0px]',
         '*:data-[slot=item]:px-(--list-row-pad-x) *:data-[slot=item]:pt-(--list-row-pad-top) *:data-[slot=item]:pb-(--list-row-pad-bottom)',
