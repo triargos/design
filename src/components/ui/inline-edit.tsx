@@ -83,7 +83,8 @@ function InlineEdit({
       // characters wide whatever it holds, and the actions would jump a line on every click. It fills what they leave.
       className={cn(kind === 'title' ? 'w-0 min-w-full' : 'min-w-0', className)}
       {...props}>
-      <span id={labelId} className='sr-only'>
+      {/* Hidden: it only describes the button, and is not read again as text of its own. */}
+      <span id={labelId} hidden>
         {label}
       </span>
       <Value>
