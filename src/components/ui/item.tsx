@@ -191,7 +191,7 @@ function ItemListHeader({ className, ...props }: React.ComponentProps<'div'>) {
       className={cn(
         itemSubgridClassName,
         // A line across the list, as under a table's header: the rows' hairlines are lighter and inset.
-        'relative gap-y-related px-item pt-item pb-related after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border',
+        'relative gap-y-section px-item pt-item pb-related after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border',
         '*:first:col-start-(--item-list-content-start) @max-md:*:col-start-(--item-list-content-start)',
         className,
       )}
@@ -415,7 +415,8 @@ const itemVariants = cva(
         false: '',
         true: [
           itemSubgridClassName,
-          'gap-y-related',
+          // Stacked fields overhang their line by (control − line)/2 each: `section` keeps two of them apart.
+          'gap-y-section',
           '*:data-[slot=item-media]:col-start-1 *:data-[slot=item-media]:row-start-1',
           '*:data-[slot=item-actions]:col-end-[-1] *:data-[slot=item-actions]:row-start-1',
           '*:data-[slot=item-content]:contents @max-md:*:data-[slot=item-content]:*:col-start-(--item-list-content-start)',
@@ -486,6 +487,8 @@ function ItemContent({ className, ...props }: React.ComponentProps<'div'>) {
       className={cn(
         // Not `basis-auto`: a long title or a description would start as one unwrapped line and push the content below the media.
         'flex min-w-0 flex-[1_1_6rem] flex-col gap-tight group-has-[[data-slot=item-meta]]/item:flex-initial [&+[data-slot=item-content]]:flex-none',
+        // A field takes a line of text: it overhangs into the row's padding above and below.
+        '*:data-[slot=input]:-my-[calc((var(--spacing-control)-var(--text-body--line-height))/2)]',
         className,
       )}
       {...props}
