@@ -747,11 +747,12 @@
 /* A floating bar's corner (`BottomNav`, its main action, `ActionBar`): `--bottom-nav-radius`, capped at half the bar's
    height (`--bar-height`, by default a `control-lg` tab + 2 × `popup-inset`), so a pill bar's "More" panel keeps the
    pill's corner. Also the bar's `--outer-radius`: what sits in it takes `rounded-inner` and stays concentric. */
+:root {
+  --bar-height: calc(var(--spacing-control-lg) + 2 * var(--spacing-popup-inset));
+}
+
 @utility bar-corners {
-  --outer-radius: min(
-    var(--bottom-nav-radius),
-    calc(var(--bar-height, calc(var(--spacing-control-lg) + 2 * var(--spacing-popup-inset))) / 2)
-  );
+  --outer-radius: min(var(--bottom-nav-radius), calc(var(--bar-height) / 2));
   border-radius: var(--outer-radius);
 }
 

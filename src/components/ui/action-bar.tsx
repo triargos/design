@@ -88,7 +88,7 @@ function Toolbar({ docked, className, ...props }: React.ComponentProps<typeof m.
       inert={!present}
       className={cn(
         'relative flex items-center justify-center text-control',
-        '[--outer-inset:calc((var(--spacing-control-lg)+2*var(--spacing-popup-inset)-var(--spacing-control))/2)]',
+        '[--outer-inset:calc((var(--bar-height)-var(--spacing-control))/2)]',
         docked && !present && 'absolute top-1/2 left-1/2 -translate-1/2',
         className,
       )}

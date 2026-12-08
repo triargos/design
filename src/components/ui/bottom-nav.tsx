@@ -422,7 +422,7 @@ function BottomNavList({
           // buttons, so the bar fills the box.
           labels && [
             '[&_[data-slot=action-bar]]:size-full',
-            '[&_[data-slot=action-bar]]:[--outer-inset:calc((var(--bottom-nav-tab-height)+2*var(--spacing-popup-inset)-var(--bottom-nav-action-height))/2)]',
+            '[&_[data-slot=action-bar]]:[--outer-inset:calc((var(--bar-height)-var(--bottom-nav-action-height))/2)]',
             '[&_[data-slot=action-bar-content]]:w-full [&_[data-slot=action-bar-content]]:justify-center [&_[data-slot=action-bar-content]>:first-child:not(:only-child)]:me-auto',
             '[&_[data-slot=action-bar-content]>[data-slot=button]]:h-(--bottom-nav-action-height)',
           ],
@@ -776,7 +776,7 @@ function BottomNavAction({ className, render, ...props }: useRender.ComponentPro
       {
         type: 'button',
         className: cn(
-          'relative flex size-[calc(var(--spacing-control-lg)+2*var(--spacing-popup-inset))] items-center justify-center bar-corners bg-popover text-popover-foreground shadow-popup outline-hidden select-none',
+          'relative flex size-(--bar-height) items-center justify-center bar-corners bg-popover text-popover-foreground shadow-popup outline-hidden select-none',
           'transition-[scale] duration-feedback active:scale-[0.92] focus-visible:ring-3 focus-visible:ring-ring/24 motion-reduce:active:scale-100',
           '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-icon-lg',
           className,
