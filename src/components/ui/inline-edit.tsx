@@ -137,8 +137,7 @@ function InlineEdit({
             onBlur={(event) => finish(event.currentTarget.value)}
             onKeyDown={handleKeyDown}
             className={cn(
-              // Focused as a field is, its 1px border and `item - 1px` padding keeping the text in place.
-              'h-control-sm w-full min-w-0 rounded-control border border-ring bg-transparent ps-[calc(var(--spacing-item)-1px)] ring-3 ring-ring/24 outline-none',
+              'h-control-sm w-full min-w-0 bg-transparent ps-item outline-none',
               inlineEditVariants({ seat: kind }),
             )}
           />
