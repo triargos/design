@@ -136,7 +136,7 @@ Who owns the space:
 3. **A container around a part that runs to its edge drops its own padding** (`data-edge`: `ItemList`, flush `Accordion`, `Command`, `Empty`), and the part pads itself.
 4. **A separator sits in the middle of the gap.** List rows pad `item` on every side, so the hairline is `item` from both rows and the card's edge is `item` from the first: symmetric.
 
-- A size variant re-declares a role on itself: `DialogContent size='lg'` sets `--spacing-container` to 16.
+- A surface re-declares a role on itself: `DialogContent`, `SheetContent` and `AlertDialogContent` set `--spacing-container` to 24, so a modal breathes more than a card.
 - A family of parts keeps its own size steps in its `cva` recipe (`buttonVariants`: 16 · 12 · 8 by size). Inside a `cva` call, scale numbers are allowed; elsewhere `pavo/no-raw-spacing` flags them.
 - A gap derived from two roles is a `calc` of their variables.
 - A card is a shell by default: its 16px title band sits inside the tint, one level under a section heading. `variant='plain'` is the exception, for a block whose title is itself a section heading (20px, above the surface); never under another heading, as two 20px headings in a row read as one level.
