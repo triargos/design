@@ -3,7 +3,6 @@ import { useRender } from '@base-ui/react/use-render';
 import { IconChevronRight } from '@tabler/icons-react';
 import { type ComponentProps, type ReactNode, createContext, use, useId, useState } from 'react';
 
-import { Button } from '~/components/ui/button';
 import type { Emphasis, Intent } from '~/components/ui/intent-variants';
 import { usePresence } from '~/hooks/use-presence';
 import { cn } from '~/lib/utils';
@@ -108,18 +107,25 @@ const fieldAsTitle =
 
 function CardToggle({ collapse }: { collapse: CardCollapse }) {
   return (
-    <Button
-      intent='neutral'
-      emphasis='ghost'
-      size='icon-sm'
+    <button
+      type='button'
       aria-expanded={collapse.open}
       aria-controls={collapse.open ? collapse.contentId : undefined}
       aria-label={collapse.toggleLabel}
       aria-labelledby={collapse.toggleLabel === undefined ? collapse.titleId : undefined}
       onClick={collapse.toggle}
-      className='shrink-0'>
-      <IconChevronRight className='transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none' />
-    </Button>
+      className={cn(
+        // The chevron alone, no fill: its glyph's side bearing (a quarter of the icon) pulled out, as a list row's grip
+        // is, so it sits on the text edge, over the grips of a sortable list below.
+        'relative -ml-[calc(var(--spacing-icon)/4)] flex size-icon shrink-0 items-center justify-center rounded-control-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
+        // It takes clicks over a `control-sm` square, the size of the button it stands in for.
+        "after:absolute after:inset-[calc((var(--spacing-icon)-var(--spacing-control-sm))/2)] after:content-['']",
+      )}>
+      <IconChevronRight
+        aria-hidden
+        className='size-icon transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none'
+      />
+    </button>
   );
 }
 
