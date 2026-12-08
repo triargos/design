@@ -326,6 +326,10 @@
       ],
       "files": [
         {
+          "path": "src/components/ui/bottom-nav-morph.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/components/ui/bottom-nav.tsx",
           "type": "registry:ui"
         }
