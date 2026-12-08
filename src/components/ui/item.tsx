@@ -15,15 +15,10 @@ type ItemPlacement = 'standalone' | 'list';
 
 const ItemPlacementContext = React.createContext<ItemPlacement>('standalone');
 
-/**
- * Columns every row of a list shares with its `ItemListHeader`, as a table's cells share its columns: the media, the
- * content's columns, the actions. The list is a grid and each row a subgrid of it, so a column is as wide in every row,
- * and the header names a column without holding the media or actions that size the others.
- */
+/** The list is a grid, each row a subgrid: a column is as wide in every row and in the `ItemListHeader`. */
 type ItemListColumns = {
   /** The rows carry an `ItemMedia`: a column at the start, as wide as it. */
   readonly media?: boolean;
-  /** The columns of the content, start to end. */
   readonly content: ReadonlyArray<ItemListContentColumn>;
   /** The rows carry an `ItemActions`: a column at the end, as wide as it. */
   readonly actions?: boolean;
@@ -44,10 +39,7 @@ const ItemListContentColumnContext = React.createContext<ItemListContentColumn |
 /** The list's `ItemListHeader` element, for a list that measures its rows against it (`SortableItemList`). */
 const ItemListHeaderRefContext = React.createContext<React.Ref<HTMLDivElement> | undefined>(undefined);
 
-/**
- * The grid of a list with `columns`. In a narrow list (below `@md` of its own width) the content's columns stack in one,
- * the media and actions beside the first line, in every row and the header at once.
- */
+// Below `@md` of the list's own width the content's columns stack; media and actions stay beside the first line.
 const itemListColumnsStyle = ({ media = false, content, actions = false }: ItemListColumns) =>
   ({
     '--item-list-columns': [media && 'auto', ...content.map((column) => column.track), actions && 'auto']
@@ -98,7 +90,6 @@ type ItemListColumnsProps =
   | {
       /** Columns every row shares, as a table's; with them a `header` names the columns. */
       readonly columns: ItemListColumns;
-      /** An `ItemListHeader` above the rows. */
       readonly header?: React.ReactNode;
     }
   | { readonly columns?: undefined; readonly header?: undefined };
@@ -203,9 +194,8 @@ function ItemListFrame({
 }
 
 /**
- * The names of a list's `columns`, above its rows: `ItemListColumn`s, one per column of the content. It holds no media
- * or actions: the list's columns size them from the rows. Hidden from assistive tech, as each field in the rows carries
- * its own name (`aria-label`); a narrow list stacks the names as its rows stack their fields.
+ * One `ItemListColumn` per content column, in order; no media or actions. Hidden from assistive tech: each field in
+ * the rows carries its own name.
  */
 function ItemListHeader({ className, children, ...props }: React.ComponentProps<'div'>) {
   const columns = React.use(ItemColumnsContext);
