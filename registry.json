@@ -427,7 +427,7 @@
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
-        "@pavo/button",
+        "@pavo/input",
         "@pavo/intent-variants",
         "@pavo/theme",
         "@pavo/use-presence",
@@ -753,6 +753,25 @@
       "files": [
         {
           "path": "src/components/ui/icon-swap.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:ui",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@pavo/button",
+        "@pavo/input",
+        "@pavo/theme",
+        "@pavo/utils"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/inline-edit.tsx",
           "type": "registry:ui"
         }
       ]

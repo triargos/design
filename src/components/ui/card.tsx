@@ -1,20 +1,10 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
-import { IconChevronRight, IconPencil } from '@tabler/icons-react';
+import { IconChevronRight } from '@tabler/icons-react';
 import { cva } from 'class-variance-authority';
-import {
-  type ComponentProps,
-  type KeyboardEvent,
-  type ReactNode,
-  createContext,
-  use,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ComponentProps, type ReactNode, createContext, use, useId, useState } from 'react';
 
-import { Button } from '~/components/ui/button';
+import { type InputSeat, InputSeatContext } from '~/components/ui/input';
 import type { Emphasis, Intent } from '~/components/ui/intent-variants';
 import { usePresence } from '~/hooks/use-presence';
 import { cn } from '~/lib/utils';
@@ -74,8 +64,7 @@ function Card({ className, intent = 'neutral', emphasis = 'ghost', ...props }: C
 
 /**
  * A `Card` with a toggle before the title that folds the content and footer away; closed, they unmount.
- * `toggleLabel` names the toggle when the header holds neither a `CardTitle` nor a `CardTitleField`; otherwise the
- * title names it.
+ * The `CardTitle` names the toggle, or an `InlineEdit` as the title; otherwise `toggleLabel` does.
  */
 function CollapsibleCard({
   open: openProp,
@@ -154,6 +143,7 @@ const cardHeaderTitleVariants = cva('flex min-w-0 flex-auto items-center', {
 function CardHeader({ className, actions, children, ...props }: ComponentProps<'div'> & { actions?: ReactNode }) {
   const inCard = use(CardContext);
   const collapse = use(CardCollapseContext);
+  const titleSeat: InputSeat = { kind: 'title', titleId: collapse?.titleId };
   return (
     <div
       data-slot='card-header'
@@ -172,7 +162,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
             'flex min-w-0 flex-auto flex-col gap-tight',
             inCard && 'py-[calc((var(--spacing-control-sm)-1.5rem)/2)]',
           )}>
-          {children}
+          <InputSeatContext value={titleSeat}>{children}</InputSeatContext>
         </div>
       </div>
       {actions !== undefined && <div className='flex shrink-0 items-center gap-related'>{actions}</div>}
@@ -232,110 +222,6 @@ function CardTitle({ className, ...props }: ComponentProps<'h2'>) {
       )}
       {...props}
     />
-  );
-}
-
-type CardTitleFieldProps = Omit<ComponentProps<'h2'>, 'children'> & {
-  readonly value: string;
-  /** Enter or leaving the field, with the trimmed text, only when it is not empty and differs from `value`. */
-  readonly onValueCommit: (value: string) => void;
-  /** Names the field; the button reads it before the value. */
-  readonly 'aria-label': string;
-  readonly placeholder?: string;
-};
-
-/**
- * A title the user renames in place: a ghost button (the name, a pencil) that turns into a bare field on click. Enter
- * or leaving the field commits, Escape puts `value` back. Both overhang the title's 24px line, so the band keeps its
- * height, and set their text on a field's text edge (`item` in), over the fields of a list below. In a
- * `CollapsibleCard` it names the toggle.
- */
-function CardTitleField({
-  value,
-  onValueCommit,
-  'aria-label': label,
-  placeholder,
-  className,
-  ...props
-}: CardTitleFieldProps) {
-  const collapse = use(CardCollapseContext);
-  const labelId = useId();
-  const valueId = useId();
-  const titleId = collapse?.titleId ?? valueId;
-  const [draft, setDraft] = useState<string | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  // Enter and Escape hand focus back to the button; a click elsewhere keeps it where it went.
-  const refocus = useRef(false);
-  const cancelled = useRef(false);
-
-  useLayoutEffect(() => {
-    if (draft !== null || !refocus.current) return;
-    refocus.current = false;
-    buttonRef.current?.focus();
-  }, [draft]);
-
-  const finish = (text: string) => {
-    const trimmed = text.trim();
-    if (!cancelled.current && trimmed !== '' && trimmed !== value) onValueCommit(trimmed);
-    cancelled.current = false;
-    setDraft(null);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Enter' || event.key === 'Escape') {
-      event.preventDefault();
-      cancelled.current = event.key === 'Escape';
-      refocus.current = true;
-      event.currentTarget.blur();
-    }
-  };
-
-  return (
-    <h2
-      data-slot='card-title-field'
-      // Zero wide to the header, which wraps its actions by the title's width: an input is ~20 characters wide
-      // whatever it holds, and the actions would jump a line on every click. It fills what the actions leave.
-      className={cn('w-0 min-w-full text-subheading', className)}
-      {...props}>
-      {draft === null ? (
-        <Button
-          ref={buttonRef}
-          type='button'
-          intent='neutral'
-          emphasis='ghost'
-          size='sm'
-          aria-labelledby={`${labelId} ${titleId}`}
-          onClick={() => setDraft(value)}
-          // The button's 1px border and `item - 1px` padding put the text where a field's is.
-          className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] max-w-full ps-[calc(var(--spacing-item)-1px)] text-subheading'>
-          <span id={labelId} className='sr-only'>
-            {label}
-          </span>
-          <span id={titleId} className='truncate'>
-            {value}
-          </span>
-          <IconPencil aria-hidden data-icon='inline-end' className='size-icon-sm text-muted-foreground' />
-        </Button>
-      ) : (
-        <input
-          id={titleId}
-          autoFocus
-          aria-label={label}
-          placeholder={placeholder}
-          autoComplete='off'
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onFocus={(event) => {
-            const end = event.currentTarget.value.length;
-            event.currentTarget.setSelectionRange(end, end);
-          }}
-          onBlur={(event) => finish(event.currentTarget.value)}
-          onKeyDown={handleKeyDown}
-          className='-my-[calc((var(--spacing-control-sm)-1.5rem)/2)] h-control-sm w-full min-w-0 bg-transparent ps-item outline-none'
-        />
-      )}
-    </h2>
   );
 }
 
@@ -399,4 +285,4 @@ function CardContent({ className, render, ...props }: useRender.ComponentProps<'
   );
 }
 
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CardTitleField, CollapsibleCard };
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CollapsibleCard };

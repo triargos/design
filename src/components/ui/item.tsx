@@ -3,7 +3,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { IconChevronRight } from '@tabler/icons-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
-import { InputSeatContext } from '~/components/ui/input';
+import { type InputSeat, InputSeatContext } from '~/components/ui/input';
 import { Skeleton } from '~/components/ui/skeleton';
 
 import { useReducedMotion } from '~/hooks/use-reduced-motion';
@@ -500,6 +500,8 @@ function ItemMedia({
   );
 }
 
+const ROW_SEAT: InputSeat = { kind: 'row' };
+
 function ItemContent({ className, children, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -510,7 +512,7 @@ function ItemContent({ className, children, ...props }: React.ComponentProps<'di
         className,
       )}
       {...props}>
-      <InputSeatContext value='row'>{children}</InputSeatContext>
+      <InputSeatContext value={ROW_SEAT}>{children}</InputSeatContext>
     </div>
   );
 }

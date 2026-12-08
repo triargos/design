@@ -1,8 +1,9 @@
-import { IconCopy, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconCopy, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import { Button } from '~/components/ui/button';
-import { CardContent, CardFooter, CardHeader, CardTitle, CardTitleField, CollapsibleCard } from '~/components/ui/card';
+import { CardContent, CardFooter, CardHeader, CardTitle, CollapsibleCard } from '~/components/ui/card';
+import { InlineEdit } from '~/components/ui/inline-edit';
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item';
 import { SortableItemHandle, SortableItemList } from '~/components/ui/sortable';
 
@@ -13,7 +14,7 @@ const LISTS = [
 
 /**
  * `CollapsibleCard`: a toggle before the title folds the content and footer away. The first card is controlled; the
- * second renames itself in place with a `CardTitleField`.
+ * second renames itself in place: an `InlineEdit` as its title, which also names the toggle.
  */
 export function CardCollapsible() {
   const [open, setOpen] = useState(true);
@@ -28,7 +29,7 @@ export function CardCollapsible() {
       </CollapsibleCard>
       <CollapsibleCard>
         <CardHeader actions={<ListActions name={name} />}>
-          <CardTitleField aria-label='Name' value={name} onValueCommit={setName} />
+          <InlineEdit aria-label='Name' value={name} onValueCommit={setName} icon={<IconPencil />} />
         </CardHeader>
         <ListValues values={LISTS[1].values} />
       </CollapsibleCard>

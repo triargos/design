@@ -42,7 +42,7 @@ export default defineDocs({
           <>
             <Code>CollapsibleCard</Code>: a toggle before the title folds the content and footer away, and closed they
             unmount. <Code>open</Code> and <Code>onOpenChange</Code> control it. The <Code>CardTitle</Code> names the
-            toggle, or a <Code>CardTitleField</Code>, a title renamed in place; a header with neither gives{' '}
+            toggle, or an <Code>InlineEdit</Code> as the title, renamed in place; a header with neither gives{' '}
             <Code>toggleLabel</Code>.
           </>
         }
