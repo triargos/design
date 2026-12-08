@@ -1,6 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { IconChevronRight, IconPencil } from '@tabler/icons-react';
+import { cva } from 'class-variance-authority';
 import {
   type ComponentProps,
   type KeyboardEvent,
@@ -134,6 +135,17 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
   );
 }
 
+// After a toggle the gap is `Item`'s between media and content: the toggle stands over a list's grips, the title over
+// its fields.
+const cardHeaderTitleVariants = cva('flex min-w-0 flex-auto items-center', {
+  variants: {
+    toggle: {
+      false: 'gap-related',
+      true: 'gap-3',
+    },
+  },
+});
+
 /**
  * Title and description, `actions` at the end, wrapping below the text on a narrow screen. In a `Card`: a band on the
  * tint, its text centred on a `control-sm` line, so `control-sm` actions fit without growing it; keep the description
@@ -153,7 +165,7 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
         className,
       )}
       {...props}>
-      <div className={cn('flex min-w-0 flex-auto items-center', collapse !== null ? 'gap-item' : 'gap-related')}>
+      <div className={cardHeaderTitleVariants({ toggle: collapse !== null })}>
         {collapse !== null && <CardToggle collapse={collapse} />}
         <div
           className={cn(
