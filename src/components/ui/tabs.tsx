@@ -67,6 +67,8 @@ const tabsTriggerVariants = cva(
   },
 );
 
+const segmentedIndicator = 'rounded-(--tabs-radius) bg-card shadow-raised dark:bg-foreground/6';
+
 /**
  * Positioned from `--active-tab-left`, `--active-tab-top`, `--active-tab-width` and `--active-tab-height` (Base UI's
  * names); slides between tabs.
@@ -76,8 +78,8 @@ const indicatorVariants = cva(
   {
     variants: {
       variant: {
-        segmented: 'rounded-(--tabs-radius) bg-card shadow-raised dark:bg-foreground/6',
-        inline: 'rounded-(--tabs-radius) bg-card shadow-raised dark:bg-foreground/6',
+        segmented: segmentedIndicator,
+        inline: segmentedIndicator,
         underline: 'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-foreground',
         pill: 'rounded-full bg-primary-solid',
       },

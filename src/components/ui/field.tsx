@@ -123,6 +123,11 @@ function FieldContent({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
+const fieldLabelClassName = [
+  'group/field-label peer/field-label flex w-fit items-center gap-related text-label select-none',
+  'group-data-[disabled=true]/field:text-disabled-foreground peer-disabled:cursor-not-allowed peer-disabled:text-disabled-foreground',
+];
+
 /** `required` adds an asterisk; the control still takes `required` itself. */
 function FieldLabel({
   className,
@@ -131,14 +136,7 @@ function FieldLabel({
   ...props
 }: React.ComponentProps<'label'> & { required?: boolean }) {
   return (
-    <label
-      data-slot='field-label'
-      className={cn(
-        'group/field-label peer/field-label flex w-fit items-center gap-related text-label select-none',
-        'group-data-[disabled=true]/field:text-disabled-foreground peer-disabled:cursor-not-allowed peer-disabled:text-disabled-foreground',
-        className,
-      )}
-      {...props}>
+    <label data-slot='field-label' className={cn(fieldLabelClassName, className)} {...props}>
       {children}
       {required && (
         <span aria-hidden className='-ml-[calc(var(--spacing-related)/2)] text-caption text-muted-foreground'>
@@ -151,16 +149,7 @@ function FieldLabel({
 
 /** A `FieldLabel` for a control that is not an input: name it with `id` and the control's `aria-labelledby`. */
 function FieldTitle({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='field-label'
-      className={cn(
-        'flex w-fit items-center gap-related text-label group-data-[disabled=true]/field:text-disabled-foreground',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <div data-slot='field-label' className={cn(fieldLabelClassName, className)} {...props} />;
 }
 
 function FieldDescription({ className, ...props }: React.ComponentProps<'p'>) {

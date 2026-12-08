@@ -120,7 +120,6 @@ export const SIZING_TOKENS = {
   '--color-picker-row-gap': t('fields', '8px', 'Color picker custom area row gap'),
   '--color-picker-hue': t('fields', '12px', 'Color picker hue bar thickness'),
   // Component sizing: rows.
-  '--item-gap': t('rows', '12px', 'Item media, content and actions apart'),
   '--sidebar-label-pad-x': t('rows', '12px', 'Sidebar group label inline padding'),
   '--sidebar-sub-height': t('rows', '28px', 'Sidebar sub-menu row height'),
   '--sidebar-sub-pad-y': t('rows', '6px', 'Sidebar sub-menu block padding'),
@@ -130,9 +129,7 @@ export const SIZING_TOKENS = {
   '--bottom-nav-action-height': t('rows', '44px', 'Bottom nav labelled: docked action bar button height'),
   '--accordion-pad': t('rows', '8px', 'Accordion trigger padding'),
   '--accordion-content-pad-end': t('rows', '40px', 'Accordion content end padding'),
-  '--accordion-flush-content-pad-bottom': t('rows', '12px', 'Flush accordion content bottom padding'),
   '--table-head-height': t('rows', '40px', 'Table head row height'),
-  '--table-foot-pad-y': t('rows', '12px', 'Table card footer cell block padding'),
   '--table-sort-pad-x': t('rows', '8px', 'Table sort button inline padding'),
   '--table-sort-pad-y': t('rows', '4px', 'Table sort button block padding'),
   '--table-group-height': t('rows', '36px', 'Table group band height'),
@@ -142,7 +139,6 @@ export const SIZING_TOKENS = {
   '--command-empty-pad-y': t('rows', '24px', 'Command empty note block padding'),
   '--command-footer-height': t('rows', '44px', 'Command footer height'),
   // Component sizing: surfaces.
-  '--alert-pad': t('surfaces', '12px', 'Alert inset on every side, around the text and the action'),
   '--alert-radius': t('surfaces', '14px', 'Alert radius; below a card content corner, as a field is'),
   '--alert-dialog-icon': t('surfaces', '24px', 'Alert dialog media icon'),
   '--bottom-nav-radius': t(
