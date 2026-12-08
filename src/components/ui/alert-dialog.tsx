@@ -1,10 +1,23 @@
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
+import { cva } from 'class-variance-authority';
 import * as React from 'react';
 
 import { Button, type ButtonProps } from '~/components/ui/button';
 
+import {
+  ModalBackdrop,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+  modalPopupVariants,
+} from '~/components/ui/modal';
 import { OverlayOpenContext, useOverlayRoot, usePreservedContent } from '~/hooks/use-overlay';
 import { cn } from '~/lib/utils';
+
+type AlertDialogSize = 'default' | 'sm';
+
+const AlertDialogSizeContext = React.createContext<AlertDialogSize>('default');
 
 /** `sensitive`: it holds input the user would lose, so `closeOverlays` leaves it open and `hasSensitiveOverlay` is true. */
 function AlertDialog({
@@ -19,7 +32,6 @@ function AlertDialog({
   return (
     <OverlayOpenContext value={overlay.open}>
       <AlertDialogPrimitive.Root
-        data-slot='alert-dialog'
         open={open}
         defaultOpen={defaultOpen}
         onOpenChange={overlay.onOpenChange}
@@ -47,58 +59,69 @@ function AlertDialogContent({
 }: AlertDialogPrimitive.Popup.Props &
   Pick<AlertDialogPrimitive.Portal.Props, 'container'> & {
     /** `sm`: narrower and centered, the two actions in equal columns. */
-    size?: 'default' | 'sm';
+    size?: AlertDialogSize;
   }) {
   const content = usePreservedContent(children);
   return (
     <AlertDialogPrimitive.Portal data-slot='alert-dialog-portal' container={container}>
-      <AlertDialogPrimitive.Backdrop
-        data-slot='alert-dialog-overlay'
-        className='fixed inset-0 isolate z-50 bg-black/32 duration-modal ease-enter data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-open:animate-in data-open:fade-in-0 supports-backdrop-filter:backdrop-blur-sm'
-      />
+      <ModalBackdrop data-slot='alert-dialog-overlay' />
       <AlertDialogPrimitive.Popup
         data-slot='alert-dialog-content'
         data-surface='popup'
         data-size={size}
         className={cn(
-          'flex flex-col overflow-hidden bg-popover text-body text-popover-foreground shadow-modal outline-none [--spacing-container:var(--space-6)]',
+          modalPopupVariants(),
           'fixed top-[round(50%,1px)] left-[round(50%,1px)] z-50 w-full translate-x-[round(-50%,1px)] translate-y-[round(-50%,1px)] rounded-dialog duration-modal ease-enter data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-97 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-97 motion-reduce:data-closed:zoom-out-100 motion-reduce:data-open:zoom-in-100',
-          // Under an open nested dialog it steps back: smaller per level, dimmed by an overlay (`after:`).
-          'transition-[scale] ease-move data-nested-dialog-open:scale-[calc(1-0.04*var(--nested-dialogs))] motion-reduce:data-nested-dialog-open:scale-100',
-          'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-black/0 after:transition-colors after:duration-modal data-nested-dialog-open:after:bg-black/8',
-          'group/alert-dialog-content max-w-[min(20rem,calc(100%-2rem))] data-[size=default]:sm:max-w-sm',
+          'max-w-[min(20rem,calc(100%-2rem))]',
+          { default: 'sm:max-w-sm', sm: '' }[size],
           className,
         )}
         {...props}>
-        {content}
+        <AlertDialogSizeContext value={size}>{content}</AlertDialogSizeContext>
       </AlertDialogPrimitive.Popup>
     </AlertDialogPrimitive.Portal>
   );
 }
 
+const alertDialogHeaderVariants = cva(
+  'grid grid-rows-[auto_1fr] place-items-center gap-tight text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-section',
+  {
+    variants: {
+      size: {
+        default:
+          'sm:place-items-start sm:text-left sm:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr] sm:[&>[data-slot=alert-dialog-media]]:row-span-2 sm:has-data-[slot=alert-dialog-media]:[&>[data-slot=alert-dialog-title]]:col-start-2',
+        sm: '',
+      },
+    },
+  },
+);
+
 function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
+  const size = React.use(AlertDialogSizeContext);
   return (
-    <div
+    <ModalHeader
       data-slot='alert-dialog-header'
-      className={cn(
-        'p-container',
-        'grid grid-rows-[auto_1fr] place-items-center gap-tight text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-section sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]',
-        className,
-      )}
+      className={cn(alertDialogHeaderVariants({ size }), className)}
       {...props}
     />
   );
 }
 
+const alertDialogFooterVariants = cva('', {
+  variants: {
+    size: {
+      default: '',
+      sm: 'grid grid-cols-2',
+    },
+  },
+});
+
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
+  const size = React.use(AlertDialogSizeContext);
   return (
-    <div
+    <ModalFooter
       data-slot='alert-dialog-footer'
-      className={cn(
-        'flex flex-col-reverse gap-related border-t bg-muted px-container py-section sm:flex-row sm:justify-end',
-        'group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2',
-        className,
-      )}
+      className={cn(alertDialogFooterVariants({ size }), className)}
       {...props}
     />
   );
@@ -109,7 +132,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) 
     <div
       data-slot='alert-dialog-media'
       className={cn(
-        "mb-related inline-flex size-control-lg items-center justify-center rounded-control-lg bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-(--alert-dialog-icon)",
+        "mb-related inline-flex size-control-lg items-center justify-center rounded-control-lg bg-muted *:[svg:not([class*='size-'])]:size-(--alert-dialog-icon)",
         className,
       )}
       {...props}
@@ -117,27 +140,15 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) 
   );
 }
 
-function AlertDialogTitle({ className, ...props }: AlertDialogPrimitive.Title.Props) {
-  return (
-    <AlertDialogPrimitive.Title
-      data-slot='alert-dialog-title'
-      className={cn(
-        'text-heading text-balance sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
-        className,
-      )}
-      {...props}
-    />
-  );
+function AlertDialogTitle(props: AlertDialogPrimitive.Title.Props) {
+  return <ModalTitle data-slot='alert-dialog-title' {...props} />;
 }
 
 function AlertDialogDescription({ className, ...props }: AlertDialogPrimitive.Description.Props) {
   return (
-    <AlertDialogPrimitive.Description
+    <ModalDescription
       data-slot='alert-dialog-description'
-      className={cn(
-        'text-body text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
-        className,
-      )}
+      className={cn('text-balance md:text-pretty', className)}
       {...props}
     />
   );

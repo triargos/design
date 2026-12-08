@@ -238,10 +238,12 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.8.0",
+        "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
         "@pavo/button",
+        "@pavo/modal",
         "@pavo/theme",
         "@pavo/use-overlay",
         "@pavo/utils"
