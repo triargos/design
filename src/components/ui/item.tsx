@@ -442,26 +442,16 @@ function ItemChevron({ className, ...props }: React.ComponentProps<typeof IconCh
   );
 }
 
+const itemLineClassName = 'flex basis-full items-center justify-between gap-related';
+
 /** A full-width line above the row's media and content (the row wraps). */
 function ItemHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='item-header'
-      className={cn('flex basis-full items-center justify-between gap-related', className)}
-      {...props}
-    />
-  );
+  return <div data-slot='item-header' className={cn(itemLineClassName, className)} {...props} />;
 }
 
 /** A full-width line below the row's media and content. */
 function ItemFooter({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot='item-footer'
-      className={cn('flex basis-full items-center justify-between gap-related', className)}
-      {...props}
-    />
-  );
+  return <div data-slot='item-footer' className={cn(itemLineClassName, className)} {...props} />;
 }
 
 export {
