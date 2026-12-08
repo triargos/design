@@ -24,7 +24,7 @@ export default defineDocs({
         title='In a card'
         description={
           <>
-            <Code>variant='card'</Code> straight in an Card, in place of CardContent: header and footer rows sit on the
+            <Code>variant='card'</Code> straight in a Card, in place of CardContent: header and footer rows sit on the
             shell, the body is the card.
           </>
         }
@@ -33,7 +33,7 @@ export default defineDocs({
       </ExampleSection>
       <ExampleSection
         title='With header'
-        description='CardHeader above the table; no footer, so the body runs to the card’s bottom edge.'
+        description='A CardHeader outside the Card titles the table from above; no footer, so the body runs to the card’s bottom edge.'
         bare>
         <TableWithHeader />
       </ExampleSection>

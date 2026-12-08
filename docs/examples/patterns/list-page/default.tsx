@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { Avatar, AvatarFallback, getInitials } from '~/components/ui/avatar';
 import { Button } from '~/components/ui/button';
-import { Card, CardContent } from '~/components/ui/card';
+import { CardContent } from '~/components/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from '~/components/ui/empty';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '~/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemList, ItemMedia, ItemTitle } from '~/components/ui/item';
@@ -63,47 +63,45 @@ export function ListPageDefault() {
             Invite member
           </Button>
         </div>
-        <Card>
-          <CardContent>
-            {shown.length > 0 ? (
-              <ItemList aria-label='Members'>
-                {shown.map((member) => (
-                  <Item key={member.email}>
-                    <ItemMedia>
-                      <Avatar size='2xl'>
-                        <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
-                      </Avatar>
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle>{member.name}</ItemTitle>
-                      <ItemDescription>
-                        {member.role} · {member.email}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <Button emphasis='ghost' size='icon-sm' aria-label={`Actions for ${member.name}`}>
-                        <IconDots />
-                      </Button>
-                    </ItemActions>
-                  </Item>
-                ))}
-              </ItemList>
-            ) : (
-              <Empty size='sm'>
-                <EmptyMedia variant='icon'>
-                  <IconSearch />
-                </EmptyMedia>
-                <EmptyTitle>No members match “{query.trim()}”</EmptyTitle>
-                <EmptyDescription>Check the spelling, or search by email.</EmptyDescription>
-                <EmptyContent>
-                  <Button size='sm' onClick={() => setQuery('')}>
-                    Clear search
-                  </Button>
-                </EmptyContent>
-              </Empty>
-            )}
-          </CardContent>
-        </Card>
+        <CardContent>
+          {shown.length > 0 ? (
+            <ItemList aria-label='Members'>
+              {shown.map((member) => (
+                <Item key={member.email}>
+                  <ItemMedia>
+                    <Avatar size='2xl'>
+                      <AvatarFallback>{getInitials(member.name)}</AvatarFallback>
+                    </Avatar>
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle>{member.name}</ItemTitle>
+                    <ItemDescription>
+                      {member.role} · {member.email}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Button emphasis='ghost' size='icon-sm' aria-label={`Actions for ${member.name}`}>
+                      <IconDots />
+                    </Button>
+                  </ItemActions>
+                </Item>
+              ))}
+            </ItemList>
+          ) : (
+            <Empty size='sm'>
+              <EmptyMedia variant='icon'>
+                <IconSearch />
+              </EmptyMedia>
+              <EmptyTitle>No members match “{query.trim()}”</EmptyTitle>
+              <EmptyDescription>Check the spelling, or search by email.</EmptyDescription>
+              <EmptyContent>
+                <Button size='sm' onClick={() => setQuery('')}>
+                  Clear search
+                </Button>
+              </EmptyContent>
+            </Empty>
+          )}
+        </CardContent>
       </div>
     </div>
   );

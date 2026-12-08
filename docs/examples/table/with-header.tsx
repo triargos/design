@@ -19,10 +19,10 @@ const STATUS = {
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
-/** CardHeader above the table; no footer, so the body runs to the card's bottom edge. */
+/** A `CardHeader` outside the `Card`, above the table; no footer, so the body runs to the card's bottom edge. */
 export function TableWithHeader() {
   return (
-    <Card className='w-full max-w-2xl'>
+    <section className='w-full max-w-2xl'>
       <CardHeader
         actions={
           <Button size='icon-sm' aria-label='More'>
@@ -31,28 +31,32 @@ export function TableWithHeader() {
         }>
         <CardTitle>Invoices</CardTitle>
       </CardHeader>
-      <Table variant='card'>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Invoice</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Project</TableHead>
-            <TableHead className='text-right'>Amount</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {PAYMENTS.map((payment) => (
-            <TableRow key={payment.id}>
-              <TableCell className='font-medium whitespace-nowrap'>{payment.item}</TableCell>
-              <TableCell>
-                <Badge intent={STATUS[payment.status].intent}>{STATUS[payment.status].label}</Badge>
-              </TableCell>
-              <TableCell>{payment.group}</TableCell>
-              <TableCell className='text-right whitespace-nowrap tabular-nums'>{usd.format(payment.amount)}</TableCell>
+      <Card>
+        <Table variant='card'>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Invoice</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Project</TableHead>
+              <TableHead className='text-right'>Amount</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
+          </TableHeader>
+          <TableBody>
+            {PAYMENTS.map((payment) => (
+              <TableRow key={payment.id}>
+                <TableCell className='font-medium whitespace-nowrap'>{payment.item}</TableCell>
+                <TableCell>
+                  <Badge intent={STATUS[payment.status].intent}>{STATUS[payment.status].label}</Badge>
+                </TableCell>
+                <TableCell>{payment.group}</TableCell>
+                <TableCell className='text-right whitespace-nowrap tabular-nums'>
+                  {usd.format(payment.amount)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+    </section>
   );
 }

@@ -43,45 +43,47 @@ export function TableVirtualized() {
   };
 
   return (
-    <Card className='w-full max-w-2xl'>
+    <section className='w-full max-w-2xl'>
       <CardHeader>
         <CardTitle>
           {items.length} of {TOTAL.toLocaleString('en-US')} invoices
         </CardTitle>
       </CardHeader>
-      <Table
-        virtualized
-        variant='card'
-        className='h-96'
-        aria-label='Invoices'
-        aria-rowcount={TOTAL + 1}
-        items={items}
-        itemKey={(item) => item.id}
-        estimatedItemSize={45}
-        hasMore={items.length < TOTAL}
-        isLoadingMore={loading}
-        onLoadMore={loadMore}
-        header={
-          <TableHeader>
+      <Card>
+        <Table
+          virtualized
+          variant='card'
+          className='h-96'
+          aria-label='Invoices'
+          aria-rowcount={TOTAL + 1}
+          items={items}
+          itemKey={(item) => item.id}
+          estimatedItemSize={45}
+          hasMore={items.length < TOTAL}
+          isLoadingMore={loading}
+          onLoadMore={loadMore}
+          header={
+            <TableHeader>
+              <TableRow>
+                <TableHead className='w-32'>Invoice</TableHead>
+                <TableHead>Project</TableHead>
+                <TableHead className='w-32'>Status</TableHead>
+                <TableHead className='w-28 text-right'>Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+          }>
+          {(item) => (
             <TableRow>
-              <TableHead className='w-32'>Invoice</TableHead>
-              <TableHead>Project</TableHead>
-              <TableHead className='w-32'>Status</TableHead>
-              <TableHead className='w-28 text-right'>Amount</TableHead>
+              <TableCell className='font-medium tabular-nums'>{item.invoice}</TableCell>
+              <TableCell className='truncate'>{item.project}</TableCell>
+              <TableCell>
+                <Badge intent={item.status.intent}>{item.status.label}</Badge>
+              </TableCell>
+              <TableCell className='text-right tabular-nums'>{usd.format(item.amount)}</TableCell>
             </TableRow>
-          </TableHeader>
-        }>
-        {(item) => (
-          <TableRow>
-            <TableCell className='font-medium tabular-nums'>{item.invoice}</TableCell>
-            <TableCell className='truncate'>{item.project}</TableCell>
-            <TableCell>
-              <Badge intent={item.status.intent}>{item.status.label}</Badge>
-            </TableCell>
-            <TableCell className='text-right tabular-nums'>{usd.format(item.amount)}</TableCell>
-          </TableRow>
-        )}
-      </Table>
-    </Card>
+          )}
+        </Table>
+      </Card>
+    </section>
   );
 }

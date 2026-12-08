@@ -300,24 +300,22 @@ const USED_BY: ReadonlyMap<SizingToken, ReadonlyArray<string>> = new Map(
 function TokenReference({ group }: { group: SizingGroup }) {
   const tokens = SIZING_TOKEN_NAMES.filter((token) => SIZING_TOKENS[token].group === group);
   return (
-    <Card>
-      <CardContent>
-        {tokens.map((token) => (
-          <div
-            key={token}
-            className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-section gap-y-tight border-t border-border-subtle px-container py-related first:border-t-0 sm:grid-cols-[minmax(0,16rem)_2.5rem_minmax(0,1fr)]'>
-            <span className='min-w-0 text-body font-medium'>{token}</span>
-            <span className='text-right text-body text-muted-foreground tabular-nums'>{px(DEFAULT_SIZING[token])}</span>
-            <div className='col-span-2 flex flex-col sm:col-span-1'>
-              <span className='text-body'>{SIZING_TOKENS[token].tunes}</span>
-              <span className='text-caption text-muted-foreground'>
-                {USED_BY.get(token)?.join(', ') || 'No component'}
-              </span>
-            </div>
+    <CardContent>
+      {tokens.map((token) => (
+        <div
+          key={token}
+          className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-section gap-y-tight border-t border-border-subtle px-container py-related first:border-t-0 sm:grid-cols-[minmax(0,16rem)_2.5rem_minmax(0,1fr)]'>
+          <span className='min-w-0 text-body font-medium'>{token}</span>
+          <span className='text-right text-body text-muted-foreground tabular-nums'>{px(DEFAULT_SIZING[token])}</span>
+          <div className='col-span-2 flex flex-col sm:col-span-1'>
+            <span className='text-body'>{SIZING_TOKENS[token].tunes}</span>
+            <span className='text-caption text-muted-foreground'>
+              {USED_BY.get(token)?.join(', ') || 'No component'}
+            </span>
           </div>
-        ))}
-      </CardContent>
-    </Card>
+        </div>
+      ))}
+    </CardContent>
   );
 }
 
@@ -365,24 +363,22 @@ function ButtonPaintMatrix() {
         }))}
       />
       {/* A saturated surface, as in a hero: an edge over the surface would take its color and vanish. */}
-      <Card>
-        <CardContent>
-          <div className='flex flex-wrap items-start gap-section'>
-            {(['raised', 'outline'] as const).map((emphasis) =>
-              PAINT_COLUMNS.slice(0, 2).map(({ name, state }) => (
-                <StateCell key={`${emphasis}-${name}`} state={state}>
-                  <PaintCheck backdrop='bg-primary-solid'>
-                    <Button emphasis={emphasis}>
-                      {emphasis === 'raised' ? 'Raised' : 'Outline'}
-                      {state === 'hover' ? ' · hover' : ''}
-                    </Button>
-                  </PaintCheck>
-                </StateCell>
-              )),
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      <CardContent>
+        <div className='flex flex-wrap items-start gap-section'>
+          {(['raised', 'outline'] as const).map((emphasis) =>
+            PAINT_COLUMNS.slice(0, 2).map(({ name, state }) => (
+              <StateCell key={`${emphasis}-${name}`} state={state}>
+                <PaintCheck backdrop='bg-primary-solid'>
+                  <Button emphasis={emphasis}>
+                    {emphasis === 'raised' ? 'Raised' : 'Outline'}
+                    {state === 'hover' ? ' · hover' : ''}
+                  </Button>
+                </PaintCheck>
+              </StateCell>
+            )),
+          )}
+        </div>
+      </CardContent>
     </PaintCheckGroup>
   );
 }
