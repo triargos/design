@@ -8,8 +8,11 @@ import { cn } from '~/lib/utils';
 
 type InputEmphasis = Extract<Emphasis, 'raised' | 'ghost'>;
 
-/** Where a field sits, set by the part around it. `row`: on a line of text in an `ItemContent`. */
-type InputSeat = 'row';
+/**
+ * Where a field sits, set by the part around it: `row`, on a line of text in an `ItemContent`; `title`, a `CardHeader`'s
+ * title, whose `titleId` (in a `CollapsibleCard`) a field that shows text as the title puts on it, to name the toggle.
+ */
+type InputSeat = { readonly kind: 'row' } | { readonly kind: 'title'; readonly titleId: string | undefined };
 
 const InputSeatContext = React.createContext<InputSeat | null>(null);
 
@@ -109,7 +112,9 @@ function Input({
         inputSurfaceVariants({ scope: 'within' }),
         'flex h-control w-full min-w-0 cursor-text items-center px-(--field-text-pad) text-control max-md:text-[1rem]',
         // On a line of text it overhangs into the row's padding above and below, so the row is as tall as the text.
-        seat === 'row' && '-my-[calc((var(--spacing-control)-var(--text-body--line-height))/2)]',
+        seat?.kind === 'row' && '-my-[calc((var(--spacing-control)-var(--text-body--line-height))/2)]',
+        // As a title it overhangs the title's 24px line, takes its type, and is zero wide to the header (see `InlineEdit`).
+        seat?.kind === 'title' && '-my-[calc((var(--spacing-control)-1.5rem)/2)] w-0 min-w-full text-subheading',
         // The seat padding less the input's 1px padding.
         'has-[[type=file]]:cursor-pointer has-[[type=file]]:pl-[calc(var(--field-seat-pad)-1px)]',
         emphasis === 'ghost' &&
@@ -140,3 +145,4 @@ function Input({
 }
 
 export { Input, InputSeatContext, inputSurfaceVariants };
+export type { InputSeat };

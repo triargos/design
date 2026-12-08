@@ -1,9 +1,10 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { IconChevronRight } from '@tabler/icons-react';
+import { cva } from 'class-variance-authority';
 import { type ComponentProps, type ReactNode, createContext, use, useId, useState } from 'react';
 
-import { Button } from '~/components/ui/button';
+import { type InputSeat, InputSeatContext } from '~/components/ui/input';
 import type { Emphasis, Intent } from '~/components/ui/intent-variants';
 import { usePresence } from '~/hooks/use-presence';
 import { cn } from '~/lib/utils';
@@ -63,7 +64,7 @@ function Card({ className, intent = 'neutral', emphasis = 'ghost', ...props }: C
 
 /**
  * A `Card` with a toggle before the title that folds the content and footer away; closed, they unmount.
- * `toggleLabel` names the toggle when the header holds no `CardTitle` (a name field); otherwise the title names it.
+ * The `CardTitle` names the toggle, or an `InlineEdit` as the title; otherwise `toggleLabel` does.
  */
 function CollapsibleCard({
   open: openProp,
@@ -99,29 +100,38 @@ function CollapsibleCard({
   );
 }
 
-/**
- * A name field in place of the `CardTitle` (`Input emphasis='ghost'`): it overhangs the title's 24px line, so the band
- * keeps its height, and it takes the title's type.
- */
-const fieldAsTitle =
-  '*:data-[slot=input]:-my-[calc((var(--spacing-control)-1.5rem)/2)] *:data-[slot=input]:text-subheading';
-
 function CardToggle({ collapse }: { collapse: CardCollapse }) {
   return (
-    <Button
-      intent='neutral'
-      emphasis='ghost'
-      size='icon-sm'
+    <button
+      type='button'
       aria-expanded={collapse.open}
       aria-controls={collapse.open ? collapse.contentId : undefined}
       aria-label={collapse.toggleLabel}
       aria-labelledby={collapse.toggleLabel === undefined ? collapse.titleId : undefined}
       onClick={collapse.toggle}
-      className='shrink-0'>
-      <IconChevronRight className='transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none' />
-    </Button>
+      className={cn(
+        // Sits like a sortable row's grip: `size-icon` box, side bearing pulled out.
+        'hit-area relative -ml-[calc(var(--spacing-icon)/4)] flex size-icon shrink-0 items-center justify-center rounded-control-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
+        // Click area: `control-sm` for a pointer, `hit-area` on touch.
+        "before:absolute before:inset-[calc((var(--spacing-icon)-var(--spacing-control-sm))/2)] before:content-['']",
+      )}>
+      <IconChevronRight
+        aria-hidden
+        className='size-icon-sm transition-transform duration-move ease-move in-aria-expanded:rotate-90 motion-reduce:transition-none'
+      />
+    </button>
   );
 }
+
+// After a toggle the gap is `Item`'s (media → content), so the title stands over a list's fields.
+const cardHeaderTitleVariants = cva('flex min-w-0 flex-auto items-center', {
+  variants: {
+    toggle: {
+      false: 'gap-related',
+      true: 'gap-3',
+    },
+  },
+});
 
 /**
  * Title and description, `actions` at the end, wrapping below the text on a narrow screen. In a `Card`: a band on the
@@ -131,6 +141,7 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
 function CardHeader({ className, actions, children, ...props }: ComponentProps<'div'> & { actions?: ReactNode }) {
   const inCard = use(CardContext);
   const collapse = use(CardCollapseContext);
+  const titleSeat: InputSeat = { kind: 'title', titleId: collapse?.titleId };
   return (
     <div
       data-slot='card-header'
@@ -142,15 +153,14 @@ function CardHeader({ className, actions, children, ...props }: ComponentProps<'
         className,
       )}
       {...props}>
-      <div className='flex min-w-0 flex-auto items-center gap-related'>
+      <div className={cardHeaderTitleVariants({ toggle: collapse !== null })}>
         {collapse !== null && <CardToggle collapse={collapse} />}
         <div
           className={cn(
             'flex min-w-0 flex-auto flex-col gap-tight',
             inCard && 'py-[calc((var(--spacing-control-sm)-1.5rem)/2)]',
-            fieldAsTitle,
           )}>
-          {children}
+          <InputSeatContext value={titleSeat}>{children}</InputSeatContext>
         </div>
       </div>
       {actions !== undefined && <div className='flex shrink-0 items-center gap-related'>{actions}</div>}
