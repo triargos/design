@@ -86,7 +86,7 @@ export const SettingsPage = Html.component({
     Toggled: ($, { key, checked }) => $.evolve({ toggles: (t) => ({ ...t, [key]: checked }) }),
   },
   view: (h, model) =>
-    h.main.class('mx-auto flex max-w-5xl flex-col gap-section p-page').children(
+    h.div.class('mx-auto flex w-full max-w-5xl flex-col gap-section').children(
       h.header
         .class('flex flex-col gap-tight pb-section')
         .children(
