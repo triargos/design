@@ -49,6 +49,21 @@ const MEMBERS = [
   { name: 'Alan Turing', email: 'alan@example.com', role: 'Member', online: false },
 ] as const;
 
+const DANGERS = [
+  {
+    key: 'transfer',
+    title: 'Transfer ownership',
+    description: 'Hand the project to another member. You stay on as an admin.',
+    action: 'Transfer',
+  },
+  {
+    key: 'delete',
+    title: 'Delete project',
+    description: 'Removes every file and member. Export anything you want to keep first.',
+    action: 'Delete project',
+  },
+] as const;
+
 const initials = (name: string) =>
   name
     .split(' ')
@@ -202,15 +217,37 @@ export const SettingsPage = Html.component({
 
         Card(h, { intent: 'destructive', emphasis: 'subtle', className: 'md:col-span-2' }).children(
           CardHeader(h).children(
-            CardTitle(h).children('Delete project'),
-            CardDescription(h).children('Removes every file and member. This cannot be undone.'),
+            CardTitle(h).children('Danger zone'),
+            CardDescription(h).children('These cannot be undone.'),
           ),
           CardContent(h).children(
-            h.p
-              .class('text-muted-foreground')
-              .children('Export anything you want to keep first. Members lose access right away.'),
+            h.ul
+              .attr('data-edge', '')
+              .class('flex flex-col divide-y divide-(--edge)')
+              .children(
+                DANGERS.map((d) =>
+                  h.li
+                    .key(d.key)
+                    .class('flex items-center gap-section px-container py-container')
+                    .children(
+                      h.div
+                        .class('flex min-w-0 flex-1 flex-col gap-tight')
+                        .children(
+                          h.span.class('font-medium').children(d.title),
+                          h.span.class('text-sm text-muted-foreground').children(d.description),
+                        ),
+                      Button(
+                        h,
+                        d.key === 'delete'
+                          ? { intent: 'destructive', size: 'sm' }
+                          : { emphasis: 'outline', size: 'sm' },
+                      )
+                        .class('shrink-0')
+                        .children(d.action),
+                    ),
+                ),
+              ),
           ),
-          CardFooter(h).children(Button(h, { intent: 'destructive', size: 'sm' }).children('Delete project')),
         ),
       ),
     ),
