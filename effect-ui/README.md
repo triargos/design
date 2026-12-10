@@ -6,7 +6,7 @@ kit (`effect/ui/kit`) brings the headless parts.
 
 ```sh
 pnpm install              # at the repo root
-cd effect-ui && pnpm dev  # the showcase, http://localhost:5173 (?theme=dark)
+cd effect-ui && pnpm dev  # the showcase, http://localhost:5173 (?theme=dark, ?page=settings for a page of cards)
 pnpm typecheck
 ```
 
@@ -75,7 +75,7 @@ checks the Field wiring (label names the control, error shows and clears), and a
 alert, badge, button (+ `ButtonLink`), pending-button, card (static parts), checkbox, empty, field, icon-swap, input,
 kbd, progress, separator, skeleton, spinner, status-dot, switch, textarea, toggle.
 
-Differences from React: Skeleton doesn't sync its pulse across mounts; Empty rises in on CSS, not Framer Motion; Card is one white surface rather than a tinted shell around an inset panel, has no `CollapsibleCard`,
+Differences from React: Skeleton doesn't sync its pulse across mounts; Empty rises in on CSS, not Framer Motion; Card's frame is lifted halfway to white and edged by a hairline, has no `CollapsibleCard`,
 and its footer doesn't fold; the Spinner animates with CSS keyframes (effect/ui has no SMIL
 tags); Input's surface is a `<label>`, so a click on its padding focuses the input without a mount; an alert's buttons
 take `alertActionButton(intent)` instead of context defaults.
