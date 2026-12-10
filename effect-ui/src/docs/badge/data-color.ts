@@ -10,14 +10,14 @@ const LABELS = [
 ] as const;
 
 export default staticExample('BadgeDataColor', (h) =>
-  h.div
-    .class('flex flex-col gap-2')
-    .children(
-      (['subtle', 'solid', 'outline'] as const).map((emphasis) =>
-        h.div
-          .class('flex flex-wrap items-center gap-2')
-          .key(emphasis)
-          .children(LABELS.map((label) => Badge(h, { color: label.color, emphasis }).key(label.name).children(label.name))),
-      ),
+  h.div.class('flex flex-col gap-2').children(
+    (['subtle', 'solid', 'outline'] as const).map((emphasis) =>
+      h.div
+        .class('flex flex-wrap items-center gap-2')
+        .key(emphasis)
+        .children(
+          LABELS.map((label) => Badge(h, { color: label.color, emphasis }).key(label.name).children(label.name)),
+        ),
     ),
+  ),
 );

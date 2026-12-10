@@ -2,8 +2,7 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-import { Icon, Toggle } from '../../pavo/index.ts';
-import { IconBold, IconItalic, IconUnderline } from './icons.ts';
+import { Icon, IconBold, IconItalic, IconUnderline, Toggle } from '../../pavo/index.ts';
 
 const MARKS = [
   { mark: 'bold', label: 'Bold', icon: IconBold },

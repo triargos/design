@@ -18,15 +18,13 @@ export default Html.component({
     Field(h, {
       props: { orientation: 'horizontal' },
       view: (field) =>
-        field
-          .root(h.div)
-          .children(
-            Checkbox(h, {
-              element: field.control(h.button),
-              props: { checked: model.archive },
-              onToggle: ({ checked }) => Message.Toggled({ checked }),
-            }),
-            field.label(h.label).children('Archive completed tasks'),
-          ),
+        field.root(h.div).children(
+          Checkbox(h, {
+            element: field.control(h.button),
+            props: { checked: model.archive },
+            onToggle: ({ checked }) => Message.Toggled({ checked }),
+          }),
+          field.label(h.label).children('Archive completed tasks'),
+        ),
     }),
 });

@@ -2,8 +2,7 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-import { Icon, IconSearch, Toggle } from '../../pavo/index.ts';
-import { IconArchive } from './icons.ts';
+import { Icon, IconArchive, IconSearch, Toggle } from '../../pavo/index.ts';
 
 const Message = UiSchema.TaggedEnum({ Toggled: { pressed: Schema.Boolean } });
 

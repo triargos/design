@@ -2,8 +2,7 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-import { type ButtonSize, Icon, Toggle } from '../../pavo/index.ts';
-import { IconStar } from './icons.ts';
+import { Icon, IconStar, Toggle, type ButtonSize } from '../../pavo/index.ts';
 
 const SIZES = ['sm', 'default', 'lg'] as const satisfies ReadonlyArray<ButtonSize>;
 const ICON_SIZES = ['icon-sm', 'icon', 'icon-lg'] as const satisfies ReadonlyArray<ButtonSize>;

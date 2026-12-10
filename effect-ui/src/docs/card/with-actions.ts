@@ -1,6 +1,15 @@
-import { Button, Card, CardContent, CardHeader, CardTitle, Icon, IconDots, IconPlus } from '../../pavo/index.ts';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Icon,
+  IconDots,
+  IconPlus,
+  IconUsers,
+} from '../../pavo/index.ts';
 import { staticExample } from '../docs.ts';
-import { IconUsers } from './icons.ts';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemList, ItemMedia, ItemTitle } from './item.ts';
 
 const MEMBERS = [

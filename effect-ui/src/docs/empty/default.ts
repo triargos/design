@@ -10,9 +10,9 @@ import {
   EmptyMedia,
   EmptyTitle,
   Icon,
+  IconUpload,
 } from '../../pavo/index.ts';
 import { staticExample } from '../docs.ts';
-import { IconUpload } from './icons.ts';
 
 /** In a card: a skeleton stack, a title, one line, one action. */
 export default staticExample('EmptyDefault', (h) =>

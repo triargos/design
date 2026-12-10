@@ -8,7 +8,17 @@ const docsDir = fileURLToPath(new URL('../docs', import.meta.url));
 
 // The React docs site's nav, mirrored: Foundations in reading order, then Components and Patterns A–Z.
 const GROUPS = ['foundations', 'components', 'patterns'] as const;
-const FOUNDATIONS = ['Color', 'Typography', 'Spacing', 'Surfaces', 'Shape', 'Sizing', 'Loading', 'Interaction', 'Motion'];
+const FOUNDATIONS = [
+  'Color',
+  'Typography',
+  'Spacing',
+  'Surfaces',
+  'Shape',
+  'Sizing',
+  'Loading',
+  'Interaction',
+  'Motion',
+];
 
 interface ValueNode {
   readonly type?: string;
@@ -52,9 +62,7 @@ const pageDescription = (node: unknown): string | undefined => {
 /** `title`, `group` and `description` of a React docs module's `export default defineDocs({ … })`. */
 const docsHeader = (path: string) => {
   const ast = parseAst(readFileSync(path, 'utf8'), { lang: 'tsx' });
-  const exported = ast.body.find(
-    (node) => node.type === 'ExportDefaultDeclaration',
-  );
+  const exported = ast.body.find((node) => node.type === 'ExportDefaultDeclaration');
   const options = (exported as { declaration?: { arguments?: ReadonlyArray<ObjectNode> } } | undefined)?.declaration
     ?.arguments?.[0];
   const field = (name: string) => text(options?.properties?.find((property) => property.key?.name === name)?.value);

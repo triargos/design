@@ -1,6 +1,5 @@
-import { Badge, Icon, IconCheck } from '../../pavo/index.ts';
+import { Badge, Icon, IconCheck, IconClock } from '../../pavo/index.ts';
 import { staticExample } from '../docs.ts';
-import { IconClock } from './icons.ts';
 
 /** An icon before the text, sized by the badge. */
 export default staticExample('BadgeWithIcon', (h) =>

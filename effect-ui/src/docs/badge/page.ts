@@ -44,7 +44,12 @@ export default {
       component: categories,
       source: categoriesSource,
     },
-    { title: 'Sizes', description: '24px; `sm` (20px) for a count in a dense row.', component: sizes, source: sizesSource },
+    {
+      title: 'Sizes',
+      description: '24px; `sm` (20px) for a count in a dense row.',
+      component: sizes,
+      source: sizesSource,
+    },
     {
       title: 'Shapes',
       description: 'Rounded for a state; pill for a count or a filter chip.',

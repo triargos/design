@@ -14,8 +14,7 @@ export const readThemePreference = (): ThemePreference => {
 
 const applyTheme = (preference: ThemePreference) => {
   const dark =
-    preference === 'dark' ||
-    (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const root = document.documentElement;
   if (root.classList.contains('dark') === dark) return;
   // Every color transition would fire at once and smear the switch: off for the swap, back on the next frame.

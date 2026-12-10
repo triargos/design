@@ -10,9 +10,9 @@ import {
   EmptyMedia,
   EmptyTitle,
   Icon,
+  IconCloudOff,
 } from '../../pavo/index.ts';
 import { staticExample } from '../docs.ts';
-import { IconCloudOff } from './icons.ts';
 
 /** A failure: `role="alert"`, an icon, what happened, and the next step. */
 export default staticExample('EmptyError', (h) =>

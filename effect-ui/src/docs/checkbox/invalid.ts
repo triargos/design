@@ -18,18 +18,16 @@ export default Html.component({
     Field(h, {
       props: { orientation: 'horizontal', invalid: !model.terms },
       view: (field) =>
-        field
-          .root(h.div.class('max-w-md'))
-          .children(
-            Checkbox(h, {
-              element: field.control(h.button),
-              props: { checked: model.terms },
-              onToggle: ({ checked }) => Message.Toggled({ checked }),
-            }),
-            FieldContent(h).children(
-              field.label(h.label).children('I accept the terms of service'),
-              field.error(h.div)?.children('Accept the terms to create the workspace.'),
-            ),
+        field.root(h.div.class('max-w-md')).children(
+          Checkbox(h, {
+            element: field.control(h.button),
+            props: { checked: model.terms },
+            onToggle: ({ checked }) => Message.Toggled({ checked }),
+          }),
+          FieldContent(h).children(
+            field.label(h.label).children('I accept the terms of service'),
+            field.error(h.div)?.children('Accept the terms to create the workspace.'),
           ),
+        ),
     }),
 });

@@ -45,7 +45,7 @@ export const CardDescription = <M>(h: Html.H<M>) => h.p.attrs(dataAttrs({ slot: 
  * The card's panel: padded `container`, clipping what it holds to its corners. A part that runs to the edge marks its
  * root `data-edge` and sits in it unpadded.
  */
-export const CardContent = <M>(h: Html.H<M>) => h.div.attrs(dataAttrs({ slot: 'card-content' }));
+export const CardContent = <M>(h: Html.H<M>) => h.div.attrs(dataAttrs({ slot: 'card-content', surface: 'card' }));
 
 /** A band at the end of the card; its children sit in a row at the end (actions). The React kit's fold is not ported. */
 export const CardFooter = <M>(h: Html.H<M>) => h.div.attrs(dataAttrs({ slot: 'card-footer' }));

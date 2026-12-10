@@ -1,6 +1,5 @@
-import { Icon, Toggle } from '../../pavo/index.ts';
+import { Icon, IconArchive, Toggle } from '../../pavo/index.ts';
 import { staticExample } from '../docs.ts';
-import { IconArchive } from './icons.ts';
 
 /** `disabled`, off and pressed. */
 export default staticExample('ToggleDisabled', (h) =>

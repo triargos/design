@@ -15,6 +15,7 @@ import withLabel from './with-label.ts';
 import withLabelSource from './with-label.ts?raw';
 
 export default {
+  tile: 'With label',
   examples: [
     { title: 'Default', component: defaultExample, source: defaultSource },
     {

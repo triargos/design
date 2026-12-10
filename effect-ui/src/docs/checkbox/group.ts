@@ -30,16 +30,14 @@ export default Html.component({
               key: event,
               props: { orientation: 'horizontal' },
               view: (field) =>
-                field
-                  .root(h.div)
-                  .children(
-                    Checkbox(h, {
-                      element: field.control(h.button),
-                      props: { checked: model.events.includes(event) },
-                      onToggle: ({ checked }) => Message.Toggled({ event, checked }),
-                    }),
-                    field.label(h.label.class('font-normal')).children(event),
-                  ),
+                field.root(h.div).children(
+                  Checkbox(h, {
+                    element: field.control(h.button),
+                    props: { checked: model.events.includes(event) },
+                    onToggle: ({ checked }) => Message.Toggled({ event, checked }),
+                  }),
+                  field.label(h.label.class('font-normal')).children(event),
+                ),
             }),
           ),
         ),

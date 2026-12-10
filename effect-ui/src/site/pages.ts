@@ -19,16 +19,20 @@ const pageFrame = <M>(
   options: { readonly title: string; readonly description: string; readonly action?: View.Input<M> },
   body: View.Input<M>,
 ) =>
-  h.div.class('mx-auto flex w-full max-w-3xl flex-col gap-page').children(
-    h.header
-      .class('flex flex-col gap-tight')
-      .children(
-        h.div.class('flex items-center gap-tight').children(h.h1.class('text-heading').children(options.title), options.action),
-        h.p.class('max-w-prose text-body text-pretty text-muted-foreground').children(options.description),
-      ),
-    hairline(h),
-    h.div.class('flex flex-col gap-page').children(body),
-  );
+  h.div
+    .class('mx-auto flex w-full max-w-3xl flex-col gap-page')
+    .children(
+      h.header
+        .class('flex flex-col gap-tight')
+        .children(
+          h.div
+            .class('flex items-center gap-tight')
+            .children(h.h1.class('text-heading').children(options.title), options.action),
+          h.p.class('max-w-prose text-body text-pretty text-muted-foreground').children(options.description),
+        ),
+      hairline(h),
+      h.div.class('flex flex-col gap-page').children(body),
+    );
 
 const reactLink = <M>(h: Html.H<M>, page: ReactDocsPage) =>
   ButtonLink(h, { href: reactHref(page.slug), emphasis: 'ghost', size: 'icon-sm' })
@@ -41,7 +45,9 @@ const published = (source: string) => source.replaceAll(/'(\.\.\/)+pavo\/index\.
 
 /** A ported page: every example, live, with its effect/ui source. */
 export const PortedPage = <M>(h: Html.H<M>, page: ReactDocsPage, docs: DocsPage) =>
-  pageFrame(h, { title: page.name, description: page.description, action: reactLink(h, page) },
+  pageFrame(
+    h,
+    { title: page.name, description: page.description, action: reactLink(h, page) },
     docs.examples.map((example) =>
       ExampleSection(h, {
         key: `${page.slug}/${example.title}`,
@@ -58,7 +64,9 @@ export const PortedPage = <M>(h: Html.H<M>, page: ReactDocsPage, docs: DocsPage)
 
 /** A page of the React docs that isn't ported yet. */
 export const UnportedPage = <M>(h: Html.H<M>, page: ReactDocsPage) =>
-  pageFrame(h, { title: page.name, description: page.description },
+  pageFrame(
+    h,
+    { title: page.name, description: page.description },
     h.div
       .class('flex flex-col items-start gap-section rounded-card border border-dashed border-border p-section')
       .children(
@@ -73,7 +81,9 @@ export const UnportedPage = <M>(h: Html.H<M>, page: ReactDocsPage) =>
   );
 
 export const NotFoundPage = <M>(h: Html.H<M>) =>
-  pageFrame(h, { title: 'Page not found', description: 'This address has no page. Pick one from the menu.' },
+  pageFrame(
+    h,
+    { title: 'Page not found', description: 'This address has no page. Pick one from the menu.' },
     h.div.children(ButtonLink(h, { href: SiteRoute.Home.href() }).children('Go to the introduction')),
   );
 
@@ -105,5 +115,3 @@ export const PageNav = <M>(h: Html.H<M>, slug: string, isPorted: (slug: string) 
     .class('mx-auto mt-page flex w-full max-w-3xl gap-related')
     .children(link(reactPages[index - 1], 'prev'), link(reactPages[index + 1], 'next'));
 };
-
-

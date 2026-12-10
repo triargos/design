@@ -28,25 +28,21 @@ export default Html.component({
       ),
   ],
   view: (h, model) =>
-    h.div
-      .class('flex flex-wrap items-center gap-2')
-      .children(
-        PendingButton(h, { key: 'save', intent: 'primary', props: { pending: true }, label: 'Save' }),
-        PendingButton(h, {
-          key: 'delete',
-          intent: 'destructive',
-          size: 'icon',
-          props: { pending: true },
-          label: Icon(h, IconTrash, { label: 'Delete' }),
-        }),
-        PendingButton(h, {
-          key: 'fast',
-          props: { pending: model.pending },
-          onPress: Message.ClickedFastRequest(),
-          label: 'Fast request',
-        }),
-        h.span
-          .class('text-caption text-muted-foreground tabular-nums')
-          .children(`Requests sent: ${model.requests}`),
-      ),
+    h.div.class('flex flex-wrap items-center gap-2').children(
+      PendingButton(h, { key: 'save', intent: 'primary', props: { pending: true }, label: 'Save' }),
+      PendingButton(h, {
+        key: 'delete',
+        intent: 'destructive',
+        size: 'icon',
+        props: { pending: true },
+        label: Icon(h, IconTrash, { label: 'Delete' }),
+      }),
+      PendingButton(h, {
+        key: 'fast',
+        props: { pending: model.pending },
+        onPress: Message.ClickedFastRequest(),
+        label: 'Fast request',
+      }),
+      h.span.class('text-caption text-muted-foreground tabular-nums').children(`Requests sent: ${model.requests}`),
+    ),
 });

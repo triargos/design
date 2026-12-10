@@ -12,11 +12,11 @@ import {
   Icon,
   IconChevronRight,
   IconCopy,
+  IconGripVertical,
   IconPencil,
   IconPlus,
   IconTrash,
 } from '../../pavo/index.ts';
-import { IconGripVertical } from './icons.ts';
 import { Item, ItemActions, ItemContent, ItemList, ItemMedia, ItemTitle } from './item.ts';
 
 // `CollapsibleCard`, `InlineEdit` and `SortableItemList` are not ported to Pavo: this example draws them with plain
