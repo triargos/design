@@ -1,3 +1,6 @@
+packages:
+  - effect-ui
+
 allowBuilds:
   esbuild: true
   workerd: true
