@@ -33,18 +33,16 @@ Field(h, {
   key: 'name',
   props: { invalid: model.name === '', described: true, required: true },
   view: (field) =>
-    field
-      .root(h.div)
-      .children(
-        field.label(h.label).children('Name'),
-        Input(h, {
-          element: field.control(h.input),
-          props: { value: model.name },
-          onUpdate: ({ value }) => Message.UpdatedName({ name: value }),
-        }),
-        field.description(h.p).children('Shown on your profile.'),
-        field.error(h.div)?.children('A name is required.'),
-      ),
+    field.root(h.div).children(
+      field.label(h.label).children('Name'),
+      Input(h, {
+        element: field.control(h.input),
+        props: { value: model.name },
+        onUpdate: ({ value }) => Message.UpdatedName({ name: value }),
+      }),
+      field.description(h.p).children('Shown on your profile.'),
+      field.error(h.div)?.children('A name is required.'),
+    ),
 });
 ```
 
@@ -77,8 +75,8 @@ checks the Field wiring (label names the control, error shows and clears), and a
 alert, badge, button (+ `ButtonLink`), pending-button, card (static parts), checkbox, empty, field, icon-swap, input,
 kbd, progress, separator, skeleton, spinner, status-dot, switch, textarea, toggle.
 
-Differences from React: Skeleton doesn't sync its pulse across mounts; Empty rises in on CSS, not Framer Motion; Card
-has no `CollapsibleCard` and its footer doesn't fold; the Spinner animates with CSS keyframes (effect/ui has no SMIL
+Differences from React: Skeleton doesn't sync its pulse across mounts; Empty rises in on CSS, not Framer Motion; Card is one white surface rather than a tinted shell around an inset panel, has no `CollapsibleCard`,
+and its footer doesn't fold; the Spinner animates with CSS keyframes (effect/ui has no SMIL
 tags); Input's surface is a `<label>`, so a click on its padding focuses the input without a mount; an alert's buttons
 take `alertActionButton(intent)` instead of context defaults.
 

@@ -3,8 +3,8 @@ import type { Html } from 'effect/ui/html';
 
 import { cn } from './cn.ts';
 
-// `Card` is the shell: a `--card-shell` tint padded `card-inset`, around `CardHeader`, one `CardContent` panel and
-// `CardFooter`. The React kit tells a part it sits in a card through context; here the part reads it from CSS
+// `Card` is one white surface (`--card`, an `--edge` hairline, `shadow-card`) holding `CardHeader`, `CardContent` and
+// `CardFooter` directly: no tinted shell around an inset panel, unlike the React kit. A hairline sets the footer off. The React kit tells a part it sits in a card through context; here the part reads it from CSS
 // (`in-data-[slot=card]:`), so a `CardContent` or `CardHeader` outside a card restyles itself with no prop.
 // `CollapsibleCard` is not ported.
 
@@ -12,13 +12,13 @@ type Classed = { readonly className?: string | undefined };
 
 export type CardIntent = 'neutral' | 'destructive' | 'warning';
 
-const subtleShell: Record<CardIntent, string> = {
-  neutral: '[--card-shell:var(--shell)]',
-  destructive: '[--card-shell:var(--destructive-subtle)]',
-  warning: '[--card-shell:var(--warning-subtle)]',
+const subtleEdge: Record<CardIntent, string> = {
+  neutral: '',
+  destructive: 'border-(--destructive-border) bg-[color-mix(in_oklch,var(--card),var(--destructive-subtle)_40%)]',
+  warning: 'border-(--warning-border) bg-[color-mix(in_oklch,var(--card),var(--warning-subtle)_40%)]',
 };
 
-/** `intent` colors the title; `emphasis: 'subtle'` also tints the shell in it. */
+/** `intent` colors the title; `emphasis: 'subtle'` also edges the card in it and warms its white a touch. */
 export const Card = <M>(
   h: Html.H<M>,
   options: Classed & {
@@ -31,8 +31,8 @@ export const Card = <M>(
     .attrs({ 'data-slot': 'card', 'data-intent': intent })
     .class(
       cn(
-        'group/card flex flex-col rounded-card bg-(--card-shell) p-card-inset [--outer-inset:var(--spacing-card-inset)] [--outer-radius:var(--radius-card)]',
-        options.emphasis === 'subtle' ? subtleShell[intent] : subtleShell.neutral,
+        'group/card flex flex-col overflow-clip rounded-card border border-(--edge) bg-card bg-clip-padding text-card-foreground shadow-card [--outer-inset:0px] [--outer-radius:var(--radius-card)] [--card-pad:var(--radius-card)]',
+        options.emphasis === 'subtle' && subtleEdge[intent],
         options.className,
       ),
     );
@@ -51,6 +51,7 @@ export const CardHeader = <M, const A extends View.Children<M> = []>(
     .class(
       'flex min-w-0 flex-auto flex-col gap-tight',
       'in-data-[slot=card]:py-[calc((var(--spacing-control-sm)-1.5rem)/2)]',
+      'in-data-[slot=card]:min-h-control-sm in-data-[slot=card]:justify-center',
     )
     .forward((title) =>
       h.div
@@ -59,7 +60,7 @@ export const CardHeader = <M, const A extends View.Children<M> = []>(
           cn(
             'flex flex-wrap items-center justify-between gap-x-section',
             'gap-y-related px-[calc(var(--spacing-card-text)+var(--spacing-card-inset))] pb-section',
-            'in-data-[slot=card]:mb-card-inset in-data-[slot=card]:gap-y-0 in-data-[slot=card]:px-card-text in-data-[slot=card]:py-card-band',
+            'in-data-[slot=card]:gap-y-related in-data-[slot=card]:px-(--card-pad) in-data-[slot=card]:pt-(--card-pad) in-data-[slot=card]:pb-0',
             options.className,
           ),
         )
@@ -91,24 +92,25 @@ export const CardDescription = <M>(h: Html.H<M>, options: Classed = {}) =>
  * root `data-edge` and sits in it unpadded.
  */
 export const CardContent = <M>(h: Html.H<M>, options: Classed = {}) =>
-  h.div
-    .attr('data-slot', 'card-content')
-    .class(
-      cn(
-        'overflow-clip border border-(--edge) bg-card bg-clip-padding p-container shadow-card',
-        'has-[>[data-edge]]:p-0',
-        'rounded-card in-data-[slot=card]:grow in-data-[slot=card]:rounded-inner',
-        options.className,
-      ),
-    );
+  h.div.attr('data-slot', 'card-content').class(
+    cn(
+      'overflow-clip border border-(--edge) bg-card bg-clip-padding p-container shadow-card',
+      'has-[>[data-edge]]:p-0',
+      'rounded-card',
+      // In a card it is the card's body: no surface of its own.
+      'in-data-[slot=card]:grow in-data-[slot=card]:rounded-none in-data-[slot=card]:border-0 in-data-[slot=card]:bg-transparent in-data-[slot=card]:shadow-none',
+      'in-data-[slot=card]:px-(--card-pad) in-data-[slot=card]:py-container in-data-[slot=card]:has-[>[data-edge]]:p-0',
+      options.className,
+    ),
+  );
 
-/** A band at the end of the card; its children sit in a row at the end (actions). The React kit's fold is not ported. */
+/** A band at the end of the card behind a hairline; its children sit in a row at the end (actions). The React kit's fold is not ported. */
 export const CardFooter = <M>(h: Html.H<M>, options: Classed = {}) =>
   h.div
     .attr('data-slot', 'card-footer')
     .class(
       cn(
-        'mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))] mb-card-band flex h-control-sm items-center justify-end gap-related px-card-text',
+        'flex items-center justify-end gap-related border-t border-(--edge) px-container py-related in-data-[slot=card]:px-(--card-pad) in-data-[slot=card]:py-container',
         options.className,
       ),
     );
