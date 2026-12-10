@@ -1,38 +1,9 @@
-/* An effect/ui app's stylesheet: Tailwind, then Pavo's tokens and roles (shared with the React kit), then the classes
-   these view functions write. Point `@source` at wherever the app keeps the Pavo modules. */
+/* An effect/ui app's stylesheet: Tailwind, then Pavo's tokens and roles (shared with the React kit), then Pavo's
+   component styles. Point `@source` at wherever the app keeps its own views. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '../../src/inter.css';
 @import '../../src/tailwind.css';
+@import './pavo/pavo.css';
 
 @source './';
-@source '../../src/components/ui/intent-variants.ts';
-
-/* The Spinner's arc (the React kit's SMIL, as CSS): a turn every 2s, the dash growing and running every 1.5s. */
-@keyframes pavo-spinner-turn {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@keyframes pavo-spinner-dash {
-  0% {
-    stroke-dasharray: 0 150;
-    stroke-dashoffset: 0;
-  }
-  50% {
-    stroke-dasharray: 42 150;
-    stroke-dashoffset: -16;
-  }
-  100% {
-    stroke-dasharray: 42 150;
-    stroke-dashoffset: -59;
-  }
-}
-
-.pavo-spinner-arc {
-  transform-origin: 12px 12px;
-  animation:
-    pavo-spinner-turn 2s linear infinite,
-    pavo-spinner-dash 1.5s linear infinite;
-}

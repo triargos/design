@@ -1,0 +1,75 @@
+/* Card: `data-intent` (`neutral`, `destructive`, `warning`) and `data-emphasis="subtle"` to tint the frame. Its parts
+   read the card around them with `[data-slot=card] &`, in place of the React kit's context. */
+
+@layer components {
+  /* The frame: the theme's `--shell` lifted halfway to `--card`, edged by a hairline. */
+  :where([data-slot='card']) {
+    @apply flex flex-col rounded-card border border-(--edge) bg-(--card-shell) bg-clip-padding p-card-inset [--outer-inset:var(--spacing-card-inset)] [--outer-radius:var(--radius-card)];
+    @apply [--card-shell:color-mix(in_oklch,var(--shell),var(--card)_55%)];
+  }
+
+  :where([data-slot='card'][data-emphasis='subtle'][data-intent='destructive']) {
+    @apply [--card-shell:var(--destructive-subtle)];
+  }
+
+  :where([data-slot='card'][data-emphasis='subtle'][data-intent='warning']) {
+    @apply [--card-shell:var(--warning-subtle)];
+  }
+
+  :where([data-slot='card-header']) {
+    @apply flex flex-wrap items-center justify-between gap-x-section gap-y-related px-[calc(var(--spacing-card-text)+var(--spacing-card-inset))] pb-section;
+  }
+
+  :where([data-slot='card'] [data-slot='card-header']) {
+    @apply mb-card-inset gap-y-0 px-card-text py-card-band;
+  }
+
+  :where([data-slot='card-heading-row']) {
+    @apply flex min-w-0 flex-auto items-center gap-related;
+  }
+
+  :where([data-slot='card-heading']) {
+    @apply flex min-w-0 flex-auto flex-col gap-tight;
+  }
+
+  :where([data-slot='card'] [data-slot='card-heading']) {
+    @apply py-[calc((var(--spacing-control-sm)-1.5rem)/2)];
+  }
+
+  :where([data-slot='card-actions']) {
+    @apply flex shrink-0 items-center gap-related;
+  }
+
+  :where([data-slot='card-title']) {
+    @apply text-heading text-balance;
+  }
+
+  :where([data-slot='card'] [data-slot='card-title']) {
+    @apply text-subheading;
+  }
+
+  :where([data-slot='card'][data-intent='destructive'] [data-slot='card-title']) {
+    @apply text-destructive;
+  }
+
+  :where([data-slot='card'][data-intent='warning'] [data-slot='card-title']) {
+    @apply text-warning;
+  }
+
+  :where([data-slot='card-description']) {
+    @apply max-w-prose overflow-hidden text-body text-pretty text-muted-foreground;
+  }
+
+  /* The panel. A part that runs to the edge (`data-edge`) sits in it unpadded. */
+  :where([data-slot='card-content']) {
+    @apply overflow-clip rounded-card border border-(--edge) bg-card bg-clip-padding p-container shadow-card has-[>[data-edge]]:p-0;
+  }
+
+  :where([data-slot='card'] [data-slot='card-content']) {
+    @apply grow rounded-inner;
+  }
+
+  :where([data-slot='card-footer']) {
+    @apply mt-[calc(var(--spacing-card-band)+var(--spacing-card-inset))] mb-card-band flex h-control-sm items-center justify-end gap-related px-card-text;
+  }
+}

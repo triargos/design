@@ -1,0 +1,20 @@
+/* Alert: `data-intent`, always `data-emphasis="subtle"`. */
+
+@layer components {
+  :where([data-slot='alert']) {
+    @apply paint-subtle flex w-full items-center gap-3 rounded-(--alert-radius) p-container text-body;
+    @apply max-sm:has-data-[slot=alert-action]:flex-col max-sm:has-data-[slot=alert-action]:items-start;
+  }
+
+  :where([data-slot='alert'][data-intent='neutral']) {
+    @apply text-muted-foreground;
+  }
+
+  :where([data-slot='alert-content']) {
+    @apply max-w-prose min-w-0 flex-1 p-tight text-pretty [text-box:trim-both_cap_alphabetic];
+  }
+
+  :where([data-slot='alert-action']) {
+    @apply shrink-0 max-sm:ms-tight sm:ms-auto;
+  }
+}

@@ -1,0 +1,21 @@
+@layer components {
+  :where([data-slot='progress']) {
+    @apply flex flex-wrap items-center gap-related;
+  }
+
+  :where([data-slot='progress-label']) {
+    @apply text-label;
+  }
+
+  :where([data-slot='progress-value']) {
+    @apply ml-auto text-body text-muted-foreground tabular-nums;
+  }
+
+  :where([data-slot='progress-track']) {
+    @apply relative flex h-track w-full items-center overflow-x-hidden rounded-track bg-muted;
+  }
+
+  :where([data-slot='progress-indicator']) {
+    @apply h-full rounded-track bg-primary-solid transition-[width] duration-move ease-move motion-reduce:transition-none;
+  }
+}

@@ -1,14 +1,16 @@
 import type { Html } from 'effect/ui/html';
 import { Progress as KitProgress, type ProgressProps } from 'effect/ui/kit';
 
-import { cn } from './cn.ts';
+import { dataAttrs } from './data.ts';
+
+type ProgressRoot<M, R> = Html.Element<M, R, Html.EventsOf<'div'>, HTMLDivElement, 'div'>;
 
 /**
- * The kit's `Progress`, drawn as Pavo's: the label and the value above a track. Called as the kit's (`props.value`,
- * `null` while indeterminate), minus `view`, plus the `label` text and `showValue`. Headless, so two in one view each
- * need a `key`. Without a `label`, name the bar with `ariaLabel`.
+ * The kit's `Progress`, drawn as Pavo's (`progress.css`): the label and the value above a track. `props.value` is
+ * `null` while indeterminate. The kit's is a headless component, so this returns a child: two in one view each need a
+ * `key`, and classes go on the `element` you pass for the root. Without a `label`, name the bar with `ariaLabel`.
  */
-export const Progress = <M>(
+export const Progress = <M, R = never>(
   h: Html.H<M>,
   options: {
     readonly key?: string | undefined;
@@ -17,7 +19,8 @@ export const Progress = <M>(
     readonly ariaLabel?: string | undefined;
     /** Show the value text after the label. */
     readonly showValue?: boolean | undefined;
-    readonly className?: string | undefined;
+    /** The root to draw on: `h.div` with classes of your own. */
+    readonly element?: ProgressRoot<M, R> | undefined;
   },
 ) =>
   KitProgress(h, {
@@ -26,31 +29,17 @@ export const Progress = <M>(
     view: (progress) =>
       progress
         .root(
-          h.div
-            .attrs({ 'data-slot': 'progress', 'aria-label': options.ariaLabel })
-            .class(cn('flex flex-wrap items-center gap-related', options.className)),
+          (options.element ?? (h.div as ProgressRoot<M, R>)).attrs({
+            'aria-label': options.ariaLabel,
+            ...dataAttrs({ slot: 'progress' }),
+          }),
         )
         .children(
           options.label !== undefined &&
-            progress.label(h.span.attr('data-slot', 'progress-label').class('text-label')).children(options.label),
-          options.showValue === true &&
-            progress.value(
-              h.span.attr('data-slot', 'progress-value').class('ml-auto text-body text-muted-foreground tabular-nums'),
-            ),
+            progress.label(h.span.attrs(dataAttrs({ slot: 'progress-label' }))).children(options.label),
+          options.showValue === true && progress.value(h.span.attrs(dataAttrs({ slot: 'progress-value' }))),
           progress
-            .track(
-              h.div
-                .attr('data-slot', 'progress-track')
-                .class('relative flex h-track w-full items-center overflow-x-hidden rounded-track bg-muted'),
-            )
-            .children(
-              progress.indicator(
-                h.div
-                  .attr('data-slot', 'progress-indicator')
-                  .class(
-                    'h-full rounded-track bg-primary-solid transition-[width] duration-move ease-move motion-reduce:transition-none',
-                  ),
-              ),
-            ),
+            .track(h.div.attrs(dataAttrs({ slot: 'progress-track' })))
+            .children(progress.indicator(h.div.attrs(dataAttrs({ slot: 'progress-indicator' })))),
         ),
   });

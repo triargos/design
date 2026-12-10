@@ -177,78 +177,82 @@ export const SettingsPage = Html.component({
           ),
         ),
 
-        Card(h, { className: 'md:col-span-2' }).children(
-          CardHeader(h, {
-            actions: [Button(h, { size: 'sm' }).children(Icon(h, IconPlus, { inline: 'inline-start' }), 'Invite')],
-          }).children(CardTitle(h).children('Team'), CardDescription(h).children('Three people on this project.')),
-          CardContent(h).children(
-            h.ul
-              .attr('data-edge', '')
-              .class('flex flex-col divide-y divide-(--edge)')
-              .children(
-                MEMBERS.map((m) =>
-                  h.li
-                    .key(m.email)
-                    .class('flex items-center gap-related px-container py-related')
-                    .children(
-                      h.span
-                        .class(
-                          'grid size-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-medium text-muted-foreground',
-                        )
-                        .children(initials(m.name)),
-                      h.div
-                        .class('flex min-w-0 flex-1 flex-col')
-                        .children(
-                          h.span.class('font-medium').children(m.name),
-                          h.span.class('truncate text-sm text-muted-foreground').children(m.email),
-                        ),
-                      h.span
-                        .class('inline-flex items-center gap-related text-sm text-muted-foreground')
-                        .children(
-                          StatusDot(h, { intent: m.online ? 'success' : 'neutral' }),
-                          m.online ? 'Online' : 'Away',
-                        ),
-                      Badge(h, { emphasis: 'outline' }).children(m.role),
-                    ),
+        Card(h)
+          .class('md:col-span-2')
+          .children(
+            CardHeader(h, {
+              actions: [Button(h, { size: 'sm' }).children(Icon(h, IconPlus, { inline: 'inline-start' }), 'Invite')],
+            }).children(CardTitle(h).children('Team'), CardDescription(h).children('Three people on this project.')),
+            CardContent(h).children(
+              h.ul
+                .attr('data-edge', '')
+                .class('flex flex-col divide-y divide-(--edge)')
+                .children(
+                  MEMBERS.map((m) =>
+                    h.li
+                      .key(m.email)
+                      .class('flex items-center gap-related px-container py-related')
+                      .children(
+                        h.span
+                          .class(
+                            'grid size-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-medium text-muted-foreground',
+                          )
+                          .children(initials(m.name)),
+                        h.div
+                          .class('flex min-w-0 flex-1 flex-col')
+                          .children(
+                            h.span.class('font-medium').children(m.name),
+                            h.span.class('truncate text-sm text-muted-foreground').children(m.email),
+                          ),
+                        h.span
+                          .class('inline-flex items-center gap-related text-sm text-muted-foreground')
+                          .children(
+                            StatusDot(h, { intent: m.online ? 'success' : 'neutral' }),
+                            m.online ? 'Online' : 'Away',
+                          ),
+                        Badge(h, { emphasis: 'outline' }).children(m.role),
+                      ),
+                  ),
                 ),
-              ),
+            ),
           ),
-        ),
 
-        Card(h, { intent: 'destructive', emphasis: 'subtle', className: 'md:col-span-2' }).children(
-          CardHeader(h).children(
-            CardTitle(h).children('Danger zone'),
-            CardDescription(h).children('These cannot be undone.'),
-          ),
-          CardContent(h).children(
-            h.ul
-              .attr('data-edge', '')
-              .class('flex flex-col divide-y divide-(--edge)')
-              .children(
-                DANGERS.map((d) =>
-                  h.li
-                    .key(d.key)
-                    .class('flex items-center gap-section px-container py-container')
-                    .children(
-                      h.div
-                        .class('flex min-w-0 flex-1 flex-col gap-tight')
-                        .children(
-                          h.span.class('font-medium').children(d.title),
-                          h.span.class('text-sm text-muted-foreground').children(d.description),
-                        ),
-                      Button(
-                        h,
-                        d.key === 'delete'
-                          ? { intent: 'destructive', size: 'sm' }
-                          : { emphasis: 'outline', size: 'sm' },
-                      )
-                        .class('shrink-0')
-                        .children(d.action),
-                    ),
+        Card(h, { intent: 'destructive', emphasis: 'subtle' })
+          .class('md:col-span-2')
+          .children(
+            CardHeader(h).children(
+              CardTitle(h).children('Danger zone'),
+              CardDescription(h).children('These cannot be undone.'),
+            ),
+            CardContent(h).children(
+              h.ul
+                .attr('data-edge', '')
+                .class('flex flex-col divide-y divide-(--edge)')
+                .children(
+                  DANGERS.map((d) =>
+                    h.li
+                      .key(d.key)
+                      .class('flex items-center gap-section px-container py-container')
+                      .children(
+                        h.div
+                          .class('flex min-w-0 flex-1 flex-col gap-tight')
+                          .children(
+                            h.span.class('font-medium').children(d.title),
+                            h.span.class('text-sm text-muted-foreground').children(d.description),
+                          ),
+                        Button(
+                          h,
+                          d.key === 'delete'
+                            ? { intent: 'destructive', size: 'sm' }
+                            : { emphasis: 'outline', size: 'sm' },
+                        )
+                          .class('shrink-0')
+                          .children(d.action),
+                      ),
+                  ),
                 ),
-              ),
+            ),
           ),
-        ),
       ),
     ),
 });

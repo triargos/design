@@ -1,0 +1,94 @@
+/* Field and its layout parts. The kit writes `data-invalid`, `data-disabled`, `data-touched` and `data-focused` on
+   every part of a field; Pavo adds `data-orientation` on the root and `data-required` on the label. */
+
+@layer components {
+  :where([data-slot='field-set']) {
+    @apply flex flex-col gap-section has-[>[data-slot=radio-group]]:gap-related;
+  }
+
+  :where([data-slot='field-legend'][data-variant='label']) {
+    @apply mb-related text-label;
+  }
+
+  :where([data-slot='field-legend'][data-variant='legend']) {
+    @apply mb-section text-heading;
+  }
+
+  :where([data-slot='field-group']) {
+    @apply flex w-full flex-col;
+  }
+
+  :where([data-slot='field-group'][data-gap='group']) {
+    @apply gap-section;
+  }
+
+  :where([data-slot='field-group'][data-gap='related']) {
+    @apply gap-related;
+  }
+
+  :where([data-slot='field-group'][data-columns='2']) {
+    @apply grid md:grid-cols-2;
+  }
+
+  :where([data-slot='field']) {
+    @apply flex w-full gap-section data-invalid:text-destructive;
+  }
+
+  :where([data-slot='field'][data-orientation='vertical']) {
+    @apply flex-col gap-related [&>*]:w-full [&>.sr-only]:w-auto;
+  }
+
+  /* Beside a checkbox, radio or switch: the control and its label in a row, the switch centered on them. */
+  :where([data-slot='field'][data-orientation='horizontal']) {
+    @apply flex-row flex-wrap items-center;
+    @apply [&>[data-slot=field-label]]:flex-auto [&>[data-slot=field-content]]:flex-[1_1_10rem];
+    @apply [&:has(>[role=checkbox],>[role=radio])]:gap-related;
+    @apply has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-0.5;
+    @apply [&>[data-slot=switch]]:self-center;
+    @apply [&:not(:has(>[role=checkbox],>[role=radio],>[data-slot=textarea]))>[data-slot=field-content]]:self-center;
+  }
+
+  :where([data-slot='field-content']) {
+    @apply flex flex-1 flex-col gap-tight leading-snug;
+  }
+
+  /* `required`: an asterisk the screen reader skips (`/ ""`), as React's `aria-hidden` span. */
+  :where([data-slot='field-label']) {
+    @apply flex w-fit items-center gap-related text-label select-none;
+    @apply data-required:after:-ml-[calc(var(--spacing-related)/2)] data-required:after:text-caption data-required:after:text-muted-foreground data-required:after:content-['*'_/_''];
+  }
+
+  :where([data-slot='field'][data-disabled] [data-slot='field-label'], :disabled ~ [data-slot='field-label']) {
+    @apply text-disabled-foreground;
+  }
+
+  :where(:disabled ~ [data-slot='field-label']) {
+    @apply cursor-not-allowed;
+  }
+
+  :where([data-slot='field-description']) {
+    @apply text-body font-normal text-muted-foreground;
+    @apply last:mt-0 nth-last-2:-mt-[calc(var(--spacing-related)-var(--spacing-tight))];
+    @apply [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary;
+  }
+
+  :where([data-slot='field']:has([data-orientation='horizontal']) [data-slot='field-description']) {
+    @apply text-balance;
+  }
+
+  :where([data-slot='field-error']) {
+    @apply text-body font-normal text-destructive;
+  }
+
+  :where([data-slot='field-separator']) {
+    @apply relative -my-related h-5 text-body;
+  }
+
+  :where([data-slot='field-separator'] > [data-slot='separator']) {
+    @apply absolute inset-0 top-1/2;
+  }
+
+  :where([data-slot='field-separator-content']) {
+    @apply relative mx-auto block w-fit bg-surface px-related text-muted-foreground;
+  }
+}

@@ -103,9 +103,10 @@ export const Showcase = Html.component({
           Button(h, { props: { disabled: true } }).children('Disabled'),
           PendingButton(h, {
             key: 'save',
-            props: { pending: model.saving, intent: 'primary' },
-            onEmit: { Pressed: () => Message.ClickedSave() },
-            slots: { label: 'Save changes' },
+            intent: 'primary',
+            props: { pending: model.saving },
+            onPress: Message.ClickedSave(),
+            label: 'Save changes',
           }),
           model.saving && Button(h, { emphasis: 'ghost', onPress: Message.ClickedDone() }).children('Finish'),
         ),
@@ -125,7 +126,7 @@ export const Showcase = Html.component({
               .children(StatusDot(h, { intent: 'success' }), 'Online'),
             h.span.class('inline-flex items-center gap-related').children(StatusDot(h, { intent: 'warning' }), 'Away'),
             KbdGroup(h).children(Kbd(h).children('⌘'), Kbd(h).children('K')),
-            Spinner(h, { className: 'text-muted-foreground' }),
+            Spinner(h).class('text-muted-foreground'),
           ),
       ),
 
@@ -193,7 +194,7 @@ export const Showcase = Html.component({
                 Checkbox(h, {
                   element: field.control(h.button),
                   props: { checked: model.terms },
-                  onEmit: { Toggled: ({ checked }) => Message.ToggledTerms({ checked }) },
+                  onToggle: ({ checked }) => Message.ToggledTerms({ checked }),
                 }),
                 field.label(h.label).children('I accept the terms'),
               ),
@@ -218,10 +219,10 @@ export const Showcase = Html.component({
         h.div
           .class('flex items-center gap-related')
           .children(
-            Skeleton(h, { className: 'size-10 rounded-full' }),
+            Skeleton(h).class('size-10 rounded-full'),
             h.div
               .class('flex flex-1 flex-col gap-tight')
-              .children(Skeleton(h, { className: 'h-4 w-1/2' }), Skeleton(h, { className: 'h-4 w-1/3' })),
+              .children(Skeleton(h).class('h-4 w-1/2'), Skeleton(h).class('h-4 w-1/3')),
           ),
       ),
 

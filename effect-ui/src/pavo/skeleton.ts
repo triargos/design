@@ -1,17 +1,13 @@
 import type { Html } from 'effect/ui/html';
 
-import { cn } from './cn.ts';
-
-const skeletonClass = (className: string | undefined) =>
-  cn('block animate-skeleton rounded-control-xs bg-skeleton', className);
+import { dataAttrs } from './data.ts';
 
 /**
- * A loading region in the shape of its content, pulsing in opacity. The React kit restarts each pulse on the document
- * timeline so late skeletons pulse in step; that needs a mount here and is left out.
+ * A loading region in the shape of its content, pulsing in opacity: give it a size with `.class()`. The React kit
+ * restarts each pulse on the document timeline so late skeletons pulse in step; that needs a mount here and is left
+ * out. Styles: `skeleton.css`.
  */
-export const Skeleton = <M>(h: Html.H<M>, options: { readonly className?: string | undefined } = {}) =>
-  h.div.attr('data-slot', 'skeleton').class(skeletonClass(options.className));
+export const Skeleton = <M>(h: Html.H<M>) => h.div.attrs(dataAttrs({ slot: 'skeleton' }));
 
 /** A `Skeleton` that sits inside a `<p>`. */
-export const SkeletonInline = <M>(h: Html.H<M>, options: { readonly className?: string | undefined } = {}) =>
-  h.span.attr('data-slot', 'skeleton').class(skeletonClass(options.className));
+export const SkeletonInline = <M>(h: Html.H<M>) => h.span.attrs(dataAttrs({ slot: 'skeleton' }));

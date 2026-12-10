@@ -1,0 +1,69 @@
+/* The field surface, shared by `Input`, `Textarea` and a future `InputGroup`, as utilities: `field-surface` and one
+   scope. `field-surface-self` on the focusable control; `field-surface-within` on a wrapper whose descendants take focus
+   and carry `aria-invalid`; `field-surface-group` on an input group (only its `[data-slot=input-group-control]` drives
+   focus). */
+
+@utility field-surface {
+  @apply hit-area relative isolate after:-z-1 rounded-(--field-radius) border border-(--field-edge) bg-surface [--field-edge:var(--edge-field)] bg-clip-padding shadow-field [--field-radius:var(--radius-control)] [--outer-radius:var(--field-radius)] dark:bg-[color-mix(in_oklab,var(--edge-field)_32%,transparent)];
+  @apply before:pointer-events-none before:absolute before:inset-0 before:rounded-[max(0px,calc(var(--field-radius)-1px))] before:shadow-field-edge;
+  @apply transition-[background-color,border-color,box-shadow] duration-feedback outline-none;
+  @apply [--field-seat-pad:calc(var(--spacing-field-inset)-1px)] [--field-text-pad:calc(var(--spacing-item)-1px)];
+}
+
+@utility field-surface-self {
+  @apply focus-visible:border-ring focus-visible:shadow-none focus-visible:ring-3 focus-visible:ring-ring/24;
+  @apply aria-expanded:border-ring aria-expanded:shadow-none aria-expanded:ring-3 aria-expanded:ring-ring/24;
+  @apply aria-invalid:[--field-edge:color-mix(in_oklch,var(--destructive)_40%,transparent)];
+  @apply focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/16 dark:focus-visible:aria-invalid:ring-destructive/24;
+  @apply disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-64 disabled:shadow-field-flat disabled:before:shadow-none;
+  @apply [&:is([readonly],[data-readonly])]:text-muted-foreground [&:is([readonly],[data-readonly])]:shadow-field-flat;
+  @apply [&:is([readonly],[data-readonly])]:focus-visible:border-(--field-edge) [&:is([readonly],[data-readonly])]:focus-visible:shadow-field-flat [&:is([readonly],[data-readonly])]:focus-visible:ring-0;
+}
+
+@utility field-surface-group {
+  @apply has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:shadow-none has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/24;
+  @apply has-[[data-slot=input-group-control][aria-expanded=true]]:border-ring has-[[data-slot=input-group-control][aria-expanded=true]]:shadow-none has-[[data-slot=input-group-control][aria-expanded=true]]:ring-3 has-[[data-slot=input-group-control][aria-expanded=true]]:ring-ring/24;
+  @apply has-[[data-slot][aria-invalid=true]]:[--field-edge:color-mix(in_oklch,var(--destructive)_40%,transparent)];
+  @apply has-[[data-slot][aria-invalid=true]:focus-visible]:border-destructive/64 has-[[data-slot][aria-invalid=true]:focus-visible]:ring-destructive/16 dark:has-[[data-slot][aria-invalid=true]:focus-visible]:ring-destructive/24;
+  @apply has-[[data-slot=input-group-control]:disabled]:opacity-64 has-[[data-slot=input-group-control]:disabled]:shadow-field-flat has-[[data-slot=input-group-control]:disabled]:before:shadow-none;
+  @apply has-[[data-slot=input-group-control]:is([readonly],[data-readonly])]:text-muted-foreground has-[[data-slot=input-group-control]:is([readonly],[data-readonly])]:shadow-field-flat;
+  @apply has-[[data-slot=input-group-control]:is([readonly],[data-readonly]):focus-visible]:border-(--field-edge) has-[[data-slot=input-group-control]:is([readonly],[data-readonly]):focus-visible]:shadow-field-flat has-[[data-slot=input-group-control]:is([readonly],[data-readonly]):focus-visible]:ring-0;
+}
+
+@utility field-surface-within {
+  @apply focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/24 focus-within:shadow-none;
+  @apply has-aria-invalid:[--field-edge:color-mix(in_oklch,var(--destructive)_40%,transparent)];
+  @apply focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 dark:focus-within:has-aria-invalid:ring-destructive/24;
+  @apply aria-invalid:[--field-edge:color-mix(in_oklch,var(--destructive)_40%,transparent)];
+  @apply focus-within:aria-invalid:border-destructive/64 focus-within:aria-invalid:ring-destructive/16 dark:focus-within:aria-invalid:ring-destructive/24;
+  @apply has-[[readonly],[data-readonly]]:text-muted-foreground has-[[readonly],[data-readonly]]:shadow-field-flat;
+  @apply has-[[readonly],[data-readonly]]:focus-within:border-(--field-edge) has-[[readonly],[data-readonly]]:focus-within:shadow-field-flat has-[[readonly],[data-readonly]]:focus-within:ring-0;
+  @apply has-disabled:opacity-64 has-disabled:shadow-field-flat has-disabled:before:shadow-none;
+  @apply data-disabled:cursor-not-allowed data-disabled:opacity-64 data-disabled:shadow-field-flat data-disabled:before:shadow-none;
+}
+
+@layer components {
+  /* Input: the surface is the `<label data-slot="input">` around the `<input data-slot="input-control">`. */
+  :where([data-slot='input']) {
+    @apply field-surface field-surface-within;
+    @apply flex h-control w-full min-w-0 cursor-text items-center px-(--field-text-pad) text-control max-md:text-[1rem];
+    @apply has-[[type=file]]:cursor-pointer has-[[type=file]]:pl-[calc(var(--field-seat-pad)-1px)];
+  }
+
+  /* `ghost`: reads as text in a row of editable values; shows as the field on hover and focus. */
+  :where([data-slot='input'][data-emphasis='ghost']) {
+    @apply not-hover:not-focus-within:not-has-aria-invalid:border-transparent not-hover:not-focus-within:not-has-aria-invalid:bg-transparent not-hover:not-focus-within:not-has-aria-invalid:shadow-none not-hover:not-focus-within:not-has-aria-invalid:before:shadow-none;
+  }
+
+  :where([data-slot='input-control']) {
+    @apply h-full w-full min-w-0 flex-1 bg-transparent p-0 outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed;
+    @apply [&[type=file]]:h-auto [&[type=file]]:cursor-pointer [&[type=file]]:p-px [&[type=file]]:text-muted-foreground [&[type=file]]:[--outer-inset:var(--spacing-field-inset)];
+    @apply file:me-related file:h-field-seat file:cursor-pointer file:rounded-inner file:border-0 file:bg-(--neutral-subtle) file:px-(--field-chip-pad-x) file:text-control file:font-medium file:text-(--neutral-subtle-foreground) file:transition-colors file:duration-feedback hover:file:bg-[color-mix(in_oklch,var(--neutral-subtle),var(--neutral)_8%)];
+  }
+
+  /* Textarea: the surface on the control itself; grows with `rows`. */
+  :where([data-slot='textarea']) {
+    @apply field-surface field-surface-self [--field-radius:var(--radius-area)];
+    @apply flex min-h-(--textarea-min-height) w-full px-(--field-text-pad) py-field-pad-y text-control outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed max-md:text-[1rem];
+  }
+}

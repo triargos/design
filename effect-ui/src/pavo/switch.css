@@ -1,0 +1,38 @@
+/* Switch: `data-size`, and the kit's `data-checked` and `data-disabled` on the root and the thumb. */
+
+@layer components {
+  :where([data-slot='switch']) {
+    @apply relative inline-flex shrink-0 items-center rounded-track bg-foreground/14 p-(--switch-inset) outline-none;
+    @apply [--switch-stretch:0px] h-[calc(var(--thumb-size)+var(--switch-inset)*2)] w-(--track);
+    @apply transition-[background-color,box-shadow] duration-feedback;
+    @apply after:absolute after:-inset-x-3 after:-inset-y-2;
+    @apply not-data-disabled:hover:bg-foreground/20 not-data-disabled:active:[--switch-stretch:--spacing(1)];
+    @apply data-checked:bg-primary-solid not-data-disabled:data-checked:hover:bg-[color-mix(in_oklch,var(--primary-solid),black_8%)];
+    @apply focus-visible:ring-3 focus-visible:inset-ring focus-visible:ring-ring/24 focus-visible:inset-ring-ring;
+    @apply aria-invalid:inset-ring aria-invalid:inset-ring-destructive-border focus-visible:aria-invalid:ring-destructive/16;
+    @apply data-disabled:cursor-not-allowed data-disabled:bg-disabled;
+  }
+
+  :where([data-slot='switch'][data-size='default']) {
+    @apply [--thumb-size:var(--switch-thumb)] [--track:var(--switch-width)];
+  }
+
+  :where([data-slot='switch'][data-size='sm']) {
+    @apply [--thumb-size:var(--switch-thumb-sm)] [--track:var(--switch-width-sm)];
+  }
+
+  /* Inside a label that has focus (the label shows it), no second ring. */
+  :where([data-slot='field-label']:has(:focus-visible) [data-slot='switch']) {
+    @apply ring-0;
+  }
+
+  :where([data-slot='switch-thumb']) {
+    @apply pointer-events-none block h-(--thumb-size) w-[calc(var(--thumb-size)+var(--switch-stretch))] rounded-track bg-thumb shadow-thumb;
+    @apply transition-[width,translate,background-color] duration-move ease-move motion-reduce:transition-none;
+    @apply data-checked:translate-x-[calc(var(--track)-var(--switch-inset)*2-var(--thumb-size)-var(--switch-stretch))] data-checked:bg-primary-solid-foreground;
+  }
+
+  :where([data-slot='switch'][data-disabled] [data-slot='switch-thumb']) {
+    @apply bg-disabled-foreground data-checked:bg-disabled-foreground;
+  }
+}

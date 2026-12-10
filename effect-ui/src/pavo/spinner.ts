@@ -1,6 +1,6 @@
 import type { Html } from 'effect/ui/html';
 
-import { cn } from './cn.ts';
+import { dataAttrs } from './data.ts';
 
 const ring = {
   cx: '12',
@@ -13,13 +13,11 @@ const ring = {
 
 /**
  * A growing arc on a faint track, in `currentColor` (from Cloudflare Kumo's `Loader`, MIT). Decorative: the busy element
- * announces itself (`Button` sets `aria-busy`). The React kit animates with SMIL; effect/ui has no `<animate>` tag, so the
- * arc runs on the `pavo-spinner-*` keyframes in `styles.css`. Reduced motion: a still arc.
+ * announces itself (`PendingButton` sets `aria-busy`). The React kit animates with SMIL; effect/ui has no `<animate>`
+ * tag, so the arc runs on keyframes (`spinner.css`). Reduced motion: a still arc. `size` is in pixels; a `size-*` class
+ * chained on the result wins.
  */
-export const Spinner = <M>(
-  h: Html.H<M>,
-  options: { readonly size?: number | undefined; readonly className?: string | undefined } = {},
-) => {
+export const Spinner = <M>(h: Html.H<M>, options: { readonly size?: number | undefined } = {}) => {
   const size = String(options.size ?? 20);
   return h.svg
     .attrs({
@@ -29,14 +27,16 @@ export const Spinner = <M>(
       viewBox: '0 0 24 24',
       stroke: 'currentColor',
       'aria-hidden': 'true',
-      'data-slot': 'spinner',
+      ...dataAttrs({ slot: 'spinner' }),
     })
-    .class(cn('shrink-0', options.className))
     .children(
-      h.circle
-        .attrs({ ...ring, 'stroke-dasharray': '42 150', transform: 'rotate(-90 12 12)' })
-        .class('motion-safe:hidden'),
-      h.circle.attrs(ring).class('pavo-spinner-arc motion-reduce:hidden'),
+      h.circle.attrs({
+        ...ring,
+        'stroke-dasharray': '42 150',
+        transform: 'rotate(-90 12 12)',
+        ...dataAttrs({ slot: 'spinner-still' }),
+      }),
+      h.circle.attrs({ ...ring, ...dataAttrs({ slot: 'spinner-arc' }) }),
       h.circle.attrs({ ...ring, opacity: '0.1' }),
     );
 };

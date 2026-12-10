@@ -13,62 +13,70 @@ pnpm typecheck
 ## Use in an app
 
 - Stylesheet: import `src/styles.css`, or copy its imports: `tailwindcss`, `tw-animate-css`, the kit's `tailwind.css`
-  and `inter.css`, an `@source` for these modules, and the Spinner keyframes. Render the branded colors once with
+  and `inter.css`, then `pavo/pavo.css`, and an `@source` for your own views. Render the branded colors once with
   `brandingThemeCss(theme)` into a `<style>` (`src/main.ts`).
 - `tsconfig`: effect/ui needs `strict` and `exactOptionalPropertyTypes`.
-- Shared with the React kit, imported, not copied: `cn` (`src/lib/utils.ts`), `intentVariants`, the theme generator.
+- Shared with the React kit, imported, not copied: the tokens (`tailwind.css`), `INTENTS` and `EMPHASES`, the theme
+  generator. The component styles are this package's own (`pavo/*.css`).
 
-## Shape of a component
+## Conventions
 
-Each component is the kit's own call, styled. Pavo adds its style options (`intent`, `emphasis`, `size`); everything
-else is the kit's, so the `effect/ui/kit` JSDoc describes it.
+Every component is called the same way, and is styled the same way.
 
 ```ts
-Button(h, { intent: 'primary', onPress: Message.ClickedSave() }).children('Save');
-Toggle(h, { props: { pressed: model.bold }, onToggle: ({ pressed }) => Message.ToggledBold({ pressed }) }).children(
-  'Bold',
-);
-
-Field(h, {
-  key: 'name',
-  props: { invalid: model.name === '', described: true, required: true },
-  view: (field) =>
-    field.root(h.div).children(
-      field.label(h.label).children('Name'),
-      Input(h, {
-        element: field.control(h.input),
-        props: { value: model.name },
-        onUpdate: ({ value }) => Message.UpdatedName({ name: value }),
-      }),
-      field.description(h.p).children('Shown on your profile.'),
-      field.error(h.div)?.children('A name is required.'),
-    ),
+Button(h, { intent: 'primary', size: 'sm', onPress: Message.ClickedSave() }).children('Save');
+Switch(h, { props: { checked: model.notify }, onToggle: ({ checked }) => Message.ToggledNotify({ checked }) });
+Checkbox(h, {
+  key: 'terms',
+  props: { checked: model.terms },
+  onToggle: ({ checked }) => Message.ToggledTerms({ checked }),
 });
+PendingButton(h, {
+  key: 'save',
+  intent: 'primary',
+  props: { pending: model.saving },
+  onPress: Message.ClickedSave(),
+  label: 'Save',
+});
+Card(h, { intent: 'destructive', emphasis: 'subtle' }).class('md:col-span-2').children(/* … */);
 ```
 
-- **Kit-shaped.** `props` is the kit's props type (`SwitchProps`, `ToggleProps`, `InputProps`, `CheckboxProps`,
-  `ProgressProps`), events have the kit's payloads (`onToggle: ({ checked }) => …`, `onUpdate: ({ value }) => …`,
-  Checkbox's `onEmit: { Toggled }`). A styled component is the kit's minus `view`.
-- **`element` stacks parts.** Every control takes the element to draw on, so a `Field`'s `field.control(h.input)` gives
-  it its id, `aria-invalid` and `aria-describedby`; later, a tooltip or popover trigger can be a `Button` the same way.
-- **Field is the kit's headless `Field`** with Pavo's styles layered on its parts with `p.part`. It generates the ids,
-  points the label at the control, and writes `data-invalid` / `data-disabled` / `data-touched` / `data-focused`, which
-  the styles read. `required` puts the label's asterisk in CSS (`content: '*' / ''`, silent to screen readers).
-- **CSS instead of context.** A part reads where it sits from its parent's data attributes: card parts restyle inside a
-  `data-slot=card` (`in-data-[slot=card]:`), empty parts follow the root's `data-size` (`group-data-[size=sm]/empty:`).
-  No `inCard` or `size` threading.
-- **Real components where there is state.** `PendingButton` owns its Model: it holds the spinner for at least 800 ms
-  with a keyed `Subscription`, as React's hook does. Its label is the `label` slot; a press comes back as `Pressed`.
-- **Returns the builder.** Chain children, attributes and handlers on the result. Where the root is a wrapper
-  (`Input`'s surface, `CardHeader`'s title column), the chain lands on the inner element through `forward`. `.class()`
-  appends without merging; `className` (where offered) merges with `cn`.
-- **Icons** are Tabler nodes as data: `Icon(h, IconX)`. Add the ones an app needs to `icons.ts`.
+**One options shape.** `Component(h, options)`, where `options` holds:
+
+- the variants, at the top: `intent`, `emphasis`, `size`, `shape`, `orientation`;
+- `props`: the kit's props (behaviour and state: `checked`, `value`, `disabled`, `pending`), so the `effect/ui/kit`
+  JSDoc describes them;
+- `on<Event>`: the message an event sends, named after the kit's event (`onPress`, `onToggle`, `onUpdate`), with the
+  kit's payload (`({ checked }) => …`);
+- `element`: another part's builder to draw on, such as a `Field`'s `field.control(h.input)`;
+- `key`: only for the components (`Checkbox`, `Progress`, `PendingButton`, `Field`), when one view draws two.
+
+`Field` is the one exception to "variants at the top": it keeps the kit's `Field` call shape (a headless component
+wrapping the kit's, as effect/ui's kit guide does it), so its `orientation` and `required` ride in `props`.
+
+**Variants are data attributes.** A part writes what it is as `data-slot` and its variants as `data-intent`,
+`data-emphasis`, `data-size`… (`dataAttrs` in `data.ts`), next to the kit's own state attributes (`data-checked`,
+`data-disabled`, `data-invalid`). Each component's stylesheet (`button.css`, `card.css`…) keys on them, so CSS, a test or
+devtools can see which variant a part is, and a part reads where it sits from its parent's attributes
+(`[data-slot=card] [data-slot=card-title]`) in place of React's context.
+
+**Your classes win.** Pavo's rules sit in `@layer components`, behind `:where()`, so any utility you chain
+(`.class('px-2 rounded-full')`) beats them regardless of order, with no `cn` or tailwind-merge. Chain classes on the
+builder a view function returns. A component returns a child, not a builder: give it classes through the `element` you
+pass (`Checkbox(h, { element: h.button.class('mt-1'), … })`). `Input` is the one with a `className`: its chain lands on
+the `<input>`, so the surface around it takes its classes there.
+
+**State lives in components; everything else is a view function.** `PendingButton` owns its Model (it holds the spinner
+for at least 800 ms with a keyed `Subscription`, as React's hook does); `Checkbox`, `Progress` and `Field` are the kit's
+headless components, styled. The rest are plain view functions: no instance, no `key`.
+
+**Icons** are Tabler nodes as data: `Icon(h, IconX)`. Add the ones an app needs to `icons.ts`.
 
 ## Tests
 
 `pnpm test` (vitest + `@effect/vitest`): a `Story` drives `PendingButton`'s hold logic message by message, a `Scene`
-checks the Field wiring (label names the control, error shows and clears), and a `Play` mounts a `Checkbox` for real
-(a Scene doesn't run a headless child's `update`).
+checks the Field wiring (label names the control, error shows and clears) and the variants' data attributes, and a
+`Play` mounts a `Checkbox` for real (a Scene doesn't run a headless child's `update`).
 
 ## Ported
 

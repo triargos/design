@@ -1,7 +1,5 @@
 import type { Html } from 'effect/ui/html';
 
-import { cn } from './cn.ts';
-
 type IconTag = 'path' | 'circle' | 'rect' | 'line' | 'polyline' | 'polygon' | 'ellipse';
 
 /**
@@ -11,14 +9,13 @@ type IconTag = 'path' | 'circle' | 'rect' | 'line' | 'polyline' | 'polygon' | 'e
 export type IconNode = ReadonlyArray<readonly [IconTag, Readonly<Record<string, string>>]>;
 
 export type IconOptions = {
-  readonly className?: string | undefined;
   /** `inline-start` / `inline-end` inside a `Button`: the button trims its padding on that side. */
   readonly inline?: 'inline-start' | 'inline-end' | undefined;
   /** A name makes it an image (`role="img"`); without one it is decorative (`aria-hidden`). */
   readonly label?: string | undefined;
 };
 
-/** Sized by the part around it (`[&_svg]:size-icon`) unless `className` sets a `size-*`. */
+/** Sized by the part around it (`[&_svg]:size-icon`) unless a `size-*` class is chained on it. */
 export const Icon = <M>(h: Html.H<M>, node: IconNode, options: IconOptions = {}) =>
   h.svg
     .attrs({
@@ -36,5 +33,5 @@ export const Icon = <M>(h: Html.H<M>, node: IconNode, options: IconOptions = {})
       'aria-label': options.label,
       'aria-hidden': options.label === undefined ? 'true' : undefined,
     })
-    .class(cn('tabler-icon', options.className))
+    .class('tabler-icon')
     .children(node.map(([tag, { key: _key, ...attributes }]) => h[tag].attrs(attributes)));

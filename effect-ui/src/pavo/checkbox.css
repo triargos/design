@@ -1,0 +1,33 @@
+/* Checkbox: a `--checkbox-size` control (a radio item will share it with `data-shape="round"`). Resting: a small
+   field; checked: the flat brand fill. The `after:` box grows the target past the label gap. */
+
+@layer components {
+  :where([data-slot='checkbox']) {
+    @apply relative flex size-(--checkbox-size) shrink-0 items-center justify-center bg-surface shadow-selection inset-ring inset-ring-(--edge-field) outline-none;
+    @apply dark:not-data-checked:not-data-indeterminate:not-data-disabled:bg-[color-mix(in_oklab,var(--edge-field)_32%,transparent)];
+    @apply transition-[background-color,box-shadow,color,scale] duration-feedback;
+    @apply after:absolute after:-inset-x-3 after:-inset-y-2;
+    @apply not-data-disabled:hover:bg-neutral-subtle not-data-disabled:active:scale-[0.96] motion-reduce:not-data-disabled:active:scale-100;
+    @apply focus-visible:ring-3 focus-visible:ring-ring/24 focus-visible:inset-ring-ring;
+    @apply aria-invalid:inset-ring-destructive-border focus-visible:aria-invalid:ring-destructive/16 dark:focus-visible:aria-invalid:ring-destructive/24;
+    @apply data-checked:bg-primary-solid data-checked:text-primary-solid-foreground data-checked:shadow-none data-checked:inset-ring-transparent;
+    @apply not-data-disabled:data-checked:hover:bg-[color-mix(in_oklch,var(--primary-solid),black_8%)];
+    @apply data-disabled:cursor-not-allowed data-disabled:bg-disabled data-disabled:text-disabled-foreground data-disabled:shadow-none data-disabled:inset-ring-transparent;
+    @apply data-checked:data-disabled:bg-disabled data-checked:data-disabled:text-disabled-foreground;
+  }
+
+  :where([data-slot='checkbox'][data-shape='square']) {
+    @apply rounded-checkbox;
+    @apply data-indeterminate:bg-primary-solid data-indeterminate:text-primary-solid-foreground data-indeterminate:shadow-none data-indeterminate:inset-ring-transparent;
+    @apply not-data-disabled:data-indeterminate:hover:bg-[color-mix(in_oklch,var(--primary-solid),black_8%)];
+    @apply data-indeterminate:data-disabled:bg-disabled data-indeterminate:data-disabled:text-disabled-foreground;
+  }
+
+  :where([data-slot='checkbox'][data-shape='round']) {
+    @apply rounded-full inset-ring-neutral-border;
+  }
+
+  :where([data-slot='checkbox-indicator']) {
+    @apply pointer-events-none grid text-current *:col-start-1 *:row-start-1 [&_svg]:size-icon-xs;
+  }
+}

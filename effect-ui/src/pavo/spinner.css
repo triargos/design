@@ -1,0 +1,41 @@
+/* Spinner: the React kit's SMIL, as CSS. A turn every 2s, the dash growing and running every 1.5s; reduced motion
+   shows the still arc instead. */
+
+@keyframes pavo-spinner-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes pavo-spinner-dash {
+  0% {
+    stroke-dasharray: 0 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 42 150;
+    stroke-dashoffset: -16;
+  }
+  100% {
+    stroke-dasharray: 42 150;
+    stroke-dashoffset: -59;
+  }
+}
+
+@layer components {
+  :where([data-slot='spinner']) {
+    @apply shrink-0;
+  }
+
+  :where([data-slot='spinner-still']) {
+    @apply motion-safe:hidden;
+  }
+
+  :where([data-slot='spinner-arc']) {
+    @apply motion-reduce:hidden;
+    transform-origin: 12px 12px;
+    animation:
+      pavo-spinner-turn 2s linear infinite,
+      pavo-spinner-dash 1.5s linear infinite;
+  }
+}

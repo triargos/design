@@ -66,7 +66,7 @@ const Form = Html.component({
             Checkbox(h, {
               element: field.control(h.button),
               props: { checked: model.terms },
-              onEmit: { Toggled: ({ checked }) => Message.ToggledTerms({ checked }) },
+              onToggle: ({ checked }) => Message.ToggledTerms({ checked }),
             }),
             field.label(h.label).children('I accept the terms'),
           ),
@@ -93,6 +93,13 @@ describe('controls in a Field', () => {
         .toHaveAttribute('aria-invalid', false)
         .expect(HtmlLocator.role('alert'))
         .toBeAbsent();
+    }),
+  );
+
+  it.effect('writes the variants as data attributes', () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(Form, {});
+      s.expect(notify).toHaveAttribute('data-size', 'default').expect(terms).toHaveAttribute('data-shape', 'square');
     }),
   );
 

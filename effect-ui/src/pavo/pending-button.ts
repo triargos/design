@@ -1,9 +1,10 @@
 import { Effect, Schema, Stream } from 'effect';
-import { Subscription, UiSchema } from 'effect/ui';
+import { Subscription, UiSchema, type View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Button as KitButton } from 'effect/ui/kit';
 
-import { buttonVariants } from './button.ts';
+import { buttonAttrs, type ButtonStyle } from './button.ts';
+import { dataAttrs } from './data.ts';
 import { INTENTS, EMPHASES } from './intent.ts';
 import { Spinner } from './spinner.ts';
 
@@ -12,21 +13,12 @@ export const MIN_PENDING_MS = 800;
 
 const ButtonSize = Schema.Literals(['default', 'xs', 'sm', 'lg', 'icon-sm', 'icon', 'icon-lg']);
 
-const SPINNER_SIZE: Record<typeof ButtonSize.Type, string> = {
-  xs: 'size-icon-xs',
-  sm: 'size-icon',
-  'icon-sm': 'size-icon',
-  default: 'size-icon',
-  icon: 'size-icon',
-  lg: 'size-icon-lg',
-  'icon-lg': 'size-icon-lg',
-};
-
 export const PendingButtonProps = Schema.Struct({
   pending: Schema.Boolean,
   intent: Schema.optional(Schema.Literals(INTENTS)),
   emphasis: Schema.optional(Schema.Literals(EMPHASES)),
   size: Schema.optional(ButtonSize),
+  static: Schema.optional(Schema.Boolean),
   disabled: Schema.optional(Schema.Boolean),
   type: Schema.optional(Schema.Literals(['button', 'submit', 'reset'])),
 });
@@ -54,13 +46,10 @@ const minimumPending = (run: number) =>
   );
 
 /**
- * A button that can go pending: the label rolls out through the top while a spinner rolls in from the bottom,
- * `aria-busy` is set, and the button stays focusable but takes no press. Pending shows for at least `MIN_PENDING_MS`,
- * held by a keyed Subscription, so a fast request does not flash. The label is the `label` slot:
- *
- * `PendingButton(h, { props: { pending: model.saving, intent: 'primary' }, onEmit: { Pressed: () => Message.ClickedSave() }, slots: { label: 'Save' } })`
+ * The pending button's state machine: a component, so the hold timer lives in its Model. Call it through
+ * `PendingButton`; a `Story` drives this one directly.
  */
-export const PendingButton = Html.component({
+export const PendingButtonComponent = Html.component({
   name: 'PendingButton',
   props: PendingButtonProps,
   model: PendingButtonModel,
@@ -84,7 +73,6 @@ export const PendingButton = Html.component({
   subscriptions: ({ model }) => [model.shown && !model.elapsed && minimumPending(model.run)],
   view: (h, model) => {
     const { props } = h;
-    const size = props.size ?? 'default';
     const pending = model.shown;
     return KitButton(h, {
       props: {
@@ -94,28 +82,51 @@ export const PendingButton = Html.component({
       },
       onPress: PendingButtonMessage.PressedButton(),
     })
-      .attrs({ 'data-slot': 'button', 'data-size': size, 'aria-busy': pending ? 'true' : undefined })
-      .class(buttonVariants({ intent: props.intent, emphasis: props.emphasis, size }))
+      .attrs({ ...buttonAttrs(props), 'aria-busy': pending ? 'true' : undefined })
       .children(
-        h.span.class('inline-flex gap-[inherit] self-stretch overflow-y-clip').children(
-          h.span
-            .attr('data-slot', 'button-label')
-            .class(
-              'inline-flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-move ease-enter',
-              pending && '-translate-y-full opacity-0 motion-reduce:translate-y-0',
-            )
-            .children(h.slots.label),
-        ),
         h.span
-          .class('pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]')
-          .children(
-            h.span
-              .class(
-                'absolute inset-0 flex items-center justify-center transition-[translate,opacity,visibility] duration-move ease-enter',
-                !pending && 'invisible translate-y-full opacity-0 motion-reduce:translate-y-0',
-              )
-              .children(Spinner(h, { className: SPINNER_SIZE[size] })),
-          ),
+          .attrs(dataAttrs({ slot: 'button-label-clip' }))
+          .children(h.span.attrs(dataAttrs({ slot: 'button-label' })).children(h.slots.label)),
+        h.span
+          .attrs(dataAttrs({ slot: 'button-spinner-clip' }))
+          .children(h.span.attrs(dataAttrs({ slot: 'button-spinner' })).children(Spinner(h))),
       );
   },
 });
+
+/**
+ * A button that can go pending: the label rolls out through the top while a spinner rolls in from the bottom,
+ * `aria-busy` is set, and the button stays focusable but takes no press. Pending shows for at least `MIN_PENDING_MS`,
+ * so a fast request does not flash. Called like `Button`, plus `pending` in `props` and the `label`:
+ *
+ * `PendingButton(h, { key: 'save', intent: 'primary', props: { pending: model.saving }, onPress: Message.ClickedSave(), label: 'Save' })`
+ *
+ * It is a component, so the result is a child, not a builder: two in one view each need a `key`.
+ */
+export const PendingButton = <M>(
+  h: Html.H<M>,
+  options: ButtonStyle & {
+    readonly key?: string | undefined;
+    readonly props: {
+      readonly pending: boolean;
+      readonly disabled?: boolean | undefined;
+      readonly type?: 'button' | 'submit' | 'reset' | undefined;
+    };
+    readonly onPress?: NoInfer<M> | undefined;
+    readonly label: View.Input<M, never>;
+  },
+) => {
+  const { onPress } = options;
+  return PendingButtonComponent(h, {
+    key: options.key,
+    props: {
+      ...options.props,
+      intent: options.intent,
+      emphasis: options.emphasis,
+      size: options.size,
+      static: options.static,
+    },
+    onEmit: { Pressed: () => onPress },
+    slots: { label: options.label },
+  });
+};

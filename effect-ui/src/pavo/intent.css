@@ -1,0 +1,106 @@
+/* Intent × emphasis, as CSS (the React kit's `intentVariants`). A part says what it means with `data-intent`, which
+   sets the `--intent-*` variables; its own stylesheet paints with one of the `paint-*` utilities below for its
+   `data-emphasis`, so one rule serves every intent. A color from data is `data-intent="data"` with `--data-color` in its
+   style. */
+
+@utility paint-solid {
+  background-color: var(--intent-solid);
+  color: var(--intent-solid-foreground);
+}
+
+@utility paint-subtle {
+  background-color: var(--intent-subtle);
+  color: var(--intent-subtle-foreground);
+}
+
+@utility paint-outline {
+  @apply bg-transparent text-(--intent-subtle-foreground) inset-ring inset-ring-(--intent-border);
+}
+
+@utility paint-ghost {
+  @apply bg-transparent text-(--intent-subtle-foreground);
+}
+
+/* A chip lifted off its surface: white in light (raised surfaces clamp to white), a white veil in dark, inside a
+   translucent ring (`shadow-raised`). The ring and the dark veil take the color of whatever sits behind them. */
+@utility paint-raised {
+  @apply bg-card bg-clip-border text-(--intent-subtle-foreground) shadow-raised dark:bg-foreground/6;
+}
+
+/* Hover and open states, for controls. Static parts (badges, alerts) leave them off. */
+@utility paint-solid-interactive {
+  @apply hover:bg-[color-mix(in_oklch,var(--intent-solid),black_8%)] aria-expanded:bg-[color-mix(in_oklch,var(--intent-solid),black_8%)];
+}
+
+@utility paint-subtle-interactive {
+  @apply hover:bg-[color-mix(in_oklch,var(--intent-subtle),var(--intent)_8%)] aria-expanded:bg-[color-mix(in_oklch,var(--intent-subtle),var(--intent)_8%)];
+}
+
+@utility paint-ghost-interactive {
+  @apply hover:bg-(--intent-subtle) aria-expanded:bg-(--intent-subtle) aria-pressed:bg-(--intent-subtle);
+}
+
+/* Hover strengthens the ring rather than graying the fill, so the chip keeps the surface's tint around it. */
+@utility paint-raised-interactive {
+  @apply hover:shadow-raised-hover aria-expanded:shadow-raised-hover dark:hover:bg-foreground/9 dark:aria-expanded:bg-foreground/9;
+}
+
+@layer components {
+  :where([data-intent='neutral']) {
+    --intent-border: var(--neutral-border);
+    --intent-solid-foreground: var(--neutral-solid-foreground);
+    --intent-solid: var(--neutral-solid);
+    --intent-subtle-foreground: var(--neutral-subtle-foreground);
+    --intent-subtle: var(--neutral-subtle);
+    --intent: var(--neutral);
+  }
+
+  :where([data-intent='primary']) {
+    --intent-border: var(--primary-border);
+    --intent-solid-foreground: var(--primary-solid-foreground);
+    --intent-solid: var(--primary-solid);
+    --intent-subtle-foreground: var(--primary-subtle-foreground);
+    --intent-subtle: var(--primary-subtle);
+    --intent: var(--primary);
+  }
+
+  :where([data-intent='info']) {
+    --intent-border: var(--info-border);
+    --intent-solid-foreground: var(--info-solid-foreground);
+    --intent-solid: var(--info-solid);
+    --intent-subtle-foreground: var(--info-subtle-foreground);
+    --intent-subtle: var(--info-subtle);
+    --intent: var(--info);
+  }
+
+  :where([data-intent='success']) {
+    --intent-border: var(--success-border);
+    --intent-solid-foreground: var(--success-solid-foreground);
+    --intent-solid: var(--success-solid);
+    --intent-subtle-foreground: var(--success-subtle-foreground);
+    --intent-subtle: var(--success-subtle);
+    --intent: var(--success);
+  }
+
+  :where([data-intent='warning']) {
+    --intent-border: var(--warning-border);
+    --intent-solid-foreground: var(--warning-solid-foreground);
+    --intent-solid: var(--warning-solid);
+    --intent-subtle-foreground: var(--warning-subtle-foreground);
+    --intent-subtle: var(--warning-subtle);
+    --intent: var(--warning);
+  }
+
+  :where([data-intent='destructive']) {
+    --intent-border: var(--destructive-border);
+    --intent-solid-foreground: var(--destructive-solid-foreground);
+    --intent-solid: var(--destructive-solid);
+    --intent-subtle-foreground: var(--destructive-subtle-foreground);
+    --intent-subtle: var(--destructive-subtle);
+    --intent: var(--destructive);
+  }
+
+  :where([data-intent='data']) {
+    @apply intent-data;
+  }
+}

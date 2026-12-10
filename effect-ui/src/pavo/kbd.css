@@ -1,0 +1,9 @@
+@layer components {
+  :where([data-slot='kbd']) {
+    @apply pointer-events-none inline-flex h-control-2xs w-fit min-w-control-2xs items-center justify-center gap-tight rounded-control-xs bg-muted px-(--kbd-pad-x) font-sans text-caption font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-icon-xs;
+  }
+
+  :where([data-slot='kbd-group']) {
+    @apply inline-flex items-center gap-tight;
+  }
+}

@@ -1,11 +1,12 @@
 {
   "name": "@pavo/effect-ui",
   "private": true,
-  "description": "Pavo's primitives as effect/ui view functions, styled with the React kit's tokens.",
+  "description": "Pavo's primitives as effect/ui view functions, styled by data attribute with the React kit's tokens.",
   "type": "module",
   "exports": {
     ".": "./src/pavo/index.ts",
     "./*": "./src/pavo/*.ts",
+    "./pavo.css": "./src/pavo/pavo.css",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
@@ -15,10 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "effect": "4.2.1",
-    "tailwind-merge": "^3.7.0"
+    "effect": "4.2.1"
   },
   "devDependencies": {
     "@effect/vitest": "4.2.1",

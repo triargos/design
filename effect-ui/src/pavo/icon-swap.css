@@ -1,0 +1,22 @@
+@layer components {
+  :where([data-slot='icon-swap']) {
+    @apply grid transition-[opacity,scale,filter,visibility] duration-press ease-spring motion-reduce:duration-enter motion-reduce:ease-enter;
+  }
+
+  :where([data-slot='icon-swap']:not([data-shown])) {
+    @apply invisible scale-25 opacity-0 blur-xs motion-reduce:scale-100 motion-reduce:blur-none;
+  }
+
+  /* The stroke draws in after the swap starts, and clears at once after it has faded out. */
+  :where([data-slot='drawn-check']) {
+    @apply transition-[stroke-dashoffset] [stroke-dasharray:1] motion-reduce:[stroke-dashoffset:0];
+  }
+
+  :where([data-slot='icon-swap'][data-shown] [data-slot='drawn-check']) {
+    @apply delay-60 duration-press ease-enter;
+  }
+
+  :where([data-slot='icon-swap']:not([data-shown]) [data-slot='drawn-check']) {
+    @apply delay-300 duration-0 [stroke-dashoffset:1] motion-reduce:[stroke-dashoffset:0];
+  }
+}

@@ -1,0 +1,35 @@
+/* StatusDot: one dot per `data-intent`; `data` takes `--data-color`. */
+
+@layer components {
+  :where([data-slot='status-dot']) {
+    @apply inline-flex size-2 shrink-0 rounded-full;
+  }
+
+  :where([data-slot='status-dot'][data-intent='neutral']) {
+    @apply bg-faint-foreground;
+  }
+
+  :where([data-slot='status-dot'][data-intent='primary']) {
+    @apply bg-primary-solid;
+  }
+
+  :where([data-slot='status-dot'][data-intent='info']) {
+    @apply bg-info;
+  }
+
+  :where([data-slot='status-dot'][data-intent='success']) {
+    @apply bg-success;
+  }
+
+  :where([data-slot='status-dot'][data-intent='warning']) {
+    @apply bg-warning;
+  }
+
+  :where([data-slot='status-dot'][data-intent='destructive']) {
+    @apply bg-destructive;
+  }
+
+  :where([data-slot='status-dot'][data-intent='data']) {
+    @apply bg-(--data-color);
+  }
+}

@@ -3,7 +3,7 @@ export * from './badge.ts';
 export * from './button.ts';
 export * from './card.ts';
 export * from './checkbox.ts';
-export * from './cn.ts';
+export * from './data.ts';
 export * from './empty.ts';
 export * from './field.ts';
 export * from './icon.ts';

@@ -287,18 +287,9 @@ importers:
 
   effect-ui:
     dependencies:
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
       effect:
         specifier: 4.2.1
         version: 4.2.1
-      tailwind-merge:
-        specifier: ^3.7.0
-        version: 3.7.0
     devDependencies:
       '@effect/vitest':
         specifier: 4.2.1

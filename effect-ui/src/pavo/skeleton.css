@@ -1,0 +1,5 @@
+@layer components {
+  :where([data-slot='skeleton']) {
+    @apply block animate-skeleton rounded-control-xs bg-skeleton;
+  }
+}

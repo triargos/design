@@ -3,12 +3,12 @@ import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
 import { Story } from 'effect/ui/testing';
 
-import { PendingButton, PendingButtonEvents, PendingButtonMessage } from './pending-button.ts';
+import { PendingButtonComponent, PendingButtonEvents, PendingButtonMessage } from './pending-button.ts';
 
 describe('PendingButton', () => {
   it.effect('holds a fast pending state until the minimum has passed', () =>
     Effect.gen(function* () {
-      const s = yield* Story.make(PendingButton, { pending: false });
+      const s = yield* Story.make(PendingButtonComponent, { pending: false });
       s.props({ pending: true });
       assert.isTrue(s.model.shown);
       assert.deepStrictEqual(s.subscriptions, ['minimumPending:1']);
@@ -23,7 +23,7 @@ describe('PendingButton', () => {
 
   it.effect('ends a slow pending state at once', () =>
     Effect.gen(function* () {
-      const s = yield* Story.make(PendingButton, { pending: true });
+      const s = yield* Story.make(PendingButtonComponent, { pending: true });
       s.subscription('minimumPending:1', PendingButtonMessage.ElapsedMinimum());
       assert.isTrue(s.model.shown);
       s.props({ pending: false });
@@ -33,7 +33,7 @@ describe('PendingButton', () => {
 
   it.effect('restarts the minimum for every run', () =>
     Effect.gen(function* () {
-      const s = yield* Story.make(PendingButton, { pending: true });
+      const s = yield* Story.make(PendingButtonComponent, { pending: true });
       s.subscription('minimumPending:1', PendingButtonMessage.ElapsedMinimum());
       s.props({ pending: false }).props({ pending: true });
       assert.deepStrictEqual(s.subscriptions, ['minimumPending:2']);
@@ -44,7 +44,18 @@ describe('PendingButton', () => {
     Effect.gen(function* () {
       // A Scene's name lookup doesn't read through a stand-in slot, so find the one button by role.
       const save = HtmlLocator.role('button');
-      const s = yield* HtmlScene.make(PendingButton, { pending: false }, { slots: (h) => ({ label: h.span('Save') }) });
+      const s = yield* HtmlScene.make(
+        PendingButtonComponent,
+        { pending: false, intent: 'primary' },
+        { slots: (h) => ({ label: h.span('Save') }) },
+      );
+      // The variants are data attributes, resolved: a primary button is solid.
+      s.expect(save)
+        .toHaveAttribute('data-intent', 'primary')
+        .expect(save)
+        .toHaveAttribute('data-emphasis', 'solid')
+        .expect(save)
+        .toHaveAttribute('data-size', 'default');
       s.expect(save).toHaveText('Save').click(save).emitted(PendingButtonEvents.Pressed());
       s.props({ pending: true })
         .expect(save)

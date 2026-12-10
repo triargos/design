@@ -1,0 +1,118 @@
+/* Button: `data-intent`, `data-emphasis` (resolved: `raised` for neutral, `solid` otherwise), `data-size`, and
+   `data-static` for no scale on press. `ButtonLink` and `Toggle` share it. */
+
+@layer components {
+  :where([data-slot='button'], [data-slot='toggle']) {
+    @apply hit-area relative inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-border text-control font-medium whitespace-nowrap outline-none select-none;
+    @apply transition-[background-color,border-color,color,box-shadow,opacity,transform,scale,--tw-gradient-from];
+    @apply focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/24;
+    @apply [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon;
+    @apply disabled:pointer-events-none disabled:text-disabled-foreground;
+    @apply active:not-aria-[haspopup]:scale-[0.96] motion-reduce:active:not-aria-[haspopup]:scale-100;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-static]) {
+    @apply active:not-aria-[haspopup]:scale-100;
+  }
+
+  /* Emphasis: the shared paint, its hover, then the button's own take on it. */
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-emphasis='solid']) {
+    @apply paint-solid paint-solid-interactive;
+    @apply border-[color-mix(in_oklch,var(--intent-solid),black_10%)] bg-clip-padding bg-linear-to-b from-[color-mix(in_oklch,var(--intent-solid),white_6%)] to-(--intent-solid) shadow-solid active:shadow-solid-pressed;
+    @apply disabled:border-transparent disabled:bg-disabled disabled:bg-clip-border disabled:bg-none disabled:shadow-none;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-emphasis='subtle']) {
+    @apply paint-subtle paint-subtle-interactive disabled:bg-disabled;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-emphasis='outline']) {
+    @apply paint-outline paint-subtle-interactive border-(--intent-border) inset-ring-0 disabled:border-border;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-emphasis='ghost']) {
+    @apply paint-ghost paint-ghost-interactive;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-emphasis='raised']) {
+    @apply paint-raised paint-raised-interactive;
+    @apply border-(--edge) bg-clip-border shadow-raised-drop;
+    @apply hover:border-(--edge-hover) hover:shadow-raised-drop-hover aria-expanded:border-(--edge-hover) aria-expanded:shadow-raised-drop-hover;
+    @apply disabled:border-border disabled:bg-transparent disabled:shadow-none;
+  }
+
+  /* A neutral ghost takes the text around it and darkens to `foreground` when used. */
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-intent='neutral'][data-emphasis='ghost']) {
+    @apply text-current hover:text-foreground aria-expanded:text-foreground aria-pressed:not-disabled:text-foreground;
+  }
+
+  /* Size. An icon at the start or end (`data-icon`) trims the padding on its side. */
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-size='default']) {
+    @apply h-control gap-icon-gap rounded-control px-4 has-data-[icon=inline-end]:pr-[calc(var(--space-4)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-4)-2px)];
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-size='xs']) {
+    @apply h-control-xs gap-tight rounded-control-sm px-2 text-caption has-data-[icon=inline-end]:pr-[calc(var(--space-2)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-2)-2px)] [&_svg:not([class*='size-'])]:size-icon-xs;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-size='sm']) {
+    @apply h-control-sm gap-icon-gap rounded-control px-3 has-data-[icon=inline-end]:pr-[calc(var(--space-3)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-3)-2px)];
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-size='lg']) {
+    @apply h-control-lg gap-icon-gap rounded-control-lg px-4 has-data-[icon=inline-end]:pr-[calc(var(--space-4)-2px)] has-data-[icon=inline-start]:pl-[calc(var(--space-4)-2px)];
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-size='icon-sm']) {
+    @apply size-control-sm rounded-control;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-size='icon']) {
+    @apply size-control rounded-control;
+  }
+
+  :where(:is([data-slot='button'], [data-slot='toggle'])[data-size='icon-lg']) {
+    @apply size-control-lg rounded-control-lg;
+  }
+
+  /* Toggle: a neutral ghost; pressed, a quiet fill one step deeper than hover. */
+  :where([data-slot='toggle']) {
+    @apply data-pressed:bg-[color-mix(in_oklch,var(--intent-subtle),var(--intent)_8%)] data-pressed:hover:bg-[color-mix(in_oklch,var(--intent-subtle),var(--intent)_8%)] data-pressed:disabled:bg-disabled;
+  }
+
+  /* PendingButton: the label rolls out through the top while the spinner rolls in from the bottom. */
+  :where([data-slot='button-label-clip']) {
+    @apply inline-flex gap-[inherit] self-stretch overflow-y-clip;
+  }
+
+  :where([data-slot='button-label']) {
+    @apply inline-flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-move ease-enter;
+  }
+
+  :where([data-slot='button'][aria-busy='true'] [data-slot='button-label']) {
+    @apply -translate-y-full opacity-0 motion-reduce:translate-y-0;
+  }
+
+  :where([data-slot='button-spinner-clip']) {
+    @apply pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit];
+  }
+
+  :where([data-slot='button-spinner']) {
+    @apply absolute inset-0 flex items-center justify-center transition-[translate,opacity,visibility] duration-move ease-enter;
+    @apply [&_svg]:size-icon;
+  }
+
+  :where([data-slot='button']:not([aria-busy='true']) [data-slot='button-spinner']) {
+    @apply invisible translate-y-full opacity-0 motion-reduce:translate-y-0;
+  }
+
+  :where([data-slot='button'][data-size='xs'] [data-slot='button-spinner']) {
+    @apply [&_svg]:size-icon-xs;
+  }
+
+  :where(
+    :is([data-slot='button'][data-size='lg'], [data-slot='button'][data-size='icon-lg']) [data-slot='button-spinner']
+  ) {
+    @apply [&_svg]:size-icon-lg;
+  }
+}

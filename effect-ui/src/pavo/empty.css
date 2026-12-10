@@ -1,0 +1,101 @@
+/* Empty: `data-size` (`default`, `sm`) and `data-bordered`. Each direct child rises in, 100ms after the one before. */
+
+@layer components {
+  :where([data-slot='empty']) {
+    @apply flex min-w-0 flex-1 flex-col items-center justify-center text-center;
+    @apply motion-safe:*:animate-in motion-safe:*:fade-in motion-safe:*:slide-in-from-bottom-[calc(var(--spacing)*1.5)] motion-safe:*:fill-mode-both motion-safe:*:duration-300 motion-safe:*:ease-enter;
+    @apply motion-safe:[&>*:nth-child(2)]:delay-100 motion-safe:[&>*:nth-child(3)]:delay-200 motion-safe:[&>*:nth-child(4)]:delay-300;
+  }
+
+  :where([data-slot='empty'][data-size='default']) {
+    @apply px-(--empty-pad-x) py-(--empty-pad-y);
+  }
+
+  :where([data-slot='empty'][data-size='sm']) {
+    @apply px-(--empty-pad-x-sm) py-(--empty-pad-y-sm);
+  }
+
+  :where([data-slot='empty'][data-bordered]) {
+    @apply rounded-card border border-dashed border-border;
+  }
+
+  :where([data-slot='empty-media']) {
+    @apply flex shrink-0 items-center justify-center;
+  }
+
+  :where([data-slot='empty-media'][data-variant='skeleton']) {
+    @apply mb-section w-full;
+  }
+
+  :where([data-slot='empty-media'][data-variant='icon']) {
+    @apply mb-section size-control-lg rounded-control-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-icon-lg;
+  }
+
+  :where([data-slot='empty-title']) {
+    @apply text-heading text-balance;
+  }
+
+  :where([data-slot='empty'][data-size='sm'] [data-slot='empty-title']) {
+    @apply text-subheading;
+  }
+
+  :where([data-slot='empty-description']) {
+    @apply mt-tight max-w-sm text-body text-balance text-muted-foreground;
+    @apply [&>a]:font-medium [&>a]:text-foreground [&>a]:underline [&>a]:underline-offset-4;
+  }
+
+  :where([data-slot='empty-content']) {
+    @apply mt-[calc(var(--spacing-section)+var(--spacing-related))] flex min-w-0 flex-wrap items-center justify-center gap-related;
+  }
+
+  :where([data-slot='empty'][data-size='sm'] [data-slot='empty-content']) {
+    @apply mt-section;
+  }
+
+  /* The skeleton stack: the front card holds an avatar and two lines; the two behind it fan out on hover. */
+  :where([data-slot='empty-stack']) {
+    @apply relative h-18 w-40;
+  }
+
+  :where([data-slot='empty-stack-card']) {
+    @apply absolute inset-x-0 h-14 rounded-block border border-(--edge-field) bg-clip-padding shadow-field transition-transform duration-move ease-move motion-reduce:transition-none;
+  }
+
+  :where([data-slot='empty-stack-card'][data-depth='2']) {
+    @apply bottom-4 scale-x-[0.84] bg-[color-mix(in_oklch,var(--card),var(--foreground)_9%)] dark:bg-[color-mix(in_oklch,var(--card),var(--foreground)_4%)];
+  }
+
+  :where([data-slot='empty-stack-card'][data-depth='1']) {
+    @apply bottom-2 scale-x-[0.92] bg-[color-mix(in_oklch,var(--card),var(--foreground)_4.5%)] dark:bg-[color-mix(in_oklch,var(--card),var(--foreground)_7%)];
+  }
+
+  :where([data-slot='empty-stack-card'][data-depth='0']) {
+    @apply bottom-0 flex items-center gap-related bg-card px-item dark:bg-[color-mix(in_oklch,var(--card),var(--foreground)_10%)];
+  }
+
+  @media (hover: hover) {
+    :where([data-slot='empty']:hover [data-slot='empty-stack-card'][data-depth='2']) {
+      @apply -translate-y-2;
+    }
+
+    :where([data-slot='empty']:hover [data-slot='empty-stack-card'][data-depth='1']) {
+      @apply -translate-y-1;
+    }
+  }
+
+  :where([data-slot='empty-stack-avatar']) {
+    @apply size-7 shrink-0 rounded-full bg-foreground/12 dark:bg-foreground/15;
+  }
+
+  :where([data-slot='empty-stack-lines']) {
+    @apply flex flex-1 flex-col gap-icon-gap;
+  }
+
+  :where([data-slot='empty-stack-line']) {
+    @apply h-2.5 w-3/4 rounded-full bg-foreground/8 dark:bg-foreground/10;
+  }
+
+  :where([data-slot='empty-stack-line']:last-child) {
+    @apply w-1/2;
+  }
+}

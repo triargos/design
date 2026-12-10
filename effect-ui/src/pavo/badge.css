@@ -1,0 +1,44 @@
+/* Badge: `data-intent` (`data` for a color from data), `data-emphasis`, `data-size`, `data-shape`. A link badge
+   (`<a>`) takes the hover fill and the focus ring. */
+
+@layer components {
+  :where([data-slot='badge']) {
+    @apply inline-flex shrink-0 items-center justify-center gap-tight font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/24;
+  }
+
+  :where([data-slot='badge'][data-emphasis='solid']) {
+    @apply paint-solid;
+  }
+
+  :where([data-slot='badge'][data-emphasis='subtle']) {
+    @apply paint-subtle;
+  }
+
+  :where([data-slot='badge'][data-emphasis='outline']) {
+    @apply paint-outline;
+  }
+
+  :where(a[data-slot='badge'][data-emphasis='solid']) {
+    @apply paint-solid-interactive;
+  }
+
+  :where(a[data-slot='badge']:is([data-emphasis='subtle'], [data-emphasis='outline'])) {
+    @apply paint-subtle-interactive;
+  }
+
+  :where([data-slot='badge'][data-size='default']) {
+    @apply h-(--badge-height) px-(--badge-pad-x) text-caption [&_svg:not([class*='size-'])]:size-icon-sm;
+  }
+
+  :where([data-slot='badge'][data-size='sm']) {
+    @apply h-(--badge-height-sm) px-(--badge-pad-x-sm) text-caption [&_svg:not([class*='size-'])]:size-icon-xs;
+  }
+
+  :where([data-slot='badge'][data-shape='rounded']) {
+    @apply rounded-control-sm;
+  }
+
+  :where([data-slot='badge'][data-shape='pill']) {
+    @apply rounded-full;
+  }
+}
