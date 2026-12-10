@@ -67,7 +67,7 @@ export const ExampleSection = Html.component({
             h.div
               .class(
                 'flex min-h-36 flex-wrap items-center gap-related bg-background p-container md:p-page',
-                bare ? 'block *:mx-auto' : 'justify-center',
+                bare ? 'block *:mx-auto [&>.contents>*]:mx-auto' : 'justify-center',
               )
               .children(h.slots.example),
             h.div.class('border-t border-border bg-shell px-1 pb-1').children(
