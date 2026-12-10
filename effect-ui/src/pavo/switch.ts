@@ -1,40 +1,30 @@
 import type { Html } from 'effect/ui/html';
-import { Switch as KitSwitch } from 'effect/ui/kit';
+import { Switch as KitSwitch, type SwitchButton, type SwitchProps } from 'effect/ui/kit';
 
 import { cn } from './cn.ts';
 
 /**
- * A flat track with a thumb `--switch-inset` in. Off: a 14% `foreground` veil and a white thumb; on: the brand fill.
- * A press stretches the thumb toward the other side. Returns the root `<button role="switch">` builder, so chain its
- * name: `.attr('aria-label', 'Notifications')`, or put it in a `<label>` / give it an `id` for a `FieldLabel`.
+ * The kit's `Switch`, styled: a flat track with a thumb `--switch-inset` in. Off: a 14% `foreground` veil and a white
+ * thumb; on: the brand fill. A press stretches the thumb toward the other side. Called as the kit's, plus `size`, minus
+ * `view`. Returns the root `<button role="switch">` builder, so chain its name (`.attr('aria-label', …)`), or draw it on
+ * a `Field`'s control: `Switch(h, { element: field.control(h.button), props, onToggle })`.
  */
-export const Switch = <M>(
+export const Switch = <M, R = never>(
   h: Html.H<M>,
   options: {
-    readonly checked: boolean;
-    readonly onToggle?: ((checked: boolean) => M | undefined) | undefined;
-    readonly disabled?: boolean | undefined;
-    readonly readOnly?: boolean | undefined;
-    readonly required?: boolean | undefined;
-    readonly name?: string | undefined;
+    readonly props: SwitchProps;
+    readonly onToggle?: ((event: { readonly checked: boolean }) => NoInfer<M> | undefined) | undefined;
+    readonly element?: SwitchButton<M, R> | undefined;
     readonly size?: 'default' | 'sm' | undefined;
-    readonly className?: string | undefined;
   },
-) => {
-  const { onToggle } = options;
-  return KitSwitch(h, {
-    props: {
-      checked: options.checked,
-      disabled: options.disabled,
-      readOnly: options.readOnly,
-      required: options.required,
-      name: options.name,
-    },
-    onToggle: onToggle === undefined ? undefined : ({ checked }) => onToggle(checked),
+) =>
+  KitSwitch(h, {
+    props: options.props,
+    onToggle: options.onToggle,
     view: (parts) =>
       parts
         .root(
-          h.button
+          (options.element ?? (h.button as SwitchButton<M, R>))
             .attrs({ 'data-slot': 'switch', 'data-size': options.size ?? 'default' })
             .class(
               cn(
@@ -50,7 +40,6 @@ export const Switch = <M>(
                 'group-has-[:focus-visible]/field-label:ring-0',
                 'aria-invalid:inset-ring aria-invalid:inset-ring-destructive-border focus-visible:aria-invalid:ring-destructive/16',
                 'data-disabled:cursor-not-allowed data-disabled:bg-disabled',
-                options.className,
               ),
             ),
         )
@@ -67,4 +56,3 @@ export const Switch = <M>(
           ),
         ),
   });
-};

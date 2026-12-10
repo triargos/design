@@ -23,10 +23,7 @@ import {
   EmptyTitle,
   Field,
   FieldContent,
-  FieldDescription,
-  FieldError,
   FieldGroup,
-  FieldLabel,
   Icon,
   IconPlus,
   IconSearch,
@@ -103,12 +100,12 @@ export const Showcase = Html.component({
           Button(h, { emphasis: 'ghost' }).children('Ghost'),
           Button(h, { size: 'sm' }).children(Icon(h, IconPlus, { inline: 'inline-start' }), 'Small'),
           Button(h, { size: 'icon' }).attr('aria-label', 'Search').children(Icon(h, IconSearch)),
-          Button(h, { disabled: true }).children('Disabled'),
+          Button(h, { props: { disabled: true } }).children('Disabled'),
           PendingButton(h, {
-            intent: 'primary',
-            pending: model.saving,
-            onPress: Message.ClickedSave(),
-            children: ['Save changes'],
+            key: 'save',
+            props: { pending: model.saving, intent: 'primary' },
+            onEmit: { Pressed: () => Message.ClickedSave() },
+            slots: { label: 'Save changes' },
           }),
           model.saving && Button(h, { emphasis: 'ghost', onPress: Message.ClickedDone() }).children('Finish'),
         ),
@@ -143,45 +140,71 @@ export const Showcase = Html.component({
 
       section(h, 'Field').children(
         FieldGroup(h).children(
-          Field(h, { invalid: model.name.trim() === '' }).children(
-            FieldLabel(h, { for: 'name', text: 'Name', required: true }),
-            Input(h, { value: model.name, onUpdate: (name) => Message.UpdatedName({ name }) }).attrs({
-              id: 'name',
-              placeholder: 'Ada Lovelace',
-              'aria-invalid': model.name.trim() === '' ? 'true' : undefined,
-            }),
-            FieldError(h, { errors: [model.name.trim() === '' ? 'A name is required.' : null] }),
-          ),
-          Field(h).children(
-            FieldLabel(h, { for: 'bio', text: 'Bio' }),
-            Textarea(h, { value: model.bio, onUpdate: (bio) => Message.UpdatedBio({ bio }) }).attrs({
-              id: 'bio',
-              rows: '3',
-            }),
-            FieldDescription(h).children(`${model.bio.length} characters`),
-          ),
-          Field(h, { orientation: 'horizontal' }).children(
-            FieldContent(h).children(
-              FieldLabel(h, { for: 'notify', text: 'Notifications' }),
-              FieldDescription(h).children('Email me when something changes.'),
-            ),
-            Switch(h, {
-              checked: model.notify,
-              onToggle: (checked) => Message.ToggledNotify({ checked }),
-            }).attr('id', 'notify'),
-          ),
-          Field(h, { orientation: 'horizontal' }).children(
-            Checkbox(h, {
-              id: 'terms',
-              checked: model.terms,
-              onToggle: (checked) => Message.ToggledTerms({ checked }),
-            }),
-            FieldLabel(h, { for: 'terms', text: 'I accept the terms' }),
-          ),
+          Field(h, {
+            key: 'name',
+            props: { invalid: model.name.trim() === '', required: true, described: true },
+            view: (field) =>
+              field.root(h.div).children(
+                field.label(h.label).children('Name'),
+                Input(h, {
+                  element: field.control(h.input),
+                  props: { value: model.name },
+                  onUpdate: ({ value }) => Message.UpdatedName({ name: value }),
+                }).attr('placeholder', 'Ada Lovelace'),
+                field.description(h.p).children('Shown on your profile.'),
+                field.error(h.div)?.children('A name is required.'),
+              ),
+          }),
+          Field(h, {
+            key: 'bio',
+            props: { described: true },
+            view: (field) =>
+              field.root(h.div).children(
+                field.label(h.label).children('Bio'),
+                Textarea(h, {
+                  element: field.control(h.textarea),
+                  props: { value: model.bio },
+                  onUpdate: ({ value }) => Message.UpdatedBio({ bio: value }),
+                }).attr('rows', '3'),
+                field.description(h.p).children(`${model.bio.length} characters`),
+              ),
+          }),
+          Field(h, {
+            key: 'notify',
+            props: { orientation: 'horizontal', described: true },
+            view: (field) =>
+              field.root(h.div).children(
+                FieldContent(h).children(
+                  field.label(h.label).children('Notifications'),
+                  field.description(h.p).children('Email me when something changes.'),
+                ),
+                Switch(h, {
+                  element: field.control(h.button),
+                  props: { checked: model.notify },
+                  onToggle: ({ checked }) => Message.ToggledNotify({ checked }),
+                }),
+              ),
+          }),
+          Field(h, {
+            key: 'terms',
+            props: { orientation: 'horizontal' },
+            view: (field) =>
+              field.root(h.div).children(
+                Checkbox(h, {
+                  element: field.control(h.button),
+                  props: { checked: model.terms },
+                  onEmit: { Toggled: ({ checked }) => Message.ToggledTerms({ checked }) },
+                }),
+                field.label(h.label).children('I accept the terms'),
+              ),
+          }),
         ),
         h.div.class('flex items-center gap-related').children(
-          Toggle(h, { pressed: model.bold, onToggle: (pressed) => Message.ToggledBold({ pressed }) }).children('Bold'),
-          Input(h, { value: '', emphasis: 'ghost' }).attrs({
+          Toggle(h, {
+            props: { pressed: model.bold },
+            onToggle: ({ pressed }) => Message.ToggledBold({ pressed }),
+          }).children('Bold'),
+          Input(h, { props: { value: '' }, emphasis: 'ghost' }).attrs({
             'aria-label': 'Ghost input',
             placeholder: 'Ghost input',
           }),
@@ -189,7 +212,7 @@ export const Showcase = Html.component({
       ),
 
       section(h, 'Progress, skeleton, separator').children(
-        Progress(h, { value: model.progress, label: 'Uploading', showValue: true }),
+        Progress(h, { props: { value: model.progress }, label: 'Uploading', showValue: true }),
         h.div.children(Button(h, { size: 'sm', onPress: Message.ClickedStep() }).children('Step')),
         Separator(h),
         h.div
@@ -211,9 +234,9 @@ export const Showcase = Html.component({
           CardContent(h).children(
             Empty(h, { size: 'sm' }).children(
               EmptyMedia(h),
-              EmptyTitle(h, { size: 'sm' }).children('No members yet'),
+              EmptyTitle(h).children('No members yet'),
               EmptyDescription(h).children('Invite people to work on this project.'),
-              EmptyContent(h, { size: 'sm' }).children(Button(h, { intent: 'primary' }).children('Invite')),
+              EmptyContent(h).children(Button(h, { intent: 'primary' }).children('Invite')),
             ),
           ),
           CardFooter(h).children(Button(h, { emphasis: 'ghost', size: 'sm' }).children('Cancel')),

@@ -20,46 +20,67 @@ pnpm typecheck
 
 ## Shape of a component
 
-Every component is a view function `Name(h, options)`, named as in the React kit, `h` typed `Html.H<M>` so any
-component's view can call it.
+Each component is the kit's own call, styled. Pavo adds its style options (`intent`, `emphasis`, `size`); everything
+else is the kit's, so the `effect/ui/kit` JSDoc describes it.
 
 ```ts
-Button(h, { intent: 'primary', onPress: Message.ClickedSave() }).children(
-  Icon(h, IconPlus, { inline: 'inline-start' }),
-  'Save',
+Button(h, { intent: 'primary', onPress: Message.ClickedSave() }).children('Save');
+Toggle(h, { props: { pressed: model.bold }, onToggle: ({ pressed }) => Message.ToggledBold({ pressed }) }).children(
+  'Bold',
 );
-Input(h, { value: model.name, onUpdate: (name) => Message.UpdatedName({ name }) }).attrs({
-  id: 'name',
-  placeholder: 'Ada',
+
+Field(h, {
+  key: 'name',
+  props: { invalid: model.name === '', described: true, required: true },
+  view: (field) =>
+    field
+      .root(h.div)
+      .children(
+        field.label(h.label).children('Name'),
+        Input(h, {
+          element: field.control(h.input),
+          props: { value: model.name },
+          onUpdate: ({ value }) => Message.UpdatedName({ name: value }),
+        }),
+        field.description(h.p).children('Shown on your profile.'),
+        field.error(h.div)?.children('A name is required.'),
+      ),
 });
-Switch(h, { checked: model.notify, onToggle: (checked) => Message.ToggledNotify({ checked }) }).attr(
-  'aria-label',
-  'Notify',
-);
 ```
 
-- **Returns the builder.** Chain children, attributes and handlers on the result. Where the React root is a wrapper
-  (`Input`'s surface, `CardHeader`'s title column), the chain lands on the inner element through `forward`, as in JSX.
-- **Props become options.** React's `className` is `className`, merged with `cn` (tailwind-merge). `.class(...)` on the
-  result appends without merging: use it only for classes that don't conflict.
-- **No context.** What React reads from context is an option: `inCard` on card parts (default `true`), `size` on
-  empty parts, `alertActionButton(intent)` for an alert's buttons.
-- **State lives in the caller's Model.** Controlled values come in (`value`, `checked`, `pressed`, `pending`) and
-  changes go out as the caller's messages (`onUpdate`, `onToggle`, `onPress`).
-- **Kit-backed.** Button, Input, Switch, Toggle, Separator are kit view functions; Checkbox and Progress are kit
-  headless components, so two of them in one view each need a `key`. They bring the ARIA and `data-*` state
-  (`data-checked`, `data-disabled`, `data-pressed`); the classes use those (`data-checked:` for Base UI's `data-checked`).
+- **Kit-shaped.** `props` is the kit's props type (`SwitchProps`, `ToggleProps`, `InputProps`, `CheckboxProps`,
+  `ProgressProps`), events have the kit's payloads (`onToggle: ({ checked }) => …`, `onUpdate: ({ value }) => …`,
+  Checkbox's `onEmit: { Toggled }`). A styled component is the kit's minus `view`.
+- **`element` stacks parts.** Every control takes the element to draw on, so a `Field`'s `field.control(h.input)` gives
+  it its id, `aria-invalid` and `aria-describedby`; later, a tooltip or popover trigger can be a `Button` the same way.
+- **Field is the kit's headless `Field`** with Pavo's styles layered on its parts with `p.part`. It generates the ids,
+  points the label at the control, and writes `data-invalid` / `data-disabled` / `data-touched` / `data-focused`, which
+  the styles read. `required` puts the label's asterisk in CSS (`content: '*' / ''`, silent to screen readers).
+- **CSS instead of context.** A part reads where it sits from its parent's data attributes: card parts restyle inside a
+  `data-slot=card` (`in-data-[slot=card]:`), empty parts follow the root's `data-size` (`group-data-[size=sm]/empty:`).
+  No `inCard` or `size` threading.
+- **Real components where there is state.** `PendingButton` owns its Model: it holds the spinner for at least 800 ms
+  with a keyed `Subscription`, as React's hook does. Its label is the `label` slot; a press comes back as `Pressed`.
+- **Returns the builder.** Chain children, attributes and handlers on the result. Where the root is a wrapper
+  (`Input`'s surface, `CardHeader`'s title column), the chain lands on the inner element through `forward`. `.class()`
+  appends without merging; `className` (where offered) merges with `cn`.
 - **Icons** are Tabler nodes as data: `Icon(h, IconX)`. Add the ones an app needs to `icons.ts`.
+
+## Tests
+
+`pnpm test` (vitest + `@effect/vitest`): a `Story` drives `PendingButton`'s hold logic message by message, a `Scene`
+checks the Field wiring (label names the control, error shows and clears), and a `Play` mounts a `Checkbox` for real
+(a Scene doesn't run a headless child's `update`).
 
 ## Ported
 
-alert, badge, button (+ `PendingButton`, `ButtonLink`), card (static parts), checkbox, empty, field (layout parts),
-icon-swap, input, kbd, progress, separator, skeleton, spinner, status-dot, switch, textarea, toggle.
+alert, badge, button (+ `ButtonLink`), pending-button, card (static parts), checkbox, empty, field, icon-swap, input,
+kbd, progress, separator, skeleton, spinner, status-dot, switch, textarea, toggle.
 
-Differences from React: `PendingButton` doesn't hold pending for 800 ms (the Model decides); Skeleton doesn't sync its
-pulse across mounts; Empty rises in on CSS, not Framer Motion; Card has no `CollapsibleCard` and its footer doesn't fold;
-the Spinner animates with CSS keyframes (effect/ui has no SMIL tags); Input's surface is a `<label>`, so a click on its
-padding focuses the input without a mount.
+Differences from React: Skeleton doesn't sync its pulse across mounts; Empty rises in on CSS, not Framer Motion; Card
+has no `CollapsibleCard` and its footer doesn't fold; the Spinner animates with CSS keyframes (effect/ui has no SMIL
+tags); Input's surface is a `<label>`, so a click on its padding focuses the input without a mount; an alert's buttons
+take `alertActionButton(intent)` instead of context defaults.
 
 ## Next
 

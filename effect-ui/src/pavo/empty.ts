@@ -4,12 +4,11 @@ import type { Html } from 'effect/ui/html';
 import { cn } from './cn.ts';
 
 // The React kit staggers the parts in with Framer Motion; here each direct child rises in on CSS (tw-animate-css),
-// 100ms after the one before. The size the React parts read from context is an option on each part.
+// 100ms after the one before. The size the React parts read from context they read from the root's `data-size`.
 
 export type EmptySize = 'default' | 'sm';
 
 type Classed = { readonly className?: string | undefined };
-type Sized = { readonly size?: EmptySize | undefined };
 
 const emptyVariants = cva('group/empty flex min-w-0 flex-1 flex-col items-center justify-center text-center', {
   variants: {
@@ -34,7 +33,10 @@ const rise = [
  * Nothing to show, or something failed: `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent` (the next
  * step), centered. A failure is an `Empty` with `role="alert"` and an icon.
  */
-export const Empty = <M>(h: Html.H<M>, options: Classed & Sized & { readonly bordered?: boolean | undefined } = {}) =>
+export const Empty = <M>(
+  h: Html.H<M>,
+  options: Classed & { readonly size?: EmptySize | undefined; readonly bordered?: boolean | undefined } = {},
+) =>
   h.div
     .attrs({ 'data-slot': 'empty', 'data-edge': '', 'data-size': options.size ?? 'default' })
     .class(cn(emptyVariants({ size: options.size, bordered: options.bordered }), rise, options.className));
@@ -87,10 +89,10 @@ export const EmptyMedia = <M>(
 };
 
 /** A `sm` empty sits under a heading, so its title takes the step under it. */
-export const EmptyTitle = <M>(h: Html.H<M>, options: Classed & Sized = {}) =>
+export const EmptyTitle = <M>(h: Html.H<M>, options: Classed = {}) =>
   h.div
     .attr('data-slot', 'empty-title')
-    .class(cn('text-balance', options.size === 'sm' ? 'text-subheading' : 'text-heading', options.className));
+    .class(cn('text-heading text-balance group-data-[size=sm]/empty:text-subheading', options.className));
 
 export const EmptyDescription = <M>(h: Html.H<M>, options: Classed = {}) =>
   h.p
@@ -104,13 +106,13 @@ export const EmptyDescription = <M>(h: Html.H<M>, options: Classed = {}) =>
     );
 
 /** The next step: one or two buttons. */
-export const EmptyContent = <M>(h: Html.H<M>, options: Classed & Sized = {}) =>
+export const EmptyContent = <M>(h: Html.H<M>, options: Classed = {}) =>
   h.div
     .attr('data-slot', 'empty-content')
     .class(
       cn(
         'flex min-w-0 flex-wrap items-center justify-center gap-related',
-        options.size === 'sm' ? 'mt-section' : 'mt-[calc(var(--spacing-section)+var(--spacing-related))]',
+        'mt-[calc(var(--spacing-section)+var(--spacing-related))] group-data-[size=sm]/empty:mt-section',
         options.className,
       ),
     );

@@ -4,11 +4,11 @@ import type { Html } from 'effect/ui/html';
 import { cn } from './cn.ts';
 
 // `Card` is the shell: a `--card-shell` tint padded `card-inset`, around `CardHeader`, one `CardContent` panel and
-// `CardFooter`. The React kit knows through context whether a part sits in a card; here the part takes `inCard`
-// (default `true`), `false` for a `CardContent` or `CardHeader` that stands alone. `CollapsibleCard` is not ported.
+// `CardFooter`. The React kit tells a part it sits in a card through context; here the part reads it from CSS
+// (`in-data-[slot=card]:`), so a `CardContent` or `CardHeader` outside a card restyles itself with no prop.
+// `CollapsibleCard` is not ported.
 
 type Classed = { readonly className?: string | undefined };
-type InCard = { readonly inCard?: boolean | undefined };
 
 export type CardIntent = 'neutral' | 'destructive' | 'warning';
 
@@ -44,21 +44,22 @@ export const Card = <M>(
  */
 export const CardHeader = <M, const A extends View.Children<M> = []>(
   h: Html.H<M>,
-  options: Classed & InCard & { readonly actions?: A | undefined } = {},
+  options: Classed & { readonly actions?: A | undefined } = {},
 ) => {
-  const inCard = options.inCard ?? true;
   const { actions } = options;
   return h.div
-    .class('flex min-w-0 flex-auto flex-col gap-tight', inCard && 'py-[calc((var(--spacing-control-sm)-1.5rem)/2)]')
+    .class(
+      'flex min-w-0 flex-auto flex-col gap-tight',
+      'in-data-[slot=card]:py-[calc((var(--spacing-control-sm)-1.5rem)/2)]',
+    )
     .forward((title) =>
       h.div
         .attr('data-slot', 'card-header')
         .class(
           cn(
             'flex flex-wrap items-center justify-between gap-x-section',
-            inCard
-              ? 'mb-card-inset px-card-text py-card-band'
-              : 'gap-y-related px-[calc(var(--spacing-card-text)+var(--spacing-card-inset))] pb-section',
+            'gap-y-related px-[calc(var(--spacing-card-text)+var(--spacing-card-inset))] pb-section',
+            'in-data-[slot=card]:mb-card-inset in-data-[slot=card]:gap-y-0 in-data-[slot=card]:px-card-text in-data-[slot=card]:py-card-band',
             options.className,
           ),
         )
@@ -69,12 +70,12 @@ export const CardHeader = <M, const A extends View.Children<M> = []>(
     );
 };
 
-export const CardTitle = <M>(h: Html.H<M>, options: Classed & InCard = {}) =>
+export const CardTitle = <M>(h: Html.H<M>, options: Classed = {}) =>
   h.h2
     .attr('data-slot', 'card-title')
     .class(
       cn(
-        (options.inCard ?? true) ? 'text-subheading' : 'text-heading',
+        'text-heading in-data-[slot=card]:text-subheading',
         'text-balance group-data-[intent=destructive]/card:text-destructive group-data-[intent=warning]/card:text-warning',
         options.className,
       ),
@@ -89,14 +90,14 @@ export const CardDescription = <M>(h: Html.H<M>, options: Classed = {}) =>
  * The card's panel: padded `container`, clipping what it holds to its corners. A part that runs to the edge marks its
  * root `data-edge` and sits in it unpadded.
  */
-export const CardContent = <M>(h: Html.H<M>, options: Classed & InCard = {}) =>
+export const CardContent = <M>(h: Html.H<M>, options: Classed = {}) =>
   h.div
     .attr('data-slot', 'card-content')
     .class(
       cn(
         'overflow-clip border border-(--edge) bg-card bg-clip-padding p-container shadow-card',
         'has-[>[data-edge]]:p-0',
-        (options.inCard ?? true) ? 'grow rounded-inner' : 'rounded-card',
+        'rounded-card in-data-[slot=card]:grow in-data-[slot=card]:rounded-inner',
         options.className,
       ),
     );

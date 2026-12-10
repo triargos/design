@@ -1,8 +1,7 @@
 import { cva } from 'class-variance-authority';
 import type { Html } from 'effect/ui/html';
-import { Checkbox as KitCheckbox } from 'effect/ui/kit';
+import { Checkbox as KitCheckbox, type CheckboxProps } from 'effect/ui/kit';
 
-import { cn } from './cn.ts';
 import { Icon } from './icon.ts';
 import { IconMinus } from './icons.ts';
 import { DrawnCheck, IconSwap } from './icon-swap.ts';
@@ -41,50 +40,33 @@ export const selectionControlVariants = cva(
   },
 );
 
-export type CheckboxOptions<M> = {
-  /** Needed when one view draws more than one checkbox: a stable name, never a list index. */
+export type CheckboxOptions<M, R = never> = {
+  /** Needed when one view draws more than one checkbox outside a `Field`: a stable name, never a list index. */
   readonly key?: string | undefined;
-  readonly checked: boolean;
-  readonly indeterminate?: boolean | undefined;
-  readonly onToggle?: ((checked: boolean) => M | undefined) | undefined;
-  readonly disabled?: boolean | undefined;
-  readonly readOnly?: boolean | undefined;
-  readonly required?: boolean | undefined;
-  readonly name?: string | undefined;
-  readonly value?: string | undefined;
-  /** The root's id, for a `FieldLabel` `for` it. */
-  readonly id?: string | undefined;
-  /** Attributes for the root button: `aria-label`, `aria-invalid`, `aria-describedby`. */
-  readonly attrs?: Readonly<Record<string, string | undefined>> | undefined;
-  readonly className?: string | undefined;
+  /** The kit's props: `checked`, `indeterminate`, `disabled`, `required`, `name`, `value`, `id`, `parent`. */
+  readonly props: CheckboxProps;
+  readonly onEmit?: { readonly Toggled?: (event: { readonly checked: boolean }) => NoInfer<M> | undefined } | undefined;
+  /** Another part's `h.button` to draw the root on, such as a `Field`'s `field.control(h.button)`. */
+  readonly element?: Html.Element<M, R, Html.EventsOf<'button'>, HTMLButtonElement, 'button'> | undefined;
 };
 
 /**
- * The kit's `Checkbox` (a headless component: it gets an instance, so give each one in a view a `key`), drawn as Pavo's.
- * The check draws in, the dash swaps in for `indeterminate`.
+ * The kit's `Checkbox`, styled. Called as the kit's, minus `view`. It is a headless component, so two in one view
+ * each need a `key`. Inside a `CheckboxGroup` it joins the group by `value`. The check draws in; the dash swaps in for
+ * `indeterminate`.
  */
-export const Checkbox = <M>(h: Html.H<M>, options: CheckboxOptions<M>) => {
-  const { onToggle } = options;
+export const Checkbox = <M, R = never>(h: Html.H<M>, options: CheckboxOptions<M, R>) => {
+  const toggled = options.onEmit?.Toggled;
   return KitCheckbox(h, {
     key: options.key,
-    props: {
-      checked: options.checked,
-      indeterminate: options.indeterminate,
-      disabled: options.disabled,
-      readOnly: options.readOnly,
-      required: options.required,
-      name: options.name,
-      value: options.value,
-      id: options.id,
-    },
-    onEmit: { Toggled: ({ checked }) => onToggle?.(checked) },
+    props: options.props,
+    onEmit: { Toggled: (event) => toggled?.(event) },
     view: (checkbox) =>
       checkbox
         .root(
-          h.button
+          (options.element ?? (h.button as Html.Element<M, R, Html.EventsOf<'button'>, HTMLButtonElement, 'button'>))
             .attr('data-slot', 'checkbox')
-            .attrs(options.attrs ?? {})
-            .class(cn(selectionControlVariants({ shape: 'square' }), options.className)),
+            .class(selectionControlVariants({ shape: 'square' })),
         )
         .children(
           checkbox

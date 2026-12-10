@@ -1,23 +1,35 @@
 import type { Html } from 'effect/ui/html';
+import type { InputProps } from 'effect/ui/kit';
 
 import { cn } from './cn.ts';
 import { inputSurfaceVariants } from './input.ts';
 
+/** A `<textarea>` builder, from the caller's `h.textarea` or a `Field`'s `field.control(h.textarea)`. */
+export type TextareaElement<M, R = never> = Html.VoidElement<
+  M,
+  R,
+  Html.EventsOf<'textarea'>,
+  HTMLTextAreaElement,
+  'textarea'
+>;
+
 /**
- * Multi-line text on the field surface; grows with `rows`. The value is controlled: pass it and store what `onUpdate`
- * reports. Chain attributes (`id`, `rows`, `placeholder`) on the result.
+ * Multi-line text on the field surface; grows with `rows`. Called like the kit's `Input` (the kit has no textarea):
+ * the controlled `props.value`, `onUpdate`, and `element` to draw it on a `Field`'s control. Chain `rows`,
+ * `placeholder` on the result.
  */
-export const Textarea = <M>(
+export const Textarea = <M, R = never>(
   h: Html.H<M>,
   options: {
-    readonly value: string;
-    readonly onUpdate?: ((value: string) => M | undefined) | undefined;
-    readonly disabled?: boolean | undefined;
+    readonly props: InputProps;
+    readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<M> | undefined) | undefined;
+    readonly element?: TextareaElement<M, R> | undefined;
     readonly className?: string | undefined;
   },
 ) => {
   const { onUpdate } = options;
-  const textarea = h.textarea
+  const disabled = options.props.disabled === true;
+  const textarea = (options.element ?? (h.textarea as TextareaElement<M, R>))
     .attr('data-slot', 'textarea')
     .class(
       cn(
@@ -27,7 +39,7 @@ export const Textarea = <M>(
         options.className,
       ),
     )
-    .value(options.value)
-    .disabled(options.disabled === true);
-  return onUpdate === undefined ? textarea : textarea.on('input', ({ value }) => onUpdate(value));
+    .value(options.props.value)
+    .disabled(disabled);
+  return onUpdate === undefined || disabled ? textarea : textarea.on('input', ({ value }) => onUpdate({ value }));
 };

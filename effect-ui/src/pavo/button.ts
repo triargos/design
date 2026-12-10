@@ -1,11 +1,9 @@
 import { cva } from 'class-variance-authority';
-import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
-import { Button as KitButton } from 'effect/ui/kit';
+import { Button as KitButton, type ButtonElement, type ButtonProps } from 'effect/ui/kit';
 
 import { cn } from './cn.ts';
 import { type Emphasis, type Intent, intentVariants } from './intent.ts';
-import { Spinner } from './spinner.ts';
 
 const buttonShape = cva(
   [
@@ -83,92 +81,28 @@ export const buttonVariants = ({
   );
 };
 
-const SPINNER_SIZE: Record<ButtonSize, string> = {
-  xs: 'size-icon-xs',
-  sm: 'size-icon',
-  'icon-sm': 'size-icon',
-  default: 'size-icon',
-  icon: 'size-icon',
-  lg: 'size-icon-lg',
-  'icon-lg': 'size-icon-lg',
-};
-
-/**
- * The label and the spinner roll through the button's box: pending, the label leaves through the top while the spinner
- * comes in from the bottom. CSS transitions, so a quick toggle reverses from where it is.
- */
-const PendingSwap = <M, C extends View.Children<M>>(h: Html.H<M>, pending: boolean, size: ButtonSize, label: C) => [
-  h.span.class('inline-flex gap-[inherit] self-stretch overflow-y-clip').children(
-    h.span
-      .attr('data-slot', 'button-label')
-      .class(
-        'inline-flex items-center justify-center gap-[inherit] transition-[translate,opacity] duration-move ease-enter',
-        pending && '-translate-y-full opacity-0 motion-reduce:translate-y-0',
-      )
-      .children(label),
-  ),
-  h.span
-    .class('pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]')
-    .children(
-      h.span
-        .class(
-          'absolute inset-0 flex items-center justify-center transition-[translate,opacity,visibility] duration-move ease-enter',
-          !pending && 'invisible translate-y-full opacity-0 motion-reduce:translate-y-0',
-        )
-        .children(Spinner(h, { className: SPINNER_SIZE[size] })),
-    ),
-];
-
-export type ButtonOptions<M> = ButtonStyle & {
+export type ButtonOptions<M, R = never> = ButtonStyle & {
+  /** The kit's props: `disabled`, `focusableWhenDisabled`, `type` (`"button"` by default). */
+  readonly props?: ButtonProps | undefined;
   /** The message a press sends. Leave it out to handle `click` yourself, or for a submit button. */
   readonly onPress?: NoInfer<M> | undefined;
-  readonly disabled?: boolean | undefined;
-  readonly focusableWhenDisabled?: boolean | undefined;
-  readonly type?: 'button' | 'submit' | 'reset' | undefined;
+  /** Another part's `h.button` to draw the button on, such as a tooltip or popover trigger. */
+  readonly element?: ButtonElement<M, R> | undefined;
 };
 
 /**
- * A native `type="button"` (unless `type` says otherwise), on the kit's `Button`. Chain the label:
- * `Button(h, { intent: 'primary', onPress: Message.ClickedSave() }).children('Save')`.
- *
- * For a button that goes pending, use `PendingButton`: it wraps the label so it can roll the spinner in.
+ * The kit's `Button`, styled: call it as the kit's, plus Pavo's `intent`, `emphasis`, `size` and `static`, then chain
+ * the label: `Button(h, { intent: 'primary', onPress: Message.ClickedSave() }).children('Save')`.
  */
-export const Button = <M>(h: Html.H<M>, options: ButtonOptions<M> = {}) => {
+export const Button = <M, R = never>(h: Html.H<M>, options: ButtonOptions<M, R> = {}) => {
   const size = options.size ?? 'default';
   return KitButton(h, {
-    props: {
-      disabled: options.disabled,
-      focusableWhenDisabled: options.focusableWhenDisabled,
-      type: options.type,
-    },
+    element: (options.element ?? (h.button as ButtonElement<M, R>))
+      .attrs({ 'data-slot': 'button', 'data-size': size })
+      .class(buttonVariants({ ...options, size })),
+    props: options.props,
     onPress: options.onPress,
-  })
-    .attrs({ 'data-slot': 'button', 'data-size': size })
-    .class(buttonVariants({ ...options, size }));
-};
-
-/**
- * A `Button` that can go pending: the label rolls out and a spinner rolls in, `aria-busy` is set, and the button stays
- * focusable but takes no press (`aria-disabled`, so the `disabled:` styles do not replace the spinner). The label goes
- * in `children`, not chained. The React kit holds pending for at least 800 ms; here the Model decides how long.
- */
-export const PendingButton = <M, const C extends View.Children<M>>(
-  h: Html.H<M>,
-  options: ButtonOptions<M> & { readonly pending: boolean; readonly children: C },
-) => {
-  const size = options.size ?? 'default';
-  const { pending } = options;
-  return KitButton(h, {
-    props: {
-      disabled: options.disabled === true || pending,
-      focusableWhenDisabled: pending || options.focusableWhenDisabled,
-      type: options.type,
-    },
-    onPress: options.onPress,
-  })
-    .attrs({ 'data-slot': 'button', 'data-size': size, 'aria-busy': pending ? 'true' : undefined })
-    .class(buttonVariants({ ...options, size }))
-    .children(PendingSwap(h, pending, size, options.children));
+  });
 };
 
 /** A link that looks like a button: stays an `<a>` for assistive tech. */

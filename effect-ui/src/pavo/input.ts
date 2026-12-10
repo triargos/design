@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority';
 import type { Html } from 'effect/ui/html';
-import { Input as KitInput } from 'effect/ui/kit';
+import { Input as KitInput, type InputElement, type InputProps } from 'effect/ui/kit';
 
 import { cn } from './cn.ts';
 
@@ -54,38 +54,37 @@ export const inputSurfaceVariants = cva(
   },
 );
 
-export type InputOptions<M> = {
-  /** The controlled value. */
-  readonly value: string;
-  /** The message an edit sends. */
-  readonly onUpdate?: ((value: string) => M | undefined) | undefined;
-  readonly disabled?: boolean | undefined;
+export type InputOptions<M, R = never> = {
+  /** The kit's props: the controlled `value`, `disabled`. */
+  readonly props: InputProps;
+  /** The message an edit sends, from the value left in the field. */
+  readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<M> | undefined) | undefined;
+  /** Another part's `h.input` to draw on, such as a `Field`'s `field.control(h.input)`. */
+  readonly element?: InputElement<M, R> | undefined;
   /** `ghost`: reads as text in a row of editable values; shows as the field on hover and focus. */
   readonly emphasis?: 'raised' | 'ghost' | undefined;
-  /** Classes for the field surface (size, layout, padding, font), as React's `className`. */
+  /** Classes for the field surface (size, layout, padding, font). Chained classes land on the `<input>`. */
   readonly className?: string | undefined;
 };
 
 /**
- * A text field: the native `<input>` (the kit's `Input`) inside the field surface. Chain the input's own attributes on
- * the result, they land on the `<input>`: `Input(h, { value, onUpdate }).attrs({ id, placeholder, type: 'email' })`.
+ * The kit's `Input` on Pavo's field surface. Called as the kit's; chain the input's own attributes on the result, they
+ * land on the `<input>` inside the surface: `Input(h, { props: { value }, onUpdate }).attrs({ placeholder, type })`.
  *
- * The surface is a `<label>`, so a click on its padding focuses the input without a mount (React's span with a click
- * handler). It holds no text, so it adds nothing to the input's name: name it with a `FieldLabel` `for` its id or an
- * `aria-label`.
+ * The surface is a `<label>`, so a click on its padding focuses the input without a mount. It holds no text, so it adds
+ * nothing to the input's name: name it with a `Field`'s label or an `aria-label`.
  */
-export const Input = <M>(h: Html.H<M>, options: InputOptions<M>) => {
-  const { onUpdate } = options;
-  return KitInput(h, {
-    element: h.input
+export const Input = <M, R = never>(h: Html.H<M>, options: InputOptions<M, R>) =>
+  KitInput(h, {
+    element: (options.element ?? (h.input as InputElement<M, R>))
       .attr('data-slot', 'input-control')
       .class(
         'h-full w-full min-w-0 flex-1 bg-transparent p-0 outline-none placeholder:text-faint-foreground disabled:cursor-not-allowed',
         '[&[type=file]]:h-auto [&[type=file]]:p-px [&[type=file]]:cursor-pointer [&[type=file]]:text-muted-foreground [&[type=file]]:[--outer-inset:var(--spacing-field-inset)]',
         'file:me-related file:h-field-seat file:cursor-pointer file:rounded-inner file:border-0 file:bg-(--neutral-subtle) file:px-(--field-chip-pad-x) file:text-control file:font-medium file:text-(--neutral-subtle-foreground) file:transition-colors file:duration-feedback hover:file:bg-[color-mix(in_oklch,var(--neutral-subtle),var(--neutral)_8%)]',
       ),
-    props: { value: options.value, disabled: options.disabled },
-    onUpdate: onUpdate === undefined ? undefined : ({ value }) => onUpdate(value),
+    props: options.props,
+    onUpdate: options.onUpdate,
   }).forward((control) =>
     h.label
       .attr('data-slot', 'input')
@@ -101,4 +100,3 @@ export const Input = <M>(h: Html.H<M>, options: InputOptions<M>) => {
       )
       .children(control),
   );
-};

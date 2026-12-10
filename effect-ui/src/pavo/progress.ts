@@ -1,21 +1,18 @@
 import type { Html } from 'effect/ui/html';
-import { Progress as KitProgress } from 'effect/ui/kit';
+import { Progress as KitProgress, type ProgressProps } from 'effect/ui/kit';
 
 import { cn } from './cn.ts';
 
 /**
- * The kit's `Progress` (headless: give each one in a view a `key`), drawn as Pavo's: the label and the value above a
- * track. `value: null` is indeterminate. The value text is the rounded percentage unless `valueText` says otherwise.
- * Without a `label`, name the bar with `ariaLabel`.
+ * The kit's `Progress`, drawn as Pavo's: the label and the value above a track. Called as the kit's (`props.value`,
+ * `null` while indeterminate), minus `view`, plus the `label` text and `showValue`. Headless, so two in one view each
+ * need a `key`. Without a `label`, name the bar with `ariaLabel`.
  */
 export const Progress = <M>(
   h: Html.H<M>,
   options: {
     readonly key?: string | undefined;
-    readonly value: number | null;
-    readonly min?: number | undefined;
-    readonly max?: number | undefined;
-    readonly valueText?: string | undefined;
+    readonly props: ProgressProps;
     readonly label?: string | undefined;
     readonly ariaLabel?: string | undefined;
     /** Show the value text after the label. */
@@ -25,7 +22,7 @@ export const Progress = <M>(
 ) =>
   KitProgress(h, {
     key: options.key,
-    props: { value: options.value, min: options.min, max: options.max, valueText: options.valueText },
+    props: options.props,
     view: (progress) =>
       progress
         .root(

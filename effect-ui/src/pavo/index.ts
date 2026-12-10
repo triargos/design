@@ -12,6 +12,7 @@ export * from './icons.ts';
 export * from './input.ts';
 export * from './intent.ts';
 export * from './kbd.ts';
+export * from './pending-button.ts';
 export * from './progress.ts';
 export * from './separator.ts';
 export * from './skeleton.ts';
