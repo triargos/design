@@ -36,6 +36,9 @@ const reactLink = <M>(h: Html.H<M>, page: ReactDocsPage) =>
     .class('text-muted-foreground')
     .children(Icon(h, IconExternalLink));
 
+/** The source as an app writes it: Pavo from the package, not from this repo's folder. */
+const published = (source: string) => source.replaceAll(/'(\.\.\/)+pavo\/index\.ts'/g, "'@pavo/effect-ui'");
+
 /** A ported page: every example, live, with its effect/ui source. */
 export const PortedPage = <M>(h: Html.H<M>, page: ReactDocsPage, docs: DocsPage) =>
   pageFrame(h, { title: page.name, description: page.description, action: reactLink(h, page) },
@@ -45,7 +48,7 @@ export const PortedPage = <M>(h: Html.H<M>, page: ReactDocsPage, docs: DocsPage)
         props: {
           title: example.title,
           description: example.description,
-          source: example.source,
+          source: published(example.source),
           bare: example.bare === true,
         },
         slots: { example: example.component(h, {}) },

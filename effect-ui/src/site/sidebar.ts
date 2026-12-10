@@ -37,8 +37,8 @@ export type SidebarOptions<M> = {
  * that isn't ported yet is greyed and opens on the React site.
  */
 export const Sidebar = <M>(h: Html.H<M>, { path, theme, onTheme }: SidebarOptions<M>) =>
-  h.div.class('flex h-full w-64 shrink-0 flex-col text-sidebar-foreground').children(
-    h.div.class('px-3 pt-section').children(h.header.class('px-2').children(Wordmark(h))),
+  h.div.class('flex h-full w-full shrink-0 flex-col text-sidebar-foreground md:w-64').children(
+    h.div.class('px-3 pt-section max-md:hidden').children(h.header.class('px-2').children(Wordmark(h))),
     h.div.class('min-h-0 flex-1 overflow-y-auto px-1 pt-2').children(
       h.nav.attr('aria-label', 'Pages').class('flex flex-col gap-2').children(
         h.div.class('p-list-inset').children(

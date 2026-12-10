@@ -6,9 +6,21 @@ kit (`effect/ui/kit`) brings the headless parts.
 
 ```sh
 pnpm install              # at the repo root
-cd effect-ui && pnpm dev  # the showcase, http://localhost:5173 (?theme=dark, ?page=settings for a page of cards)
+cd effect-ui && pnpm dev  # the docs site, http://localhost:5173 (/settings for a whole page of cards)
 pnpm typecheck
 ```
+
+## The docs site
+
+`src/site/` mirrors the React docs (https://pavo.proschule.de), live at https://effect.pavo.proschule.de: the same
+sidebar, URLs and theme picker. Its page list is read from the React docs (`docs/{foundations,components,patterns}`)
+at build time, so it follows them. A ported page opens here with its examples rebuilt in effect/ui and their source
+behind "Show code"; the rest are greyed and open the React page.
+
+To port a page, add `src/docs/<slug>/`: one module per React example (`docs/examples/<slug>/*.tsx`), each
+default-exporting a component (`staticExample` for one without state), and a `page.ts` default-exporting the
+`DocsPage`, with the section titles and descriptions of the React page's `ExampleSection`s. `src/docs/index.ts` picks
+the folder up; `src/docs/button/` is the reference.
 
 ## Use in an app
 
