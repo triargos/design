@@ -14,6 +14,19 @@ export default Alchemy.Stack(
   Effect.gen(function* () {
     const stage = yield* Alchemy.Stage;
 
+    // The effect/ui port (`effect-ui/`): its showcase and the settings page (`?page=settings`), deployed from the
+    // branch it lives on as a stage of its own, so it never touches prod. It reads the kit's tokens and theme from
+    // `src/`, so those changes rebuild it too.
+    if (stage === 'effect') {
+      const effectSite = yield* Cloudflare.Website.Vite('EffectWebsite', {
+        rootDir: 'effect-ui',
+        assets: { notFoundHandling: 'single-page-application' },
+        memo: { include: ['**/*', '../src/**', '../public/**'], lockfile: true },
+        domain: 'effect.pavo.proschule.de',
+      });
+      return { url: effectSite.url };
+    }
+
     // Docs site + registry JSON (/r/registry.json, /r/{name}.json) as one assets-only Worker. vite.config.ts runs
     // `shadcn build`, then prerenders every page (/button → button.html). Unknown paths, /r/* included, get 404.html
     // with a 404 status.
