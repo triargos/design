@@ -107,9 +107,9 @@ function SortableItemListRow({ id, ...props }: ComponentProps<typeof ItemListRow
 }
 
 /**
- * The grip, in an `ItemMedia`; name the row in its `aria-label` (`Move Design review`). It pulls in so the dots, not
- * the button, sit on the row's content edge (the grip glyph's 4px side bearing on the start), and lays out at the icon's
- * height so it centres on the title's line.
+ * The grip, in an `ItemMedia`; name the row in its `aria-label` (`Move Design review`). Its button sits on the row's
+ * content edge, as an icon button in `ItemActions` does at the end, so both glyphs stand as far in. It lays out at the
+ * icon's height so it centres on the title's line.
  */
 function SortableItemHandle({ className, 'aria-label': ariaLabel, ...props }: ComponentProps<'button'>) {
   const { labels } = useLocale();
@@ -120,7 +120,7 @@ function SortableItemHandle({ className, 'aria-label': ariaLabel, ...props }: Co
       type='button'
       aria-label={ariaLabel ?? labels.dragToReorder}
       className={cn(
-        'hit-area relative flex size-control-xs shrink-0 cursor-grab touch-none items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/24 active:cursor-grabbing -my-[calc((var(--spacing-control-xs)-var(--spacing-icon))/2)] -mr-[calc((var(--spacing-control-xs)-var(--spacing-icon))/2)] -ml-[calc((var(--spacing-control-xs)-var(--spacing-icon))/2+4px)]',
+        'hit-area relative flex size-control-xs shrink-0 cursor-grab touch-none items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/24 active:cursor-grabbing -my-[calc((var(--spacing-control-xs)-var(--spacing-icon))/2)]',
         className,
       )}
       {...props}

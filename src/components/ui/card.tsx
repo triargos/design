@@ -110,10 +110,10 @@ function CardToggle({ collapse }: { collapse: CardCollapse }) {
       aria-labelledby={collapse.toggleLabel === undefined ? collapse.titleId : undefined}
       onClick={collapse.toggle}
       className={cn(
-        // Sits like a sortable row's grip: `size-icon` box, side bearing pulled out.
-        'hit-area relative -ml-[calc(var(--spacing-icon)/4)] flex size-icon shrink-0 items-center justify-center rounded-control-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
+        // Seated as a sortable row's grip: as wide, the icon's height, so the chevron stands over the grips below.
+        'hit-area relative flex h-icon w-control-xs shrink-0 items-center justify-center rounded-control-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/24',
         // Click area: `control-sm` for a pointer, `hit-area` on touch.
-        "before:absolute before:inset-[calc((var(--spacing-icon)-var(--spacing-control-sm))/2)] before:content-['']",
+        "before:absolute before:inset-x-[calc((var(--spacing-control-xs)-var(--spacing-control-sm))/2)] before:inset-y-[calc((var(--spacing-icon)-var(--spacing-control-sm))/2)] before:content-['']",
       )}>
       <IconChevronRight
         aria-hidden
